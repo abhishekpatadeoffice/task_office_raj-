@@ -1,0 +1,507 @@
+<p-toast></p-toast>
+<div class="container">
+  <div class="overview-section">
+    <div class="overview-text">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>{{ currentConfig.title }}</h2>
+    </div>
+    @if (currentConfig.showCreateBtn) {
+      <button class="primary-btn" (click)="openTaskDialog()">
+        <i class="pi pi-plus"></i> Create Task
+      </button>
+    }
+  </div>
+
+  <!-- LOADER -->
+  @if (loading) {
+    <div class="shimmer-wrapper">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="shimmer-card">
+          <div class="shimmer-header"></div>
+          <div class="shimmer-line"></div>
+          <div class="shimmer-line small"></div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ERROR / EMPTY -->
+  @if (
+    !loading &&
+    !error &&
+    ((userRole === 'Admin' && !summaryData?.team_leads?.length) ||
+    (userRole === 'Team Lead' && !summaryData))
+    ) {
+    <div
+      class="empty-state"
+      >
+      <i class="pi pi-database empty-icon"></i>
+      <h3>No Data Found</h3>
+      <p>There is no team or task data available.</p>
+    </div>
+  }
+
+  <!-- ACTUAL CONTENT -->
+  @if (!loading && !error && userRole === 'Admin') {
+    <div class="team-container">
+      @for (lead of summaryData?.team_leads; track lead) {
+        <div class="team-card">
+          <!-- HEADER -->
+          <div class="team-header" (click)="lead.open = !lead.open">
+            <div class="left">
+              <div class="avatar">{{ lead.team_lead_name?.charAt(0) }}</div>
+              <div class="info">
+                <h3>{{ lead.team_lead_name }}</h3>
+                <p>
+                  {{ lead.start_date | date: 'dd MMM yyyy' }} —
+                  {{ lead.end_date | date: 'dd MMM yyyy' }}
+                </p>
+              </div>
+            </div>
+            <div class="right">
+              <div class="chip">📸 {{ lead.total_photos }}</div>
+              <div class="chip">🎥 {{ lead.total_videos }}</div>
+            </div>
+          </div>
+          <!-- BODY -->
+          @if (lead.open) {
+            <div class="team-body">
+              <!-- STATS -->
+              <div class="stats">
+                <div>
+                  <span>Total</span>
+                  <strong>{{ lead.total_photos }} / {{ lead.total_videos }}</strong>
+                </div>
+                <div>
+                  <span>Completed</span>
+                  <strong>{{ lead.completed_photos }} / {{ lead.completed_videos }}</strong>
+                </div>
+                <div>
+                  <span>Remaining</span>
+                  <strong>{{ lead.remaining_photos }} / {{ lead.remaining_videos }}</strong>
+                </div>
+              </div>
+              <!-- TABS -->
+              <div class="tabs">
+                <button
+                  [class.active]="lead.activeTab === 'editors'"
+                  (click)="lead.activeTab = 'editors'"
+                  >
+                  Editors
+                </button>
+                <button [class.active]="lead.activeTab === 'tasks'" (click)="lead.activeTab = 'tasks'">
+                  Tasks
+                </button>
+              </div>
+              <!-- EDITORS -->
+              @if (lead.activeTab === 'editors') {
+                <div class="table-box">
+                  <table>
+                    <thead>
+                      <tr style="text-align: left">
+                        <th>Editor</th>
+                        <th>Assigned</th>
+                        <th>Completed</th>
+                        <th>Progress</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (editor of lead.editors; track editor) {
+                        <tr>
+                          <td class="user">
+                            <div class="avatar sm">{{ editor.editor_name?.charAt(0) }}</div>
+                            {{ editor.editor_name }}
+                          </td>
+                          <td>{{ editor.assigned_photos }}</td>
+                          <td>{{ editor.completed_photos }}</td>
+                          <td>
+                            <div class="progress">
+                              <div class="bar" [style.width.%]="editor.progress_percentage"></div>
+                            </div>
+                          </td>
+                          <td>
+                            <span class="status" [ngClass]="editor.overall_status">
+                              {{ editor.overall_status }}
+                            </span>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                  @if (!lead.editors?.length) {
+                    <div class="empty">No editors assigned</div>
+                  }
+                </div>
+              }
+              <!-- TASKS -->
+              @if (lead.activeTab === 'tasks') {
+                <div class="table-box">
+                  <table>
+                    <thead>
+                      <tr style="text-align: left">
+                        <th>Task</th>
+                        <th>Editor</th>
+                        <th>Status</th>
+                        <th>Photos</th>
+                        <th>Videos</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (task of lead.tasks; track task) {
+                        <tr>
+                          <td>{{ task.task_name }}</td>
+                          <td class="user">
+                            <div class="avatar sm">{{ task.editor_name?.charAt(0) }}</div>
+                            {{ task.editor_name }}
+                          </td>
+                          <td>
+                            <span class="status" [ngClass]="task.status">
+                              {{ task.status }}
+                            </span>
+                          </td>
+                          <td>{{ task.photos }}</td>
+                          <td>{{ task.videos }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                  @if (!lead.tasks?.length) {
+                    <div class="empty">No tasks available</div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (!loading && !error && userRole === 'Team Lead') {
+    <div class="dashboard">
+      <!-- LEFT SECTION -->
+      <div class="recent-card">
+        <div class="team-lead-box">
+          <div class="lead-avatar">
+            {{ summaryData?.assignment?.team_lead_name?.charAt(0) }}
+          </div>
+          <div class="lead-info">
+            <h3>{{ summaryData?.assignment?.team_lead_name }}</h3>
+            <p>
+              {{ $safeNavigationMigration(summaryData?.assignment?.start_date) | date }} -
+              {{ $safeNavigationMigration(summaryData?.assignment?.end_date) | date }}
+            </p>
+            <span class="status" [ngClass]="$safeNavigationMigration(summaryData?.assignment?.timeline_status)">
+              {{ $safeNavigationMigration(summaryData?.assignment?.timeline_status) | titlecase }}
+            </span>
+          </div>
+        </div>
+        <!-- SUMMARY STATS -->
+        <div class="stats-row">
+          <div class="stat-pill">
+            📋 Tasks
+            <span>{{ summaryData?.summary?.total_tasks }}</span>
+          </div>
+          <div class="stat-pill success">
+            ✔ Completed
+            <span>{{ summaryData?.summary?.completed_tasks }}</span>
+          </div>
+          <div class="stat-pill">
+            📷 Photos
+            <span>{{ summaryData?.summary?.total_photos_assigned }}</span>
+          </div>
+          <div class="stat-pill">
+            🎥 Videos
+            <span>{{ summaryData?.summary?.total_videos_assigned }}</span>
+          </div>
+        </div>
+        <!-- PROGRESS BAR -->
+        <div class="progress-container">
+          <div class="progress-label">Progress {{ summaryData?.summary?.progress_percentage }}%</div>
+          <div class="progress-bar">
+            <div
+              class="progress-fill"
+              [style.width.%]="summaryData?.summary?.progress_percentage"
+            ></div>
+          </div>
+        </div>
+        <!-- TASK LIST -->
+        <div class="task-section">
+          <div class="section-title">Assigned Tasks</div>
+          @for (task of summaryData?.tasks; track task) {
+            <div class="task-card" [ngClass]="task.status">
+              <div class="task-header">
+                <div>
+                  <h4>{{ task.task_name }}</h4>
+                </div>
+                <div class="task-actions">
+                  <span class="status" [ngClass]="task.status">
+                    {{ task.status | titlecase }}
+                  </span>
+                  <!-- ✅ Assign Button -->
+                  <button
+                    class="icon-btn"
+                    pTooltip="Edit Task"
+                    tooltipPosition="top"
+                    (click)="editTask(task)"
+                    >
+                    <i class="pi pi-pencil"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="task-body">
+                <div class="task-info">📷 {{ task.photos_count }} Photos</div>
+                <div class="task-info">🎥 {{ task.videos_count }} Videos</div>
+                <div class="task-info">👤 {{ task.editor_name }}</div>
+                <div class="task-info">
+                  ⏰ Deadline:
+                  {{ task.weekly_deadline | date }}
+                </div>
+              </div>
+            </div>
+          }
+          @if (!summaryData?.tasks?.length) {
+            <div class="empty-state">No tasks assigned</div>
+          }
+        </div>
+      </div>
+      <!-- RIGHT SECTION -->
+      <div class="editor-card">
+        <div class="editor-header">
+          <span>Work Summary</span>
+        </div>
+        <div class="summary-box">
+          <div class="summary-item">
+            <span>Total Photos</span>
+            <strong>{{ summaryData?.summary?.total_photos_assigned }}</strong>
+          </div>
+          <div class="summary-item">
+            <span>Completed Photos</span>
+            <strong>{{ summaryData?.summary?.completed_photos }}</strong>
+          </div>
+          <div class="summary-item">
+            <span>Remaining Photos</span>
+            <strong>{{ summaryData?.summary?.remaining_photos }}</strong>
+          </div>
+          <div class="summary-item">
+            <span>Total Videos</span>
+            <strong>{{ summaryData?.summary?.total_videos_assigned }}</strong>
+          </div>
+          <div class="summary-item">
+            <span>Completed Videos</span>
+            <strong>{{ summaryData?.summary?.completed_videos }}</strong>
+          </div>
+          <div class="summary-item">
+            <span>Remaining Videos</span>
+            <strong>{{ summaryData?.summary?.remaining_videos }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (!loading && !error && userRole !== 'Admin' && userRole !== 'Team Lead') {
+    <div
+      class="enquiry-container"
+      >
+      <div class="top-bar">
+        <input
+          type="text"
+          placeholder="🔍 Search Tasks"
+          class="search-box"
+          [(ngModel)]="searchText"
+          (input)="onSearch()"
+          />
+        </div>
+        <app-common-table
+          [data]="allTasks"
+          [columns]="eventColumns"
+          [loading]="loading"
+          [statusField]="'task_status'"
+          [statusClasses]="eventStatusClasses"
+          [showEdit]="false"
+          [showView]="false"
+          [showEquip]="false"
+          [showComplete]="true"
+          [searchText]="searchText"
+          (complete)="markAsComplete($event)"
+          >
+        </app-common-table>
+      </div>
+    }
+  </div>
+
+  <p-dialog
+    [(visible)]="showTaskDialog"
+    [modal]="true"
+    [closable]="true"
+    [draggable]="false"
+    [resizable]="false"
+    styleClass="client-dialog"
+    >
+    <ng-template pTemplate="header">
+      {{ isEditMode ? 'Edit Task' : 'Create Task' }}
+    </ng-template>
+
+    <form [formGroup]="taskForm">
+      <div class="form-grid">
+        <div class="field">
+          <label>Task Name @if (userRole === 'Team Lead') {
+            <span>*</span>
+          }</label>
+          <input type="text" pInputText formControlName="task_name" />
+          @if (taskForm.get('task_name')?.invalid && taskForm.get('task_name')?.touched) {
+            <small
+              class="error-text"
+              >Task name is required</small
+              >
+          }
+        </div>
+        <div class="field">
+          <label>{{ userRole === 'Admin' ? 'Team Lead' : 'Editor' }} <span>*</span></label>
+
+          <p-select
+            [options]="teamLeadOptions"
+            [formControlName]="userRole === 'Admin' ? 'team_lead_id' : 'editor_id'"
+            placeholder="Select"
+            optionLabel="label"
+            optionValue="value"
+            [filter]="true"
+            appendTo="body"
+            >
+          </p-select>
+          @if (userRole === 'Admin'
+            ? (taskForm.get('team_lead_id')?.invalid && taskForm.get('team_lead_id')?.touched)
+            : (taskForm.get('editor_id')?.invalid && taskForm.get('editor_id')?.touched)) {
+            <small
+              class="error-text"
+              >{{ userRole === 'Admin' ? 'Team lead' : 'Editor' }} is required</small
+              >
+            }
+          </div>
+
+          <div class="field">
+            <label>Total Photos @if (userRole === 'Team Lead') {
+              <span>*</span>
+            }</label>
+            <input type="number" pInputText formControlName="total_photos" />
+            @if (taskForm.get('total_photos')?.invalid && taskForm.get('total_photos')?.touched) {
+              <small
+                class="error-text"
+                >Total photos is required</small
+                >
+              }
+            </div>
+
+            <div class="field">
+              <label>Total Videos @if (userRole === 'Team Lead') {
+                <span>*</span>
+              }</label>
+              <input type="number" pInputText formControlName="total_videos" />
+              @if (taskForm.get('total_videos')?.invalid && taskForm.get('total_videos')?.touched) {
+                <small
+                  class="error-text"
+                  >Total videos is required</small
+                  >
+                }
+              </div>
+
+              <div class="field">
+                <label>Start Date @if (userRole === 'Admin') {
+                  <span>*</span>
+                }</label>
+                <p-datepicker
+                  formControlName="start_date"
+                  dateFormat="dd/mm/yy"
+                  [showIcon]="true"
+                  [appendTo]="'body'"
+                ></p-datepicker>
+                @if (taskForm.get('start_date')?.invalid && taskForm.get('start_date')?.touched) {
+                  <small
+                    class="error-text"
+                    >Start date is required</small
+                    >
+                  }
+                </div>
+
+                <div class="field">
+                  <label>End Date <span>*</span></label>
+                  <p-datepicker
+                    formControlName="end_date"
+                    dateFormat="dd/mm/yy"
+                    [showIcon]="true"
+                    [appendTo]="'body'"
+                  ></p-datepicker>
+                  @if (taskForm.get('end_date')?.invalid && taskForm.get('end_date')?.touched) {
+                    <small
+                      class="error-text"
+                      >End date is required</small
+                      >
+                    }
+                  </div>
+
+                  <div class="field">
+                    <label>Start Time</label>
+                    <p-datepicker
+                      formControlName="start_time"
+                      [timeOnly]="true"
+                      hourFormat="24"
+                      placeholder="Select Start Time"
+                      appendTo="body"
+                    ></p-datepicker>
+                  </div>
+
+                  <div class="field">
+                    <label>End Time</label>
+                    <p-datepicker
+                      formControlName="end_time"
+                      [timeOnly]="true"
+                      hourFormat="24"
+                      placeholder="Select End Time"
+                      appendTo="body"
+                    ></p-datepicker>
+                  </div>
+
+                  <!-- ✅ Show only in Edit Mode -->
+                  @if (isEditMode) {
+                    <div class="field">
+                      <label>Status</label>
+                      <p-select
+          [options]="[
+            { label: 'Pending', value: 'Pending' },
+            { label: 'Assigned', value: 'Assigned' },
+            { label: 'In Progress', value: 'In Progress' },
+            { label: 'Completed', value: 'Completed' },
+            { label: 'Rejected', value: 'Rejected' },
+          ]"
+                        formControlName="status"
+                        placeholder="Select Status"
+                        appendTo="body"
+                      ></p-select>
+                    </div>
+                  }
+
+                  @if (isEditMode) {
+                    <div class="field">
+                      <label>Remarks</label>
+                      <textarea pTextarea formControlName="remarks"></textarea>
+                    </div>
+                  }
+                </div>
+              </form>
+
+              <div class="dialog-footer">
+                <button
+                  class="assign-btn"
+                  (click)="isEditMode ? updateTask() : createTaskForTeamLead()"
+      [disabled]="
+        taskForm.invalid ||
+        (!isEditMode &&
+          (userRole === 'Admin' ? !eventId : !summaryData?.assignment?.id))
+      "
+                  >
+                  {{ isEditMode ? 'Update Task' : 'Create Task' }}
+                </button>
+              </div>
+            </p-dialog>

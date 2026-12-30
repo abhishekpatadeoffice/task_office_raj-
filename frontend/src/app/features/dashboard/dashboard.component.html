@@ -1,0 +1,3293 @@
+<!-- ============================================================ -->
+<!-- ADMIN / MANAGING DIRECTOR DASHBOARD — unchanged, exactly as   -->
+<!-- it was. Shown for any department that doesn't have its own    -->
+<!-- role-specific dashboard below.                                -->
+<!-- ============================================================ -->
+@if (showAdminDashboard) {
+  <p-toast position="top-right"></p-toast>
+  <div
+    class="carousel-wrapper"
+    (mouseenter)="stopBannerAutoplay()"
+    (mouseleave)="startBannerAutoplay()"
+    (focusin)="stopBannerAutoplay()"
+    (focusout)="startBannerAutoplay()"
+    >
+    <!-- Sliding banner: all images in one row, moved by bannerIndex -->
+    <div class="banner-track" [style.transform]="'translateX(-' + bannerIndex * 100 + '%)'">
+      @for (item of images; track $index; let i = $index) {
+        <img
+          [src]="item.itemImageSrc"
+          [alt]="item.alt || ''"
+          class="carousel-image banner-slide"
+          [attr.aria-hidden]="i !== bannerIndex"
+        />
+      }
+    </div>
+
+    <!-- Banner controls (driven by bannerIndex in the component) -->
+    @if (images.length > 1) {
+      <button type="button" class="banner-nav banner-prev" (click)="prevBanner()" aria-label="Previous slide">
+        <i class="pi pi-chevron-left" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="banner-nav banner-next" (click)="nextBanner()" aria-label="Next slide">
+        <i class="pi pi-chevron-right" aria-hidden="true"></i>
+      </button>
+      <div class="banner-dots">
+        @for (img of images; track $index; let i = $index) {
+          <button
+            type="button"
+            class="banner-dot"
+            [class.active]="i === bannerIndex"
+            [attr.aria-current]="i === bannerIndex ? 'true' : null"
+            [attr.aria-label]="'Go to slide ' + (i + 1)"
+            (click)="goToBanner(i)"
+          ></button>
+        }
+      </div>
+    }
+  </div>
+  <div class="overview-section">
+    <!-- Left Side -->
+    <div class="overview-text">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>Overview</h2>
+      <span>This Month</span>
+    </div>
+    <!-- Right Side -->
+    <div class="overview-actions">
+      <!-- Filter Tabs -->
+      <!-- <div class="filter-tabs">
+      <button
+        *ngFor="let tab of tabs"
+        [class.active]="selectedTab === tab"
+        (click)="selectedTab = tab"
+        >
+        {{ tab }}
+      </button>
+    </div> -->
+    <!-- Calendar Button -->
+    <div class="calendar-wrapper">
+      <button class="calendar-btn" (click)="calendar.toggle()">
+        <i class="pi pi-calendar"></i>
+      </button>
+      <p-datepicker
+        #calendar
+        [(ngModel)]="selectedDate"
+        selectionMode="range"
+        [showIcon]="false"
+        [appendTo]="'body'"
+        inputStyleClass="hidden-input"
+        dateFormat="dd M yy"
+        (onSelect)="onDateChange()"
+        >
+      </p-datepicker>
+    </div>
+    <!-- Refresh Button -->
+    <button class="refresh-btn" (click)="refreshData()">
+      <i class="pi pi-sync"></i>
+      Reset
+    </button>
+  </div>
+</div>
+<div class="stats-container">
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Total Enquiries</span>
+      <div class="icon enquiries">
+        <i class="pi pi-comment"></i>
+      </div>
+    </div>
+    <div class="stat-value">{{ totalEnquiries }}</div>
+    <div class="stat-growth">
+      <i class="pi pi-chart-line"></i>
+      +12%
+    </div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Active Customers</span>
+      <div class="icon clients">
+        <i class="pi pi-users"></i>
+      </div>
+    </div>
+    <div class="stat-value">{{ activeClients }}</div>
+    <div class="stat-growth">
+      <i class="pi pi-chart-line"></i>
+      +8%
+    </div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Upcoming Event</span>
+      <div class="icon event">
+        <i class="pi pi-calendar"></i>
+      </div>
+    </div>
+    <div class="stat-value">{{ upcomingEvents }}</div>
+    <div class="stat-growth">
+      <i class="pi pi-chart-line"></i>
+      +34%
+    </div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Revenue</span>
+      <div class="icon revenue">
+        <i class="pi pi-money-bill"></i>
+      </div>
+    </div>
+    <div class="stat-value">₹{{ revenue }}</div>
+    <div class="stat-growth">
+      <i class="pi pi-chart-line"></i>
+      +18%
+    </div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+</div>
+<div class="dashboard-grid">
+  <!-- LEFT SIDE -->
+  <div class="left-section">
+    <!-- Recent Enquiries -->
+    <div class="card enquiries-card">
+      <div class="card-header" style="margin-bottom: 10px">
+        <div>
+          <h3>Recent Enquiries</h3>
+          <p>Latest enquiries from all sources</p>
+        </div>
+        @if (isFullAccess) {
+          <button class="purple-btn" (click)="openNewEnquiryForm()">
+            + New Enquiry
+          </button>
+        }
+      </div>
+      <div class="enquiry-grid">
+        @for (e of recentEnquiries; track e) {
+          <div class="enquiry">
+            <!-- ICON -->
+            <div class="enquiry-icon">
+              <i class="pi pi-envelope"></i>
+            </div>
+            <div>
+              <div class="title">{{ e.customer_name }}</div>
+              <div class="sub">
+                {{ e.category }} • {{ e.created_at | date: "mediumDate" }}
+              </div>
+            </div>
+            <span class="tag" [ngClass]="$safeNavigationMigration(e?.enquiry_status?.toLowerCase())">
+              {{ e.enquiry_status }}
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+    &nbsp;
+    <!-- Revenue -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="title-section" style="display: grid; gap: 0">
+          <h3 style="font-size: 16px">Total Revenue</h3>
+          <!-- <span class="subtitle" style="font-size: 11px">from last 8 months</span> -->
+        </div>
+      </div>
+      <!-- ✅ Chart OR Empty State -->
+      @if (isBrowser) {
+        <div class="chart-container">
+          <!-- 🔥 SHOW CHART -->
+          @if (hasRevenueData) {
+            <div echarts [options]="chartOption" class="echarts-container"></div>
+          } @else {
+            <div class="no-data">
+              <i class="pi pi-chart-bar"></i>
+              <h4>No Revenue Data Found</h4>
+              <p>No revenue data available for the selected date range.</p>
+            </div>
+          }
+          <!-- ❌ EMPTY STATE -->
+        </div>
+      }
+      <p class="chart-desc">
+        Revenue data from the past 8 months is presented in this bar graph for
+        easy analysis, comparison, and manipulation, enabling quick insights
+        into trends and performance.
+      </p>
+      <div class="summary-cards">
+        <div class="summary-card">
+          <div class="card-title">Total Revenue Summary</div>
+          <div class="card-sub">From last 8 months</div>
+          <div class="card-value">₹{{ revenueSummary.amount | number }}</div>
+        </div>
+        <div class="summary-card">
+          <div class="card-title">Previous financial year</div>
+          <div class="card-sub">Growth From Last financial year</div>
+          <div class="card-growth">
+            <i class="pi pi-chart-line"></i>
+            {{ revenueSummary.growth_from_previous_financial_year_percentage }}%
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- RIGHT SIDE -->
+  <div class="right-section">
+    <div class="card calendar-card">
+      <!-- Header -->
+      <div class="card-header">
+        <div class="title-section">
+          <img src="assets/images/calendar.png" class="calendar-icon" />
+          <div>
+            <h3>Upcoming Events</h3>
+            <p>Events scheduled in the next 30 days</p>
+          </div>
+        </div>
+        <!-- <button class="purple-btn small" (click)="goToViewAll()">
+        View All
+      </button> -->
+    </div>
+    <!-- Calendar -->
+    <div class="calendar-container">
+      <div class="calendar-header">
+        <button class="nav-btn" (click)="prevMonth()">&lt;</button>
+        <span class="month">{{ monthName }} {{ currentYear }}</span>
+        <button class="nav-btn" (click)="nextMonth()">&gt;</button>
+      </div>
+      <div class="days">
+        <span>Mon</span>
+        <span>Tue</span>
+        <span>Wed</span>
+        <span>Thu</span>
+        <span>Fri</span>
+        <span>Sat</span>
+        <span>Sun</span>
+      </div>
+      <div class="dates">
+        <!-- Blank days -->
+        @for (blank of blanks; track blank) {
+          <span></span>
+        }
+        <!-- Days list -->
+        @for (day of days; track day) {
+          <span
+            [class.active]="selectedDay === day"
+            [class.highlight]="highlightedDays.includes(day)"
+            (click)="selectDay(day)"
+            >
+            {{ day }}
+          </span>
+        }
+      </div>
+    </div>
+    <div class="events-list">
+      @for (event of upcomingEventList; track event) {
+        <div class="event-card">
+          <div class="date-box">
+            <div class="day">{{ event.date | date: "d" }}</div>
+            <div class="month">{{ event.date | date: "MMM" }}</div>
+          </div>
+          <div class="event-content">
+            <div class="event-top">
+              <div class="title-wrap">
+                <span class="dot"></span>
+                <span class="title">
+                  {{ event.event_name || "Untitled Event" }}
+                </span>
+              </div>
+              <span class="status" [ngClass]="getStatusClass(event.status)">
+                {{ event.status }}
+              </span>
+            </div>
+            <div class="meta">
+              <span
+                class="meta-item meta-customer"
+                [title]="event.customer_name"
+                >
+                <i class="pi pi-user"></i>
+                <span class="meta-text">{{ event.customer_name }}</span>
+              </span>
+              <span
+                class="meta-item meta-location"
+                [title]="event.venue + (event.city ? ', ' + event.city : '')"
+                >
+                <i class="pi pi-map-marker"></i>
+                <span class="meta-text"
+                  >{{ event.venue
+                  }}@if (event.city) {
+                  , {{ event.city }}
+                  }</span
+                  >
+                </span>
+                @if (event.start_time) {
+                  <span class="meta-item meta-time">
+                    <i class="pi pi-clock"></i>
+                    <span class="meta-text"
+                      >{{ event.start_time
+                      }}@if (event.end_time) {
+                      - {{ event.end_time }}
+                      }</span
+                      >
+                    </span>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+          <!-- Empty state -->
+          @if (!upcomingEventList?.length) {
+            <div class="events-empty">
+              <i class="pi pi-calendar"></i>
+              <span>No upcoming events</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- <div class="event-overview-card">
+  <div class="event-header">
+    <div>
+      <h2>Event Overview</h2>
+      <span class="sub-text">Details</span>
+    </div>
+    <div class="dropdown-section">
+      <p-select
+        [options]="rangeOptions2"
+        [(ngModel)]="selectedRange"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Select Month Range"
+        styleClass="custom-range-dropdown"
+        appendTo="body"
+        (onChange)="onOverviewRangeChange($event)"
+        >
+      </p-select>
+    </div>
+  </div>
+  <div class="event-content-last-section">
+    <div class="chart-section" *ngIf="isBrowser">
+      <div echarts [options]="donutOptions" class="donut-chart"></div>
+    </div>
+    <div class="table-section">
+      <div class="table-wrapper">
+        <table class="event-table">
+          <thead>
+            <tr>
+              <th>Event Name</th>
+              <th>Date</th>
+              <th>City</th>
+              <th>Venue</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="eventss.length > 0; else noEvents">
+            <tr *ngFor="let event of eventss">
+              <td>{{ event.event_name || 'Untitled Event' }}</td>
+              <td>{{ event.tentative_date | date: 'dd MMM yyyy' }}</td>
+              <td>{{ event.city || 'N/A' }}</td>
+              <td>{{ event.venue || 'N/A' }}</td>
+              <td>
+                <span class="status" [ngClass]="event.event_status">
+                  {{ event.event_status }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+          <ng-template #noEvents>
+            <tr>
+              <td colspan="5" class="no-data-table">No events found for selected range</td>
+            </tr>
+          </ng-template>
+        </table>
+      </div>
+    </div>
+  </div>
+</div> -->
+<div class="admin-overview-card">
+  <!-- Header -->
+  <div class="event-header">
+    <div>
+      <h2>Admin Overview</h2>
+      <span class="sub-text">Operational snapshot across your business</span>
+    </div>
+  </div>
+  <!-- Operations Attention -->
+  <div class="attention-section">
+    <div class="attention-label">
+      <i class="pi pi-bell"></i>
+      Needs Attention
+    </div>
+    <div class="attention-grid">
+      @for (item of operationsAttentionItems; track item) {
+        <div
+          class="attention-tile"
+          [class.needs-action]="item.value > 0"
+          >
+          <div class="attention-icon" [class.needs-action]="item.value > 0">
+            <i class="pi" [ngClass]="item.icon"></i>
+          </div>
+          <div class="attention-value">{{ item.value }}</div>
+          <div class="attention-text">{{ item.label }}</div>
+        </div>
+      }
+    </div>
+  </div>
+  <!-- Two column layout: Revenue by Category (bar chart) + Enquiry Sources (donut chart) -->
+  <div class="admin-overview-grid">
+    <!-- Category Performance -->
+    <div class="admin-panel">
+      <div class="admin-panel-title">
+        <i class="pi pi-chart-bar"></i>
+        Revenue by Category
+      </div>
+      @if (categorySummary.length && isBrowser) {
+        <div
+          class="revenue-chart-wrap"
+          >
+          <div echarts [options]="revenueByCategoryChartOption" class="revenue-bar-chart"></div>
+        </div>
+      } @else {
+        <div class="admin-empty">No category data yet</div>
+      }
+    </div>
+    <!-- Enquiry Source Summary -->
+    <div class="admin-panel">
+      <div class="admin-panel-title">
+        <i class="pi pi-share-alt"></i>
+        Enquiry Sources
+      </div>
+      @if (enquirySourceSummary.length) {
+        <div
+          class="source-chart-row"
+          >
+          @if (isBrowser) {
+            <div class="source-chart-wrap">
+              <div echarts [options]="enquirySourceChartOption" class="source-donut-chart"></div>
+            </div>
+          }
+          <div class="source-chart-legend">
+            @for (src of enquirySourceSummary; track src; let i = $index) {
+              <div
+                class="source-legend-item"
+                >
+                <span
+                  class="legend-dot"
+                  [ngStyle]="{ background: enquirySourceColors[i % enquirySourceColors.length] }"
+                ></span>
+                <span class="source-name">{{ src.source }}</span>
+                <span class="source-count">{{ src.total }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="admin-empty">No enquiries yet</div>
+      }
+    </div>
+  </div>
+</div>
+<p-dialog
+  [(visible)]="showNewEnquiryModal"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="enquiry-dialog"
+  appendTo="body"
+  (onHide)="onDialogClose()"
+  >
+  <!-- Header -->
+  <ng-template pTemplate="header">
+    <div class="dialog-header">New Enquiry</div>
+  </ng-template>
+  <form [formGroup]="enquiryForm">
+    <!-- Tabs -->
+    <p-tabs
+      [scrollable]="true"
+      class="enquiry-tabs"
+      [ngClass]="'tab-' + activeTab"
+      [value]="activeTab"
+      (valueChange)="activeTab = $any($event)"
+    >
+      <p-tablist>
+        <p-tab [value]="0">Clients Details</p-tab>
+        <p-tab [value]="1">Events details</p-tab>
+        <p-tab [value]="2">Business Qualification</p-tab>
+        <p-tab [value]="3">Payment Terms</p-tab>
+        <p-tab [value]="4">Notes</p-tab>
+      </p-tablist>
+      <p-tabpanels>
+      <!-- TAB 1 -->
+      <p-tabpanel [value]="0">
+        <div class="form-grid">
+          <div class="field">
+            <label>Client Name <span>*</span></label>
+            <input pInputText formControlName="client_name" />
+            @if (enquiryForm.get('client_name')?.invalid && enquiryForm.get('client_name')?.touched) {
+              <small
+                class="error-text"
+                >Client name is required</small
+                >
+              }
+            </div>
+            <div class="field">
+              <label>Phone No</label>
+              <input pInputText formControlName="phone_number" />
+            </div>
+            <div class="field">
+              <label>Whatsapp</label>
+              <input pInputText formControlName="whatsapp_number" />
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <input pInputText formControlName="email" />
+            </div>
+            <div class="field">
+              <label>Address</label>
+              <input pInputText formControlName="address" />
+            </div>
+            <div class="field">
+              <label>Preferred Contact mode</label>
+              <p-select
+                [options]="contactModes"
+                formControlName="preferred_contact_mode"
+                appendTo="body"
+                placeholder="Select"
+                >
+              </p-select>
+            </div>
+          </div>
+        </p-tabpanel>
+        <!-- TAB 2 -->
+        <p-tabpanel [value]="1">
+          <div formArrayName="events">
+            @for (event of events.controls; track event; let i = $index) {
+              <div
+                [formGroupName]="i"
+                >
+                <!-- Row 1 -->
+                <div
+                  class="form-grid first-row"
+                  style="grid-template-columns: 1fr 1fr"
+                  >
+                  <div class="field">
+                    <label>Occasion</label>
+                    <input
+                      type="text"
+                      pInputText
+                      formControlName="occasion"
+                      placeholder="Enter occasion"
+                      />
+                  </div>
+                  <div class="field">
+                    <label>Event Type</label>
+                    <p-select
+                      [options]="eventTypes"
+                      formControlName="event_type"
+                      appendTo="body"
+                    ></p-select>
+                  </div>
+                </div>
+                <!-- Reference — own row, full width -->
+                <div class="form-grid" style="grid-template-columns: 1fr">
+                  <div class="field">
+                    <label>Reference</label>
+                    <textarea
+                      pTextarea
+                      formControlName="reference_name"
+                      rows="2"
+                      placeholder="Enter Reference"
+                    ></textarea>
+                  </div>
+                </div>
+                <!-- Source Row -->
+                <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr">
+                  <!-- Source -->
+                  <div class="field">
+                    <label>Source</label>
+                    <p-select
+                      [options]="sources"
+                      formControlName="source"
+                      appendTo="body"
+                    ></p-select>
+                  </div>
+                  <!-- Source Email -->
+                  <div class="field">
+                    <label>Source Email</label>
+                    <input
+                      pInputText
+                      formControlName="source_email"
+                      placeholder="Enter Source Email"
+                      />
+                  </div>
+                  <!-- Source Mobile No -->
+                  <div class="field">
+                    <label>Source Mobile No</label>
+                    <input
+                      pInputText
+                      formControlName="source_mobileno"
+                      placeholder="Enter Source Mobile No"
+                      />
+                  </div>
+                </div>
+                <!-- Entity + Status Row -->
+                <div class="form-grid" style="grid-template-columns: 1fr 1fr">
+                  <!-- Entity -->
+                  <div class="field">
+                    <label>Entity</label>
+                    <input
+                      pInputText
+                      formControlName="entity"
+                      placeholder="Enter Entity"
+                      />
+                  </div>
+                  <!-- Status -->
+                  <div class="field">
+                    <label>Status <span>*</span></label>
+                    <p-select
+                      [options]="eventStatuses"
+                      optionLabel="label"
+                      optionValue="value"
+                      appendTo="body"
+                      formControlName="enquiry_status"
+                      >
+                    </p-select>
+                    @if (event.get('enquiry_status')?.invalid && event.get('enquiry_status')?.touched) {
+                      <small
+                        class="error-text"
+                        >Status is required</small
+                        >
+                      }
+                    </div>
+                  </div>
+                  <!-- Dates FormArray -->
+                  <div formArrayName="dates">
+                    @for (
+                      d of getDates(i).controls; track $index; let j = $index) {
+                      <div
+                        [formGroupName]="j"
+                        >
+                        <!-- Row 1 -->
+                        <div
+                          class="form-grid"
+                          style="grid-template-columns: 1fr 1fr 1fr 1fr"
+                          >
+                          <div class="field">
+                            <label>Tentative Date</label>
+                            <p-datepicker
+                              formControlName="tentative_date"
+                              dateFormat="dd-mm-yy"
+                              appendTo="body"
+                              [showIcon]="true"
+                              >
+                            </p-datepicker>
+                          </div>
+                          <!-- SHIFT -->
+                          <div class="field">
+                            <label>Shift</label>
+                            <div class="radio-group">
+                              <label class="radio-item">
+                                <input
+                                  type="radio"
+                                  value="Morning"
+                                  formControlName="shift"
+                                  />
+                                Morning
+                              </label>
+                              <label class="radio-item">
+                                <input
+                                  type="radio"
+                                  value="Evening"
+                                  formControlName="shift"
+                                  />
+                                Evening
+                              </label>
+                            </div>
+                          </div>
+                          <div class="field">
+                            <label>Start Time</label>
+                            <p-datepicker
+                              formControlName="start_time"
+                              [timeOnly]="true"
+                              hourFormat="12"
+                              appendTo="body"
+                              placeholder="Start Time"
+                              >
+                            </p-datepicker>
+                          </div>
+                          <div class="field">
+                            <label>End Time</label>
+                            <p-datepicker
+                              formControlName="end_time"
+                              [timeOnly]="true"
+                              hourFormat="12"
+                              appendTo="body"
+                              placeholder="End Time"
+                              >
+                            </p-datepicker>
+                          </div>
+                        </div>
+                        <!-- Row 2 -->
+                        <div
+                          class="form-grid"
+                          style="grid-template-columns: 1fr 1fr 1fr 1fr"
+                          >
+                          <div class="field">
+                            <label>Venue</label>
+                            <input
+                              pInputText
+                              formControlName="venue"
+                              placeholder="Enter Venue"
+                              />
+                          </div>
+                          <div class="field">
+                            <label>Dress Code</label>
+                            <input
+                              pInputText
+                              formControlName="dress_code"
+                              placeholder="Enter Dress Code"
+                              />
+                          </div>
+                          <div class="action-buttons">
+                            <button
+                              type="button"
+                              class="add-btn"
+                              (click)="addEventRow(i)"
+                              [disabled]="!isDateRowValid(i, j)"
+                      [pTooltip]="
+                        !isDateRowValid(i, j)
+                          ? 'Fill all fields first'
+                          : 'Add more'
+                      "
+                              tooltipPosition="top"
+                              >
+                              <i class="pi pi-plus"></i>
+                            </button>
+                            @if (getDates(i).length > 1) {
+                              <button
+                                type="button"
+                                class="delete-btn"
+                                (click)="removeEventRow(i, j)"
+                                >
+                                <i class="pi pi-trash"></i>
+                              </button>
+                            }
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </p-tabpanel>
+          <!-- TAB 3 -->
+          <p-tabpanel [value]="2">
+            <div class="form-grid">
+              <!-- Budget -->
+              <div class="field">
+                <label>Budget Range</label>
+                <input
+                  type="text"
+                  pInputText
+                  formControlName="budget_range"
+                  placeholder="Enter budget range"
+                  />
+              </div>
+              <!-- Deliverables -->
+              <div class="field">
+                <label>Deliverables Interested</label>
+                <p-multiSelect
+                  [options]="deliverables"
+                  formControlName="deliverables"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Select Deliverables"
+                  appendTo="body"
+                  >
+                </p-multiSelect>
+              </div>
+              <!-- Category -->
+              <div class="field">
+                <label>Category</label>
+                <p-select
+                  [options]="categories"
+                  formControlName="category"
+                  appendTo="body"
+                  >
+                </p-select>
+              </div>
+              <!-- Priority -->
+              <div class="field">
+                <label>Priority <span>*</span></label>
+                <p-select
+                  [options]="priorities"
+                  formControlName="priority"
+                  appendTo="body"
+                  >
+                </p-select>
+                @if (enquiryForm.get('priority')?.invalid && enquiryForm.get('priority')?.touched) {
+                  <small
+                    class="error-text"
+                    >Priority is required</small
+                    >
+                  }
+                </div>
+                <!-- Assign To -->
+                <div class="field">
+                  <label>Assign To</label>
+                  <p-select appendTo="body"
+                    [options]="assignTo"
+                    optionLabel="name"
+                    optionValue="id"
+                    formControlName="assigned_to"
+                    [filter]="true"
+                    filterBy="name"
+                    >
+                  </p-select>
+                </div>
+              </div>
+            </p-tabpanel>
+            <!-- TAB 4 -->
+            <p-tabpanel [value]="3">
+              <div formArrayName="payment_terms">
+                @for (term of paymentTerms.controls; track term; let i = $index) {
+                  <div
+                    [formGroupName]="i"
+                    class="form-grid align-end"
+                    style="grid-template-columns: repeat(4, 1fr)"
+                    >
+                    <!-- Percentage -->
+                    <div class="field">
+                      @if (i === 0) {
+                        <label>Percentage (%)</label>
+                      }
+                      <input type="number" pInputText formControlName="percentage" />
+                    </div>
+                    <!-- Description -->
+                    <div class="field">
+                      @if (i === 0) {
+                        <label>Description</label>
+                      }
+                      <input pInputText formControlName="description" />
+                    </div>
+                    <!-- Date -->
+                    <div class="field">
+                      @if (i === 0) {
+                        <label>Tentative Date</label>
+                      }
+                      <p-datepicker
+                        formControlName="tentative_date"
+                        dateFormat="dd-mm-yy"
+                        appendTo="body"
+                        [showIcon]="true"
+                      ></p-datepicker>
+                    </div>
+                    <!-- Buttons -->
+                    <div class="action-buttons">
+                      @if (i === paymentTerms.length - 1) {
+                        <button
+                          type="button"
+                          class="add-btn"
+                          (click)="addPaymentTerm()"
+                          [disabled]="!isPaymentTermValid(i)"
+                [pTooltip]="
+                  !isPaymentTermValid(i)
+                    ? 'Fill all fields first'
+                    : 'Add more payments'
+                "
+                          tooltipPosition="top"
+                          >
+                          <i class="pi pi-plus"></i>
+                        </button>
+                      }
+                      @if (paymentTerms.length > 1) {
+                        <button
+                          type="button"
+                          class="delete-btn"
+                          pTooltip="Remove payments"
+                          tooltipPosition="top"
+                          (click)="removePaymentTerm(i)"
+                          >
+                          <i class="pi pi-trash"></i>
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </p-tabpanel>
+            <!-- TAB 5 -->
+            <p-tabpanel [value]="4">
+              <div class="notes-container">
+                <!-- FOLLOWUPS -->
+                <div class="section-header">
+                  <h3>Followups</h3>
+                  <button
+                    pButton
+                    type="button"
+                    class="p-button-sm p-button-outlined rp-add-btn"
+                    (click)="addFollowup()"
+                  >
+                      <i class="pi pi-plus" pButtonIcon></i>
+                      <span pButtonLabel>Add Followup</span>
+                  </button>
+                </div>
+                <div formArrayName="followups">
+                  @for (f of followups.controls; track f; let i = $index) {
+                    <div
+                      [formGroupName]="i"
+                      class="followup-row"
+                      >
+                      <div class="field">
+                        <label>Date & Time</label>
+                        <p-datepicker
+                          formControlName="followup_datetime"
+                          [showTime]="true"
+                          hourFormat="24"
+                          appendTo="body"
+                          >
+                        </p-datepicker>
+                      </div>
+                      <div class="field notes-field">
+                        <label>Notes</label>
+                        <textarea pTextarea rows="2" formControlName="notes">
+                        </textarea>
+                      </div>
+                      @if (followups.length > 1) {
+                        <button
+                          pButton
+                          class="p-button-danger p-button-text remove-btn rp-remove-btn"
+                                      aria-label="Remove"
+                          type="button"
+                          (click)="removeFollowup(i)"
+                        >
+                            <i class="pi pi-trash" pButtonIcon></i>
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+                <!-- NOTES -->
+                <div class="section-header">
+                  <h3>Notes</h3>
+                  <button
+                    pButton
+                    type="button"
+                    class="p-button-sm p-button-outlined rp-add-btn"
+                    (click)="addNote()"
+                  >
+                      <i class="pi pi-plus" pButtonIcon></i>
+                      <span pButtonLabel>Add Note</span>
+                  </button>
+                </div>
+                <div formArrayName="notes">
+                  @for (n of notesArray.controls; track n; let i = $index) {
+                    <div
+                      [formGroupName]="i"
+                      class="note-row"
+                      >
+                      <div class="field type-field">
+                        <label>Type</label>
+                        <p-select
+                          [options]="noteTypes"
+                          formControlName="note_type"
+                          appendTo="body"
+                          >
+                        </p-select>
+                      </div>
+                      <div class="field notes-field">
+                        <label>Note</label>
+                        <textarea pTextarea rows="2" formControlName="note">
+                        </textarea>
+                      </div>
+                      @if (notesArray.length > 1) {
+                        <button
+                          pButton
+                          class="p-button-danger p-button-text remove-btn rp-remove-btn"
+                                      aria-label="Remove"
+                          type="button"
+                          (click)="removeNote(i)"
+                        >
+                            <i class="pi pi-trash" pButtonIcon></i>
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            </p-tabpanel>
+          </p-tabpanels>
+    </p-tabs>
+          <!-- Footer -->
+          <div class="dialog-footer">
+            @if (activeTab < 4) {
+              <button
+                class="next-btn"
+                type="button"
+                (click)="nextTab()"
+                >
+                Next
+              </button>
+            }
+            @if (activeTab === 4) {
+              <button
+                class="next-btn"
+                type="button"
+                (click)="submitForm()"
+                [disabled]="enquiryForm.invalid || loading"
+                >
+                <!-- Normal State -->
+                @if (!loading) {
+                  <span> Submit </span>
+                }
+                <!-- Loading State -->
+                @if (loading) {
+                  <span>
+                    <i class="pi pi-spin pi-spinner"></i>
+                    Submitting...
+                  </span>
+                }
+              </button>
+            }
+          </div>
+        </form>
+      </p-dialog>
+    }
+
+    <!-- ============================================================ -->
+    <!-- ROLE-WISE DASHBOARDS (STATIC DATA)                            -->
+    <!-- Shown instead of the admin dashboard above when the signed-in -->
+    <!-- user's department matches one of the EMS department           -->
+    <!-- dashboards. Data below is static placeholder data for now.    -->
+    <!-- ============================================================ -->
+    @if (activeDepartmentDashboard; as dept) {
+      <div class="role-dashboard">
+        <!-- Title — same "Overview" header design as the admin dashboard -->
+        <div class="overview-section">
+          <div class="overview-text">
+            <span class="back-arrow" (click)="goBack()">❮</span>
+            <h2>{{ dept.title }}</h2>
+            <span>{{ dept.subtitle }}</span>
+          </div>
+        </div>
+        <!-- ============ Common EMS Dashboard Structure ============ -->
+        <!-- Shared across every department dashboard: filters bar,   -->
+        <!-- common KPI snapshot, and the common event lifecycle.     -->
+        <!-- Common Filters — compact SaaS-style toolbar with progressive     -->
+        <!-- disclosure: primary filters stay visible, secondary filters move -->
+        <!-- into the "More Filters" drawer, and selections surface below as  -->
+        <!-- removable chips. Nothing here calls the API on change — only     -->
+        <!-- "Apply Filters" (toolbar or drawer) and "Clear Filters" do.      -->
+        <div class="card common-filters-card">
+          <div class="filters-toolbar">
+            <div class="filters-toolbar-main">
+              <!-- Date Range (primary) — real start+end range picker -->
+              <div class="filter-pill filter-pill-daterange" [class.filter-pill-active]="mdFilters.dateRange && mdFilters.dateRange[0]">
+                <i class="pi pi-calendar filter-pill-icon"></i>
+                <button type="button" class="filter-pill-trigger" (click)="dateRangeCalendar.toggle()">
+                  {{ dateRangeChipLabel || 'Date Range' }}
+                </button>
+                <i class="pi pi-chevron-down filter-pill-caret"></i>
+                <p-datepicker
+                  #dateRangeCalendar
+                  [(ngModel)]="mdFilters.dateRange"
+                  selectionMode="range"
+                  [showIcon]="false"
+                  [appendTo]="'body'"
+                  inputStyleClass="hidden-input"
+                  dateFormat="dd M yy"
+                  aria-label="Date Range"
+                ></p-datepicker>
+              </div>
+              <!-- Event Status (primary) -->
+              <div class="filter-pill" [class.filter-pill-active]="mdFilters.eventStatus">
+                <i class="pi pi-flag filter-pill-icon"></i>
+                <select class="filter-pill-select" aria-label="Event Status" [(ngModel)]="mdFilters.eventStatus">
+                  <option [ngValue]="null">Event Status</option>
+                  @for (opt of eventStatusOptions; track opt) {
+                    <option [value]="opt">{{ opt }}</option>
+                  }
+                </select>
+                <i class="pi pi-chevron-down filter-pill-caret"></i>
+              </div>
+              <!-- Department (primary) — loaded from the Department Management API -->
+              <div class="filter-pill" [class.filter-pill-active]="mdFilters.departmentId !== null">
+                <i class="pi pi-sitemap filter-pill-icon"></i>
+                <select class="filter-pill-select" aria-label="Department" [(ngModel)]="mdFilters.departmentId" [disabled]="departmentOptionsLoading">
+                  <option [ngValue]="null">{{ departmentOptionsLoading ? 'Loading…' : 'Department' }}</option>
+                  @for (d of departmentOptions; track d) {
+                    <option [ngValue]="d.id">{{ d.name }}</option>
+                  }
+                </select>
+                <i class="pi pi-chevron-down filter-pill-caret"></i>
+              </div>
+              <button
+                type="button"
+                class="filter-more-btn"
+                [class.filter-more-btn-active]="activeSecondaryFilterCount > 0 || isMoreFiltersOpen"
+                (click)="openMoreFilters()"
+                >
+                <i class="pi pi-sliders-h"></i>
+                <span class="filter-more-label-full">More Filters</span>
+                <span class="filter-more-label-short">Filters</span>
+                @if (activeSecondaryFilterCount > 0) {
+                  <span class="filter-more-count filter-more-count-secondary">{{
+                    activeSecondaryFilterCount
+                  }}</span>
+                }
+                @if (activeFilterChips.length > 0) {
+                  <span class="filter-more-count filter-more-count-total">{{
+                    activeFilterChips.length
+                  }}</span>
+                }
+              </button>
+            </div>
+            <div class="filters-toolbar-actions">
+              <button type="button" class="filter-apply-btn" [disabled]="activeDashboardLoading" (click)="applyFilters()">
+                <i class="pi" [ngClass]="activeDashboardLoading ? 'pi-spin pi-spinner' : 'pi-check'"></i>
+                Apply Filters
+              </button>
+              <button type="button" class="filter-clear-btn" [disabled]="!hasActiveFilters" (click)="clearAllFilters()">
+                <i class="pi pi-times"></i>
+                Clear Filters
+              </button>
+            </div>
+          </div>
+          <!-- Date Range validation message -->
+          @if (dateRangeValidationMessage) {
+            <div class="filter-validation-msg">
+              <i class="pi pi-exclamation-circle"></i>
+              {{ dateRangeValidationMessage }}
+            </div>
+          }
+          <!-- Active filter chips — only rendered when something is selected -->
+          @if (activeFilterChips.length) {
+            <div class="active-filters-row">
+              <span class="active-filters-label">Active filters:</span>
+              @for (chip of activeFilterChips; track chip) {
+                <span class="filter-chip">
+                  <i class="pi filter-chip-icon" [ngClass]="chip.icon"></i>
+                  {{ chip.value }}
+                  <i class="pi pi-times filter-chip-remove" (click)="removeFilterChip(chip)" role="button" [attr.aria-label]="'Remove ' + chip.label"></i>
+                </span>
+              }
+              <button type="button" class="filter-chip-clear-all" (click)="clearAllFilters()">Clear all</button>
+            </div>
+          }
+        </div>
+        <!-- More Filters drawer -->
+        @if (isMoreFiltersOpen) {
+          <div class="filter-drawer-backdrop" (click)="closeMoreFilters()"></div>
+        }
+        <div class="filter-drawer" [class.filter-drawer-open]="isMoreFiltersOpen" role="dialog" aria-label="More Filters">
+          <div class="filter-drawer-header">
+            <h3><i class="pi pi-sliders-h"></i>More Filters</h3>
+            <button type="button" class="filter-drawer-close" (click)="closeMoreFilters()" aria-label="Close">
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+          <div class="filter-drawer-body">
+            <!-- Primary filters only surface here on mobile, where the toolbar pills are hidden -->
+            <div class="filter-drawer-section filter-drawer-mobile-only">
+              <div class="filter-drawer-field">
+                <label class="filter-drawer-label"><i class="pi pi-calendar"></i>Date Range</label>
+                <button type="button" class="filter-drawer-select filter-drawer-daterange-trigger" (click)="mobileDateRangeCalendar.toggle()">
+                  {{ dateRangeChipLabel || 'Select date range' }}
+                </button>
+                <p-datepicker
+                  #mobileDateRangeCalendar
+                  [(ngModel)]="mdFilters.dateRange"
+                  selectionMode="range"
+                  [showIcon]="false"
+                  [appendTo]="'body'"
+                  inputStyleClass="hidden-input"
+                  dateFormat="dd M yy"
+                  aria-label="Date Range"
+                ></p-datepicker>
+              </div>
+              <div class="filter-drawer-field">
+                <label class="filter-drawer-label"><i class="pi pi-flag"></i>Event Status</label>
+                <select class="filter-drawer-select" [(ngModel)]="mdFilters.eventStatus">
+                  <option [ngValue]="null">All Event Status</option>
+                  @for (opt of eventStatusOptions; track opt) {
+                    <option [value]="opt">{{ opt }}</option>
+                  }
+                </select>
+              </div>
+              <div class="filter-drawer-field">
+                <label class="filter-drawer-label"><i class="pi pi-sitemap"></i>Department</label>
+                <select class="filter-drawer-select" [(ngModel)]="mdFilters.departmentId" [disabled]="departmentOptionsLoading">
+                  <option [ngValue]="null">All Department</option>
+                  @for (d of departmentOptions; track d) {
+                    <option [ngValue]="d.id">{{ d.name }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            <div class="filter-drawer-divider filter-drawer-mobile-only" aria-hidden="true"></div>
+            <!-- Event Date -->
+            <div class="filter-drawer-field">
+              <label class="filter-drawer-label"><i class="pi pi-calendar-plus"></i>Event Date</label>
+              <p-datepicker
+                [(ngModel)]="mdFilters.eventDate"
+                [showIcon]="false"
+                dateFormat="dd M yy"
+                [appendTo]="'body'"
+                inputStyleClass="filter-drawer-select"
+                styleClass="filter-drawer-calendar"
+                placeholder="Select event date"
+              ></p-datepicker>
+            </div>
+            <!-- Client — loaded from the Clients API, searchable -->
+            <div class="filter-drawer-field">
+              <label class="filter-drawer-label"><i class="pi pi-user"></i>Client</label>
+              <p-select
+                [options]="clientOptions"
+                optionLabel="name"
+                optionValue="id"
+                [(ngModel)]="mdFilters.customerId"
+                [filter]="true"
+                filterBy="name"
+                placeholder="All Client"
+                [showClear]="true"
+                [loading]="clientOptionsLoading"
+                styleClass="filter-drawer-dropdown"
+                appendTo="body"
+              ></p-select>
+            </div>
+            <!-- Location — cities derived from the same Clients API response, searchable -->
+            <div class="filter-drawer-field">
+              <label class="filter-drawer-label"><i class="pi pi-map-marker"></i>Location</label>
+              <p-select
+                [options]="cityOptions"
+                [(ngModel)]="mdFilters.city"
+                [filter]="true"
+                placeholder="All Location"
+                [showClear]="true"
+                [loading]="clientOptionsLoading"
+                styleClass="filter-drawer-dropdown"
+                appendTo="body"
+              ></p-select>
+            </div>
+          </div>
+          <div class="filter-drawer-footer">
+            <button type="button" class="filter-drawer-reset" (click)="resetDraftFilters()">Reset</button>
+            <button type="button" class="filter-drawer-apply" [disabled]="activeDashboardLoading" (click)="applyFilters()">
+              <i class="pi" [ngClass]="activeDashboardLoading ? 'pi-spin pi-spinner' : ''"></i>
+              Apply Filters
+            </button>
+          </div>
+        </div>
+        <!-- KPI cards — same stat-card design as the admin dashboard -->
+        <div class="stats-container">
+          @for (kpi of dept.kpis; track kpi) {
+            <div class="stat-card">
+              <div class="stat-header">
+                <span class="dot"></span>
+                <span class="title">{{ kpi.label }}</span>
+                <div class="icon" [ngClass]="kpi.color">
+                  <i class="pi" [ngClass]="kpi.icon"></i>
+                </div>
+              </div>
+              <div class="stat-value">{{ kpi.value }}</div>
+              @if (kpi.trend) {
+                <div class="stat-growth" [class.stat-growth-down]="kpi.trend?.startsWith('-')">
+                  <i class="pi" [ngClass]="kpi.trend?.startsWith('-') ? 'pi-arrow-down' : 'pi-chart-line'"></i>
+                  {{ kpi.trend }}
+                </div>
+              }
+              <!-- Triangles -->
+              <div class="triangle t1"></div>
+              <div class="triangle t2"></div>
+            </div>
+          }
+        </div>
+        <!-- ============ Managing Director bento-grid layout ============ -->
+        @if (dept.mdLayout) {
+          <p-toast position="top-right"></p-toast>
+          @if (mdDashboardLoading) {
+            <div class="md-status-banner md-status-loading">
+              <i class="pi pi-spin pi-spinner"></i>
+              Loading live dashboard data…
+            </div>
+          }
+          @if (!mdDashboardLoading && mdDashboardError) {
+            <div class="md-status-banner md-status-error">
+              <i class="pi pi-exclamation-triangle"></i>
+              {{ mdDashboardError }}
+            </div>
+          }
+          <div class="md-grid">
+            <!-- Event Status Overview -->
+            <div class="card md-card md-card-status">
+              <div class="md-card-header">
+                <h3><i class="pi pi-chart-pie md-card-icon"></i>Event Status Overview</h3>
+              </div>
+              <div class="md-card-body md-card-body-centered">
+                @if (dept.eventStatusTotal > 0) {
+                  <div class="md-donut-row">
+                    <div echarts [options]="dept.eventStatusChartOption" class="md-donut-chart"></div>
+                    <div class="md-legend-list">
+                      @for (item of dept.eventStatusLegend; track item) {
+                        <div class="md-legend-row">
+                          <span class="segbar-dot" [ngClass]="item.color"></span>
+                          <span class="md-legend-label">{{ item.label }}</span>
+                          <span class="md-legend-value">{{ item.value }}</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                } @else {
+                  <div class="empty-state-card">
+                    <i class="pi pi-chart-pie"></i>
+                    <span>No event status data available</span>
+                  </div>
+                }
+              </div>
+            </div>
+            <!-- Department Performance -->
+            <div class="card md-card md-card-perf">
+              <div class="md-card-header">
+                <h3><i class="pi pi-chart-bar md-card-icon"></i>Department Performance</h3>
+              </div>
+              <div class="md-card-body">
+                @if (dept.departmentPerformanceCount > 0) {
+                  <div echarts [options]="dept.departmentPerformanceChartOption" class="md-bar-chart"></div>
+                } @else {
+                  <div class="empty-state-card">
+                    <i class="pi pi-chart-bar"></i>
+                    <span>No department performance data available</span>
+                  </div>
+                }
+              </div>
+            </div>
+            <!-- MD Alerts (notification feed) -->
+            <!-- <div class="card md-card md-card-alerts">
+            <div class="md-card-header">
+              <h3><i class="pi pi-bell md-card-icon"></i>MD Alerts</h3>
+              <span class="md-view-all">{{ dept.alerts?.length }} new</span>
+            </div>
+            <div class="md-card-body">
+              <div class="md-alerts-list">
+                <div class="md-alert-row" *ngFor="let a of dept.alerts">
+                  <div class="md-alert-icon" [ngClass]="a.color">
+                    <i class="pi" [ngClass]="a.icon"></i>
+                  </div>
+                  <div class="md-alert-content">
+                    <span class="md-alert-title">{{ a.title }}</span>
+                    <p>{{ a.text }}</p>
+                  </div>
+                  <span class="md-alert-time">{{ a.time }}</span>
+                </div>
+              </div>
+            </div>
+          </div> -->
+          <!-- Payment Overview -->
+          <div class="card md-card md-card-wide">
+            <div class="md-card-header">
+              <h3><i class="pi pi-wallet md-card-icon"></i>Payment Overview</h3>
+            </div>
+            <div class="md-card-body md-card-body-centered">
+              <div class="md-payment-row">
+                <div class="md-payment-stats">
+                  @for (p of dept.paymentSummary; track p) {
+                    <div class="md-payment-stat">
+                      <span class="md-payment-label">{{ p.label }}</span>
+                      <span class="md-payment-value" [ngClass]="p.color">{{ p.value }}</span>
+                    </div>
+                  }
+                </div>
+                @if (dept.paymentTotalValue > 0) {
+                  <div class="md-donut-row md-payment-donut-row">
+                    <div echarts [options]="dept.paymentChartOption" class="md-donut-chart md-donut-chart-sm"></div>
+                    <div class="md-legend-list">
+                      @for (item of dept.paymentLegend; track item) {
+                        <div class="md-legend-row">
+                          <span class="segbar-dot" [ngClass]="item.color"></span>
+                          <span class="md-legend-label">{{ item.label }}</span>
+                          <span class="md-legend-value">{{ item.value }}</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                } @else {
+                  <div class="empty-state-card">
+                    <i class="pi pi-wallet"></i>
+                    <span>No payment data available</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+          <!-- Events Requiring Attention -->
+          @for (t of dept.tables; track t) {
+            <div class="card md-card md-card-widest">
+              <div class="md-card-header">
+                <h3><i class="pi pi-flag md-card-icon"></i>{{ t.title }}</h3>
+              </div>
+              <div class="md-card-body">
+                <div class="md-attention-list">
+                  @for (row of t.rows; track row) {
+                    <div class="md-attention-row">
+                      <div class="md-attention-icon">
+                        <i class="pi pi-calendar"></i>
+                      </div>
+                      <span class="md-attention-event">{{ row[0] }}</span>
+                      <span class="role-chip" [ngClass]="deptChipClass(row[1])">{{ row[1] }}</span>
+                      <span class="md-attention-dept">{{ row[2] }}</span>
+                      <i class="pi pi-chevron-right md-attention-chevron"></i>
+                    </div>
+                  }
+                  @if (t.rows.length === 0) {
+                    <div class="empty-state-card">
+                      <i class="pi pi-flag"></i>
+                      <span>No {{ t.title.toLowerCase() }} right now</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        @if (dept.hrLayout) {
+          <div class="hr-grid">
+            <!-- Team Allocation Status -->
+            <div class="card hr-card hr-card-alloc">
+              <div class="md-card-header">
+                <h3><i class="pi pi-chart-pie md-card-icon"></i>Team Allocation Status</h3>
+                <!-- <span class="md-view-all">View All</span> -->
+              </div>
+              <div class="md-card-body md-card-body-centered">
+                @if (dept.teamAllocationTotal > 0) {
+                  <div class="md-donut-row">
+                    <div echarts [options]="dept.teamAllocationChartOption" class="md-donut-chart"></div>
+                    <div class="md-legend-list">
+                      @for (item of dept.teamAllocationLegend; track item) {
+                        <div class="md-legend-row">
+                          <span class="segbar-dot" [ngClass]="item.color"></span>
+                          <span class="md-legend-label">{{ item.label }}</span>
+                          <span class="md-legend-value">{{ item.value }}</span>
+                          <span class="hr-legend-percent">{{ item.percent }}</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                } @else {
+                  <div class="empty-state-card">
+                    <i class="pi pi-chart-pie"></i>
+                    <span>No team allocation data available</span>
+                  </div>
+                }
+              </div>
+            </div>
+            <!-- Pending Acceptance -->
+            <div class="card hr-card hr-card-pending">
+              <div class="md-card-header">
+                <h3><i class="pi pi-hourglass md-card-icon"></i>Pending Acceptance</h3>
+                <!-- <span class="md-view-all">View All</span> -->
+              </div>
+              <div class="md-card-body">
+                <div class="role-table-wrapper hr-table-scroll">
+                  <table class="role-table hr-table">
+                    <thead>
+                      <tr>
+                        <th>Employee</th>
+                        <th>Event</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of dept.pendingAcceptance; track row) {
+                        <tr>
+                          <td>
+                            <div class="role-avatar-cell">
+                              <span class="role-avatar">{{ initials(row.employee) }}</span>
+                              <span>{{ row.employee }}</span>
+                            </div>
+                          </td>
+                          <td>{{ row.event }}</td>
+                          <td>{{ row.role }}</td>
+                          <td><span class="role-chip chip-amber">Pending</span></td>
+                        </tr>
+                      }
+                      @if (!dept.pendingAcceptance?.length) {
+                        <tr>
+                          <td colspan="4" class="empty-table-cell">
+                            <i class="pi pi-inbox"></i>
+                            <span>No pending acceptances</span>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <!-- Employee Utilization -->
+            <div class="card hr-card hr-card-util">
+              <div class="md-card-header">
+                <h3><i class="pi pi-chart-pie md-card-icon"></i>Employee Utilization</h3>
+                <!-- <span class="md-view-all">View All</span> -->
+              </div>
+              <div class="md-card-body">
+                @if (dept.employeeUtilizationTotal > 0) {
+                  <div class="md-donut-row">
+                    <div echarts [options]="dept.employeeUtilizationChartOption" class="md-donut-chart"></div>
+                    <div class="md-legend-list">
+                      @for (item of dept.employeeUtilizationLegend; track item) {
+                        <div class="md-legend-row">
+                          <span class="segbar-dot" [ngClass]="item.color"></span>
+                          <span class="md-legend-label">{{ item.label }}</span>
+                          <span class="md-legend-value">{{ item.value }}</span>
+                          <span class="hr-legend-percent">{{ item.percent }}</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                  <div class="hr-util-bar-wrap">
+                    <div class="hr-util-bar-label">
+                      <span>Utilization Rate</span>
+                      <span class="hr-util-bar-value">{{ dept.utilizationRate }}%</span>
+                    </div>
+                    <div class="hr-util-bar-track">
+                      <div class="hr-util-bar-fill" [style.width.%]="dept.utilizationRate"></div>
+                    </div>
+                    <div class="hr-util-bar-caption">(Current + Upcoming Assignments)</div>
+                  </div>
+                } @else {
+                  <div class="empty-state-card">
+                    <i class="pi pi-chart-pie"></i>
+                    <span>No employee utilization data available</span>
+                  </div>
+                }
+                <!-- Per-employee detail (name, department, role, assignments,
+                availability) from the same employee_utilization roster
+                the donut/bar above are aggregated from. -->
+                <div class="hr-roster-wrap">
+                  <div class="hr-roster-label">Employee Roster</div>
+                  <div class="role-table-wrapper hr-table-scroll">
+                    <table class="role-table hr-table">
+                      <thead>
+                        <tr>
+                          <th>Employee</th>
+                          <th>Department</th>
+                          <th>Role</th>
+                          <th>Assignments</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (emp of dept.employeeRoster; track emp) {
+                          <tr>
+                            <td>
+                              <div class="role-avatar-cell">
+                                <span class="role-avatar">{{ initials(emp.name) }}</span>
+                                <span>{{ emp.name }}</span>
+                              </div>
+                            </td>
+                            <td>{{ emp.department }}</td>
+                            <td>{{ emp.role }}</td>
+                            <td>{{ emp.current }} / {{ emp.upcoming }}</td>
+                            <td>
+                              <span class="role-chip" [ngClass]="emp.available ? 'chip-green' : 'chip-amber'">{{ emp.available ? 'Available' : 'Assigned' }}</span>
+                            </td>
+                          </tr>
+                        }
+                        @if (!dept.employeeRoster?.length) {
+                          <tr>
+                            <td colspan="5" class="empty-table-cell">
+                              <i class="pi pi-inbox"></i>
+                              <span>No employee data available</span>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Resource Conflict -->
+            <div class="card hr-card hr-card-conflict">
+              <div class="md-card-header">
+                <h3><i class="pi pi-exclamation-triangle md-card-icon"></i>Resource Conflict</h3>
+                <!-- <span class="md-view-all">View All</span> -->
+              </div>
+              <div class="md-card-body">
+                <div class="role-table-wrapper hr-table-scroll">
+                  <table class="role-table hr-table">
+                    <thead>
+                      <tr>
+                        <th>Employee</th>
+                        <th>Event 1</th>
+                        <th>Event 2</th>
+                        <th>Conflict</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of dept.resourceConflicts; track row) {
+                        <tr>
+                          <td>
+                            <div class="role-avatar-cell">
+                              <span class="role-avatar">{{ initials(row.employee) }}</span>
+                              <span>{{ row.employee }}</span>
+                            </div>
+                          </td>
+                          <td>{{ row.event1 }}</td>
+                          <td>{{ row.event2 }}</td>
+                          <td>
+                            <span class="role-chip" [ngClass]="conflictChipClass(row.conflict)">{{ row.conflict }}</span>
+                          </td>
+                        </tr>
+                      }
+                      @if (!dept.resourceConflicts?.length) {
+                        <tr>
+                          <td colspan="4" class="empty-table-cell">
+                            <i class="pi pi-check-circle"></i>
+                            <span>No resource conflicts</span>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        } @else {
+          @if (dept.accountsLayout) {
+            <p-toast position="top-right"></p-toast>
+            @if (activeDashboardLoading) {
+              <div class="md-status-banner md-status-loading">
+                <i class="pi pi-spin pi-spinner"></i>
+                Loading live dashboard data…
+              </div>
+            }
+            @if (!activeDashboardLoading && activeDashboardError) {
+              <div class="md-status-banner md-status-error">
+                <i class="pi pi-exclamation-triangle"></i>
+                {{ activeDashboardError }}
+              </div>
+            }
+            <div class="acct-grid">
+              <!-- Payment Collection Overview -->
+              <div class="card acct-card acct-card-overview">
+                <div class="md-card-header">
+                  <h3><i class="pi pi-chart-bar md-card-icon"></i>Payment Collection Overview</h3>
+                </div>
+                <p class="acct-card-subtitle">Current collection position across all events</p>
+                @if (dept.collectionOverview; as co) {
+                  <div class="acct-overview-body">
+                    <div class="acct-overview-main">
+                      <div class="acct-overview-total">
+                        <span class="acct-overview-total-label">Total Event Value</span>
+                        <span class="acct-overview-total-value">{{ co.totalValueFormatted }}</span>
+                      </div>
+                      @if (co.totalValue > 0) {
+                        <div class="acct-stack-bar">
+                          <div
+                            class="acct-stack-segment acct-seg-received"
+                            [style.width.%]="co.receivedPct"
+                            [pTooltip]="'Received: ' + co.receivedFormatted"
+                            tooltipPosition="top"
+                          ></div>
+                          <div
+                            class="acct-stack-segment acct-seg-pending"
+                            [style.width.%]="co.pendingPct"
+                            [pTooltip]="'Pending: ' + co.pendingFormatted"
+                            tooltipPosition="top"
+                          ></div>
+                          <div
+                            class="acct-stack-segment acct-seg-overdue"
+                            [style.width.%]="co.overduePct"
+                            [pTooltip]="'Overdue: ' + co.overdueFormatted"
+                            tooltipPosition="top"
+                          ></div>
+                        </div>
+                      } @else {
+                        <div class="empty-state-card">
+                          <i class="pi pi-wallet"></i>
+                          <span>No payment data available</span>
+                        </div>
+                      }
+                      <div class="acct-stack-legend">
+                        <span class="acct-stack-legend-item"><i class="segbar-dot bar-green"></i>Received</span>
+                        <span class="acct-stack-legend-item"><i class="segbar-dot bar-amber"></i>Pending</span>
+                        <span class="acct-stack-legend-item"><i class="segbar-dot bar-red"></i>Overdue</span>
+                      </div>
+                      <div class="acct-collection-rate">
+                        <span class="acct-collection-rate-label">Collection Rate</span>
+                        <span class="acct-collection-rate-value">{{ co.collectionRateFormatted }}</span>
+                      </div>
+                    </div>
+                    <div class="acct-overview-summary">
+                      <div class="acct-summary-row">
+                        <span class="acct-summary-label">Total Value</span>
+                        <span class="acct-summary-value">{{ co.totalValueFormatted }}</span>
+                      </div>
+                      <div class="acct-summary-row">
+                        <span class="acct-summary-label">Received</span>
+                        <span class="acct-summary-value acct-text-green">{{ co.receivedFormatted }}</span>
+                      </div>
+                      <div class="acct-summary-row">
+                        <span class="acct-summary-label">Pending</span>
+                        <span class="acct-summary-value acct-text-amber">{{ co.pendingFormatted }}</span>
+                      </div>
+                      <div class="acct-summary-row">
+                        <span class="acct-summary-label">Overdue</span>
+                        <span class="acct-summary-value acct-text-red">{{ co.overdueFormatted }}</span>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+              <!-- Payment Aging -->
+              <div class="card acct-card acct-card-aging">
+                <div class="md-card-header">
+                  <h3><i class="pi pi-history md-card-icon"></i>Payment Aging</h3>
+                </div>
+                <p class="acct-card-subtitle">Outstanding payments by overdue period</p>
+                <div class="acct-aging-grid">
+                  @for (col of dept.paymentAging; track col) {
+                    <div
+                      class="acct-aging-col"
+                      [class.acct-aging-col-highlight]="col.highlight"
+                      >
+                      <div class="acct-aging-bar-track">
+                        <div
+                          class="acct-aging-bar-fill"
+                          [ngClass]="'acct-aging-bar-' + col.color"
+                          [style.height.%]="col.barPct > 0 ? col.barPct : 4"
+                          [class.acct-aging-bar-empty]="col.amount === 0"
+                        ></div>
+                      </div>
+                      <span class="acct-aging-amount">{{ col.amount > 0 ? col.amountFormatted : '—' }}</span>
+                      <span class="acct-aging-count">{{ col.count }} payment{{ col.count === 1 ? '' : 's' }}</span>
+                      <span class="acct-aging-label">{{ col.label }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+              <!-- Payment Milestone Tracking -->
+              <div class="card acct-card acct-card-milestones">
+                <div class="md-card-header">
+                  <h3><i class="pi pi-flag md-card-icon"></i>Payment Milestone Tracking</h3>
+                </div>
+                <p class="acct-card-subtitle">Track upcoming and overdue payment milestones</p>
+                <div class="role-table-wrapper">
+                  <table class="role-table">
+                    <thead>
+                      <tr>
+                        <th>Event</th>
+                        <th>Milestone</th>
+                        <th>Amount</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Days Overdue</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (m of dept.paymentMilestones; track m) {
+                        <tr>
+                          <td>{{ m.event }}</td>
+                          <td>{{ m.milestone }}</td>
+                          <td>{{ m.amount }}</td>
+                          <td>{{ m.dueDate }}</td>
+                          <td><span class="role-chip" [ngClass]="milestoneStatusChipClass(m.status)">{{ m.status }}</span></td>
+                          <td>{{ m.daysOverdue !== null && m.daysOverdue !== undefined ? m.daysOverdue + ' days' : '—' }}</td>
+                        </tr>
+                      }
+                      @if (!dept.paymentMilestones?.length) {
+                        <tr>
+                          <td colspan="6" class="empty-table-cell">
+                            <i class="pi pi-inbox"></i>
+                            <span>No payment milestones available</span>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <!-- Events With Payment Blockage -->
+              <div class="card acct-card acct-card-blockage">
+                <div class="md-card-header">
+                  <h3><i class="pi pi-exclamation-triangle md-card-icon"></i>Events With Payment Blockage</h3>
+                </div>
+                <p class="acct-card-subtitle">Events affected by overdue collections</p>
+                <div class="role-table-wrapper">
+                  <table class="role-table">
+                    <thead>
+                      <tr>
+                        <th>Event</th>
+                        <th>Overdue Amount</th>
+                        <th>Days Overdue</th>
+                        <th>Risk</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (b of dept.paymentBlockage; track b) {
+                        <tr>
+                          <td>{{ b.event }}</td>
+                          <td>{{ b.overdueAmount }}</td>
+                          <td>{{ b.daysOverdue }} days overdue</td>
+                          <td><span class="role-chip" [ngClass]="blockageRiskChipClass(b.risk)">{{ b.risk }}</span></td>
+                        </tr>
+                      }
+                      @if (!dept.paymentBlockage?.length) {
+                        <tr>
+                          <td colspan="4" class="empty-table-cell">
+                            <i class="pi pi-check-circle"></i>
+                            <span>No events with payment blockage</span>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          } @else {
+            @if (dept.salesLayout) {
+              <p-toast position="top-right"></p-toast>
+              @if (activeDashboardLoading) {
+                <div class="md-status-banner md-status-loading">
+                  <i class="pi pi-spin pi-spinner"></i>
+                  Loading live dashboard data…
+                </div>
+              }
+              @if (!activeDashboardLoading && activeDashboardError) {
+                <div class="md-status-banner md-status-error">
+                  <i class="pi pi-exclamation-triangle"></i>
+                  {{ activeDashboardError }}
+                </div>
+              }
+              <div class="sales-grid">
+                <!-- Event Pipeline -->
+                <div class="card sales-card sales-card-pipeline">
+                  <div class="md-card-header">
+                    <h3><i class="pi pi-sitemap md-card-icon"></i>Event Pipeline</h3>
+                  </div>
+                  <p class="sales-card-subtitle">Track events across the complete operational lifecycle</p>
+                  <div class="sales-card-body">
+                    @if (salesPipelineTotal(dept.salesPipelineStages) > 0) {
+                      <div class="sales-pipeline-row">
+                        @for (stage of dept.salesPipelineStages; track stage; let last = $last) {
+                          <div class="sales-pipeline-stage">
+                            <div class="sales-pipeline-icon" [ngClass]="stage.color">
+                              <i class="pi" [ngClass]="stage.icon"></i>
+                            </div>
+                            <span class="sales-pipeline-count">{{ stage.count }}</span>
+                            <span class="sales-pipeline-label">{{ stage.label }}</span>
+                            <span class="sales-pipeline-pct">{{ stage.pct }}%</span>
+                          </div>
+                          @if (!last) {
+                            <i class="pi pi-angle-right sales-pipeline-arrow"></i>
+                          }
+                        }
+                      </div>
+                      <div class="segbar sales-pipeline-segbar">
+                        <div class="segbar-track">
+                          @for (stage of dept.salesPipelineStages; track stage) {
+                            <div
+                              class="segbar-segment"
+                              [style.flex]="stage.pct"
+                              [ngClass]="stage.barColor"
+                              [pTooltip]="stage.label + ': ' + stage.count"
+                              tooltipPosition="top"
+                            ></div>
+                          }
+                        </div>
+                      </div>
+                    } @else {
+                      <div class="empty-state-card">
+                        <i class="pi pi-sitemap"></i>
+                        <span>No event pipeline data available</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+                <!-- Overall Event Readiness -->
+                <div class="card sales-card sales-card-donut">
+                  <div class="md-card-header">
+                    <h3><i class="pi pi-compass md-card-icon"></i>Overall Event Readiness</h3>
+                  </div>
+                  <p class="sales-card-subtitle">Readiness status across all events</p>
+                  <div class="sales-card-body sales-card-body-centered">
+                    @if (dept.salesOverallReadinessPct > 0) {
+                      <div class="md-donut-row">
+                        <div echarts [options]="dept.salesOverallReadinessChartOption" class="md-donut-chart"></div>
+                        <div class="md-legend-list">
+                          @for (item of dept.salesOverallReadinessLegend; track item) {
+                            <div class="md-legend-row">
+                              <span class="segbar-dot" [ngClass]="item.color"></span>
+                              <span class="md-legend-label">{{ item.label }}</span>
+                              <span class="md-legend-value">{{ item.value }}%</span>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    } @else {
+                      <div class="empty-state-card">
+                        <i class="pi pi-compass"></i>
+                        <span>No readiness data available</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+                <!-- Upcoming Events -->
+                <div class="card sales-card sales-card-upcoming">
+                  <div class="md-card-header">
+                    <h3><i class="pi pi-calendar md-card-icon"></i>Upcoming Events</h3>
+                  </div>
+                  <p class="sales-card-subtitle">Next scheduled events requiring coordination</p>
+                  <div class="sales-card-body">
+                    <div class="role-table-wrapper">
+                      <table class="role-table">
+                        <thead>
+                          <tr>
+                            <th>Event</th>
+                            <th>Client</th>
+                            <th>Date</th>
+                            <th>Location</th>
+                            <th>Stage</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (e of dept.salesUpcoming; track e) {
+                            <tr>
+                              <td>{{ e.event }}</td>
+                              <td>{{ e.client }}</td>
+                              <td>{{ e.date }}</td>
+                              <td>{{ e.location }}</td>
+                              <td><span class="role-chip" [ngClass]="salesStageChipClass(e.stage)">{{ e.stage }}</span></td>
+                              <td><span class="role-chip" [ngClass]="salesStatusChipClass(e.status)">{{ e.status }}</span></td>
+                            </tr>
+                          }
+                          @if (!dept.salesUpcoming?.length) {
+                            <tr>
+                              <td colspan="6" class="empty-table-cell">
+                                <i class="pi pi-inbox"></i>
+                                <span>No upcoming events</span>
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+                <!-- Event Readiness (per-event list) -->
+                <div class="card sales-card sales-card-readiness">
+                  <div class="md-card-header">
+                    <h3><i class="pi pi-verified md-card-icon"></i>Event Readiness</h3>
+                  </div>
+                  <p class="sales-card-subtitle">Monitor operational readiness before every event</p>
+                  <div class="sales-card-body">
+                    <div class="sales-readiness-list">
+                      @for (r of dept.salesEventReadiness; track r) {
+                        <div class="sales-readiness-row">
+                          <span class="sales-readiness-event">{{ r.event }}</span>
+                          <div class="sales-readiness-bar-track">
+                            <div
+                              class="sales-readiness-bar-fill"
+                              [ngClass]="salesReadinessBarColor(r.pct)"
+                              [style.width.%]="r.pct"
+                            ></div>
+                          </div>
+                          <span class="sales-readiness-pct">{{ r.pct }}%</span>
+                          <span class="role-chip sales-readiness-badge" [ngClass]="salesReadinessBadgeClass(r.overall)">{{
+                            r.overall
+                          }}</span>
+                        </div>
+                      }
+                      @if (!dept.salesEventReadiness?.length) {
+                        <div class="empty-state-card">
+                          <i class="pi pi-verified"></i>
+                          <span>No events to assess</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+                <!-- Events Requiring Action -->
+                <div class="card sales-card sales-card-action">
+                  <div class="md-card-header">
+                    <h3><i class="pi pi-exclamation-triangle md-card-icon"></i>Events Requiring Action</h3>
+                  </div>
+                  <p class="sales-card-subtitle">Events with incomplete planning or readiness items</p>
+                  <div class="sales-card-body">
+                    <div class="sales-action-grid">
+                      @for (a of dept.salesEventsRequiringAction; track a) {
+                        <div class="sales-action-card">
+                          <div class="sales-action-card-header">
+                            <span class="sales-action-event">{{ a.event }}</span>
+                            <span class="role-chip" [ngClass]="salesSeverityChipClass(a.severity)">{{ a.severity }}</span>
+                          </div>
+                          <ul class="sales-action-issues">
+                            @for (issue of a.issues; track issue) {
+                              <li>{{ issue }}</li>
+                            }
+                          </ul>
+                          <div class="sales-action-required">Action Required</div>
+                        </div>
+                      }
+                      @if (!dept.salesEventsRequiringAction?.length) {
+                        <div class="empty-state-card">
+                          <i class="pi pi-check-circle"></i>
+                          <span>No events currently need action</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+            } @else {
+              @if (dept.storeLayout) {
+                <p-toast position="top-right"></p-toast>
+                @if (activeDashboardLoading) {
+                  <div class="md-status-banner md-status-loading">
+                    <i class="pi pi-spin pi-spinner"></i>
+                    Loading live dashboard data…
+                  </div>
+                }
+                @if (!activeDashboardLoading && activeDashboardError) {
+                  <div class="md-status-banner md-status-error">
+                    <i class="pi pi-exclamation-triangle"></i>
+                    {{ activeDashboardError }}
+                  </div>
+                }
+                <div class="store-grid">
+                  <!-- Upcoming Equipment Requirements -->
+                  <div class="ops-card store-card-requirements">
+                    <div class="md-card-header">
+                      <h3><i class="pi pi-clipboard md-card-icon"></i>Upcoming Equipment Requirements</h3>
+                    </div>
+                    <p class="ops-card-subtitle">Equipment needed for events in the coming weeks</p>
+                    <div class="ops-card-body">
+                      <div class="role-table-wrapper">
+                        <table class="role-table">
+                          <thead>
+                            <tr>
+                              <th>Event</th>
+                              <th>Date</th>
+                              <th>Equipment</th>
+                              <th>Qty</th>
+                              <th>Readiness</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            @for (r of dept.storeRequirements; track r) {
+                              <tr>
+                                <td>{{ r.event }}</td>
+                                <td>{{ r.date }}</td>
+                                <td>{{ r.equipment }}</td>
+                                <td>{{ r.qty }}</td>
+                                <td><span class="role-chip" [ngClass]="storeReadinessChipClass(r.readiness)">{{ r.readiness }}</span></td>
+                              </tr>
+                            }
+                            @if (!dept.storeRequirements?.length) {
+                              <tr>
+                                <td colspan="5" class="empty-table-cell">
+                                  <i class="pi pi-inbox"></i>
+                                  <span>No upcoming equipment requirements</span>
+                                </td>
+                              </tr>
+                            }
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Equipment Availability -->
+                  <div class="ops-card store-card-availability">
+                    <div class="md-card-header">
+                      <h3><i class="pi pi-chart-pie md-card-icon"></i>Equipment Availability</h3>
+                    </div>
+                    <p class="ops-card-subtitle">Current inventory split</p>
+                    <div class="ops-card-body ops-card-body-centered">
+                      @if (dept.storeAvailability?.total > 0) {
+                        <div class="md-donut-row">
+                          <div echarts [options]="dept.storeAvailabilityChartOption" class="md-donut-chart"></div>
+                          <div class="md-legend-list">
+                            @for (item of dept.storeAvailabilityLegend; track item) {
+                              <div class="md-legend-row">
+                                <span class="segbar-dot" [ngClass]="item.color"></span>
+                                <span class="md-legend-label">{{ item.label }}</span>
+                                <span class="md-legend-value">{{ item.value }}</span>
+                              </div>
+                            }
+                          </div>
+                        </div>
+                      } @else {
+                        <div class="empty-state-card">
+                          <i class="pi pi-chart-pie"></i>
+                          <span>No equipment inventory data available</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                  <!-- Equipment Return Tracking -->
+                  <div class="ops-card store-card-returns">
+                    <div class="md-card-header">
+                      <h3><i class="pi pi-history md-card-icon"></i>Equipment Return Tracking</h3>
+                    </div>
+                    <p class="ops-card-subtitle">Where every issued item stands</p>
+                    <div class="ops-card-body ops-card-body-centered">
+                      <div class="ops-ministat-grid">
+                        <div class="ops-ministat-cell">
+                          <span class="ops-ministat-value">{{ dept.storeReturnStats?.dueToday ?? 0 }}</span>
+                          <span class="ops-ministat-label">Due Today</span>
+                        </div>
+                        <div class="ops-ministat-cell">
+                          <span class="ops-ministat-value">{{ dept.storeReturnStats?.overdue ?? 0 }}</span>
+                          <span class="ops-ministat-label">Overdue</span>
+                        </div>
+                        <div class="ops-ministat-cell">
+                          <span class="ops-ministat-value">{{ dept.storeReturnStats?.returned ?? 0 }}</span>
+                          <span class="ops-ministat-label">Returned</span>
+                        </div>
+                        <div class="ops-ministat-cell">
+                          <span class="ops-ministat-value">{{ dept.storeReturnStats?.pendingReturn ?? 0 }}</span>
+                          <span class="ops-ministat-label">Pending Return</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Equipment Conflicts -->
+                  <div class="ops-card store-card-conflicts">
+                    <div class="md-card-header">
+                      <h3><i class="pi pi-exclamation-triangle md-card-icon"></i>Equipment Conflicts</h3>
+                    </div>
+                    <p class="ops-card-subtitle">Unavailable or double-booked equipment</p>
+                    <div class="ops-card-body">
+                      <div class="ops-queue-list">
+                        @for (c of dept.storeConflicts; track c) {
+                          <div class="ops-queue-row">
+                            <div class="ops-queue-icon" [ngClass]="opsSeverityIconClass(c.severity)">
+                              <i class="pi pi-box"></i>
+                            </div>
+                            <div class="ops-queue-body">
+                              <span class="ops-queue-title">{{ c.equipment }}</span>
+                              <span class="ops-queue-subtitle">{{ c.text }}</span>
+                            </div>
+                          </div>
+                        }
+                        @if (!dept.storeConflicts?.length) {
+                          <div class="empty-state-card">
+                            <i class="pi pi-check-circle"></i>
+                            <span>No equipment conflicts</span>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Store Attention -->
+                  <div class="ops-card store-card-attention">
+                    <div class="md-card-header">
+                      <h3><i class="pi pi-bell md-card-icon"></i>Store Attention</h3>
+                    </div>
+                    <p class="ops-card-subtitle">Everything currently needing action</p>
+                    <div class="ops-card-body">
+                      <div class="ops-queue-list">
+                        @for (a of dept.storeAttention; track a) {
+                          <div class="ops-queue-row">
+                            <div class="ops-queue-icon" [ngClass]="opsSeverityIconClass(a.severity)">
+                              <i class="pi" [ngClass]="a.icon"></i>
+                            </div>
+                            <div class="ops-queue-body">
+                              <span class="ops-queue-title">{{ a.title }}</span>
+                              @if (a.subtitle) {
+                                <span class="ops-queue-subtitle">{{ a.subtitle }}</span>
+                              }
+                            </div>
+                          </div>
+                        }
+                        @if (!dept.storeAttention?.length) {
+                          <div class="empty-state-card">
+                            <i class="pi pi-check-circle"></i>
+                            <span>Nothing needs attention right now</span>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              } @else {
+                @if (dept.videoDataLayout) {
+                  <p-toast position="top-right"></p-toast>
+                  @if (activeDashboardLoading) {
+                    <div class="md-status-banner md-status-loading">
+                      <i class="pi pi-spin pi-spinner"></i>
+                      Loading live dashboard data…
+                    </div>
+                  }
+                  @if (!activeDashboardLoading && activeDashboardError) {
+                    <div class="md-status-banner md-status-error">
+                      <i class="pi pi-exclamation-triangle"></i>
+                      {{ activeDashboardError }}
+                    </div>
+                  }
+                  <div class="videodata-grid">
+                    <!-- Processing Pipeline (hero) -->
+                    @if (dept.pipeline) {
+                      <div class="ops-card ops-card-hero videodata-card-pipeline">
+                        <div class="md-card-header">
+                          <h3><i class="pi pi-sitemap md-card-icon"></i>{{ dept.pipeline.title }}</h3>
+                        </div>
+                        <div class="ops-card-body">
+                          <div class="ops-pipeline-row">
+                            @for (stage of dept.pipeline.stages; track stage; let last = $last) {
+                              <div class="ops-pipeline-stage">
+                                <div class="ops-pipeline-icon" [ngClass]="opsPipelineIconClass(stage.state)">
+                                  <i class="pi" [ngClass]="opsPipelineIcon(stage.state)"></i>
+                                </div>
+                                @if (stage.count !== undefined) {
+                                  <span class="ops-pipeline-count">{{ stage.count }}</span>
+                                }
+                                <span class="ops-pipeline-label">{{ stage.label }}</span>
+                              </div>
+                              @if (!last) {
+                                <i class="pi pi-angle-right ops-pipeline-arrow"></i>
+                              }
+                            }
+                          </div>
+                        </div>
+                      </div>
+                    }
+                    <!-- Event-wise Data Status -->
+                    <div class="ops-card videodata-card-status">
+                      <div class="md-card-header">
+                        <h3><i class="pi pi-table md-card-icon"></i>Event-wise Data Status</h3>
+                      </div>
+                      <p class="ops-card-subtitle">Data receipt, verification and handover status per event</p>
+                      <div class="ops-card-body">
+                        @if (dept.tables?.[0]?.rows?.length) {
+                          <div class="role-table-wrapper">
+                            <table class="role-table">
+                              <thead>
+                                <tr>
+                                  @for (col of dept.tables[0].columns; track col) {
+                                    <th>{{ col }}</th>
+                                  }
+                                </tr>
+                              </thead>
+                              <tbody>
+                                @for (row of dept.tables[0].rows; track row) {
+                                  <tr>
+                                    @for (cell of row; track cell; let i = $index) {
+                                      <td>
+                                        @if (i === dept.tables[0].chipColumn) {
+                                          <span class="role-chip" [ngClass]="videoDataStatusChipClass(cell)">{{ cell }}</span>
+                                        } @else {
+                                          {{ cell }}
+                                        }
+                                      </td>
+                                    }
+                                  </tr>
+                                }
+                              </tbody>
+                            </table>
+                          </div>
+                        } @else {
+                          <div class="empty-state-card">
+                            <i class="pi pi-inbox"></i>
+                            <span>No event data status available</span>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                    <!-- Data Handover Pending -->
+                    <div class="ops-card videodata-card-handover">
+                      <div class="md-card-header">
+                        <h3><i class="pi pi-send md-card-icon"></i>Data Handover Pending</h3>
+                      </div>
+                      <div class="ops-card-body">
+                        @if (dept.videoDataHandoverPending?.length) {
+                          <div class="ops-queue-list">
+                            @for (h of dept.videoDataHandoverPending; track h) {
+                              <div class="ops-queue-row">
+                                <div class="ops-queue-icon" [ngClass]="opsSeverityIconClass(h.severity)">
+                                  <i class="pi" [ngClass]="h.icon"></i>
+                                </div>
+                                <div class="ops-queue-body">
+                                  <span class="ops-queue-title">{{ h.title }}</span>
+                                  @if (h.subtitle) {
+                                    <span class="ops-queue-subtitle">{{ h.subtitle }}</span>
+                                  }
+                                </div>
+                              </div>
+                            }
+                          </div>
+                        } @else {
+                          <div class="empty-state-card">
+                            <i class="pi pi-check-circle"></i>
+                            <span>Nothing awaiting handover</span>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                    <!-- Delayed Data -->
+                    <div class="ops-card videodata-card-delayed">
+                      <div class="md-card-header">
+                        <h3><i class="pi pi-exclamation-triangle md-card-icon"></i>Delayed Data</h3>
+                      </div>
+                      <div class="ops-card-body">
+                        @if (dept.videoDataDelayed?.length) {
+                          <div class="ops-queue-list">
+                            @for (d of dept.videoDataDelayed; track d) {
+                              <div class="ops-queue-row">
+                                <div class="ops-queue-icon" [ngClass]="opsSeverityIconClass(d.severity)">
+                                  <i class="pi" [ngClass]="d.icon"></i>
+                                </div>
+                                <div class="ops-queue-body">
+                                  <span class="ops-queue-title">{{ d.title }}</span>
+                                  @if (d.subtitle) {
+                                    <span class="ops-queue-subtitle">{{ d.subtitle }}</span>
+                                  }
+                                </div>
+                              </div>
+                            }
+                          </div>
+                        } @else {
+                          <div class="empty-state-card">
+                            <i class="pi pi-check-circle"></i>
+                            <span>No delayed data right now</span>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                } @else {
+                  @if (dept.photoEditingLayout) {
+                    <p-toast position="top-right"></p-toast>
+                    @if (activeDashboardLoading) {
+                      <div class="md-status-banner md-status-loading">
+                        <i class="pi pi-spin pi-spinner"></i>
+                        Loading live dashboard data…
+                      </div>
+                    }
+                    @if (!activeDashboardLoading && activeDashboardError) {
+                      <div class="md-status-banner md-status-error">
+                        <i class="pi pi-exclamation-triangle"></i>
+                        {{ activeDashboardError }}
+                      </div>
+                    }
+                    <div class="photoedit-grid">
+                      <!-- Workflow (hero) -->
+                      @if (dept.pipeline) {
+                        <div class="ops-card ops-card-hero photoedit-card-pipeline">
+                          <div class="md-card-header">
+                            <h3><i class="pi pi-sitemap md-card-icon"></i>{{ dept.pipeline.title }}</h3>
+                          </div>
+                          <div class="ops-card-body">
+                            <div class="ops-pipeline-row">
+                              @for (stage of dept.pipeline.stages; track stage; let last = $last) {
+                                <div class="ops-pipeline-stage">
+                                  <div class="ops-pipeline-icon" [ngClass]="opsPipelineIconClass(stage.state)">
+                                    <i class="pi" [ngClass]="opsPipelineIcon(stage.state)"></i>
+                                  </div>
+                                  @if (stage.count !== undefined) {
+                                    <span class="ops-pipeline-count">{{ stage.count }}</span>
+                                  }
+                                  <span class="ops-pipeline-label">{{ stage.label }}</span>
+                                </div>
+                                @if (!last) {
+                                  <i class="pi pi-angle-right ops-pipeline-arrow"></i>
+                                }
+                              }
+                            </div>
+                          </div>
+                        </div>
+                      }
+                      <!-- Priority Queue -->
+                      @for (ms of dept.miniStats; track ms) {
+                        <div class="ops-card photoedit-card-priority">
+                          <div class="md-card-header">
+                            <h3><i class="pi pi-flag md-card-icon"></i>{{ ms.title }}</h3>
+                          </div>
+                          <div class="ops-card-body ops-card-body-centered">
+                            @if (ms.items?.length) {
+                              <div class="ops-ministat-grid">
+                                @for (item of ms.items; track item) {
+                                  <div class="ops-ministat-cell">
+                                    <span class="ops-ministat-value" [ngClass]="item.color">{{ item.value }}</span>
+                                    <span class="ops-ministat-label">{{ item.label }}</span>
+                                  </div>
+                                }
+                              </div>
+                            } @else {
+                              <div class="empty-state-card">
+                                <i class="pi pi-flag"></i>
+                                <span>No priority queue data available</span>
+                              </div>
+                            }
+                          </div>
+                        </div>
+                      }
+                      <!-- Editor Workload -->
+                      <div class="ops-card photoedit-card-workload">
+                        <div class="md-card-header">
+                          <h3><i class="pi pi-users md-card-icon"></i>{{ dept.tables?.[0]?.title || 'Editor Workload' }}</h3>
+                        </div>
+                        <p class="ops-card-subtitle">Completed vs assigned jobs per editor</p>
+                        <div class="ops-card-body">
+                          @if (dept.tables?.[0]?.rows?.length) {
+                            <div class="ops-workload-list">
+                              @for (row of dept.tables[0].rows; track row) {
+                                <div class="ops-workload-row">
+                                  <span class="ops-workload-name">
+                                    <span class="role-avatar">{{ initials(row[0]) }}</span>
+                                    {{ row[0] }}
+                                  </span>
+                                  <div class="ops-workload-bar-track">
+                                    <div class="ops-workload-bar-fill" [style.width.%]="photoEditingWorkloadPct(row)"></div>
+                                  </div>
+                                  <span class="ops-workload-value">{{ row[3] }}/{{ row[1] }}</span>
+                                </div>
+                              }
+                            </div>
+                          } @else {
+                            <div class="empty-state-card">
+                              <i class="pi pi-users"></i>
+                              <span>No editor workload data available</span>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                      <!-- Event Production Status -->
+                      <div class="ops-card photoedit-card-production">
+                        <div class="md-card-header">
+                          <h3><i class="pi pi-table md-card-icon"></i>Event Production Status</h3>
+                        </div>
+                        <p class="ops-card-subtitle">Deliverable status per event</p>
+                        <div class="ops-card-body">
+                          @if (dept.photoEditingEventProduction?.length) {
+                            <div class="role-table-wrapper">
+                              <table class="role-table">
+                                <thead>
+                                  <tr>
+                                    <th>Event</th>
+                                    <th>Deliverable</th>
+                                    <th>Status</th>
+                                    <th>Due Date</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  @for (p of dept.photoEditingEventProduction; track p) {
+                                    <tr>
+                                      <td>{{ p.event }}</td>
+                                      <td>{{ p.deliverable }}</td>
+                                      <td><span class="role-chip" [ngClass]="editingStatusBucketChipClass(p.bucket)">{{ p.status }}</span></td>
+                                      <td>{{ p.dueDate }}</td>
+                                    </tr>
+                                  }
+                                </tbody>
+                              </table>
+                            </div>
+                          } @else {
+                            <div class="empty-state-card">
+                              <i class="pi pi-inbox"></i>
+                              <span>No event production status available</span>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                      <!-- QC Pending -->
+                      <div class="ops-card photoedit-card-qc">
+                        <div class="md-card-header">
+                          <h3><i class="pi pi-search md-card-icon"></i>QC Pending</h3>
+                        </div>
+                        <div class="ops-card-body">
+                          @if (dept.photoEditingQcPending?.length) {
+                            <div class="ops-queue-list">
+                              @for (q of dept.photoEditingQcPending; track q) {
+                                <div class="ops-queue-row">
+                                  <div class="ops-queue-icon" [ngClass]="opsSeverityIconClass(q.severity)">
+                                    <i class="pi" [ngClass]="q.icon"></i>
+                                  </div>
+                                  <div class="ops-queue-body">
+                                    <span class="ops-queue-title">{{ q.title }}</span>
+                                    @if (q.subtitle) {
+                                      <span class="ops-queue-subtitle">{{ q.subtitle }}</span>
+                                    }
+                                  </div>
+                                </div>
+                              }
+                            </div>
+                          } @else {
+                            <div class="empty-state-card">
+                              <i class="pi pi-check-circle"></i>
+                              <span>Nothing awaiting QC</span>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                      <!-- Delivery Deadline Tracking -->
+                      <div class="ops-card photoedit-card-deadline">
+                        <div class="md-card-header">
+                          <h3><i class="pi pi-calendar-plus md-card-icon"></i>Delivery Deadline Tracking</h3>
+                        </div>
+                        <div class="ops-card-body">
+                          @if (dept.photoEditingDeliveryDeadlines?.length) {
+                            <div class="ops-queue-list">
+                              @for (d of dept.photoEditingDeliveryDeadlines; track d) {
+                                <div class="ops-queue-row">
+                                  <div class="ops-queue-icon" [ngClass]="opsSeverityIconClass(d.severity)">
+                                    <i class="pi" [ngClass]="d.icon"></i>
+                                  </div>
+                                  <div class="ops-queue-body">
+                                    <span class="ops-queue-title">{{ d.title }}</span>
+                                    @if (d.subtitle) {
+                                      <span class="ops-queue-subtitle">{{ d.subtitle }}</span>
+                                    }
+                                  </div>
+                                </div>
+                              }
+                            </div>
+                          } @else {
+                            <div class="empty-state-card">
+                              <i class="pi pi-check-circle"></i>
+                              <span>No delivery deadlines to track</span>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  } @else {
+                    @if (dept.videoEditingLayout) {
+                      <p-toast position="top-right"></p-toast>
+                      @if (activeDashboardLoading) {
+                        <div class="md-status-banner md-status-loading">
+                          <i class="pi pi-spin pi-spinner"></i>
+                          Loading live dashboard data…
+                        </div>
+                      }
+                      @if (!activeDashboardLoading && activeDashboardError) {
+                        <div class="md-status-banner md-status-error">
+                          <i class="pi pi-exclamation-triangle"></i>
+                          {{ activeDashboardError }}
+                        </div>
+                      }
+                      <div class="videoedit-grid">
+                        <!-- Production Pipeline (hero) -->
+                        @if (dept.pipeline) {
+                          <div class="ops-card ops-card-hero videoedit-card-pipeline">
+                            <div class="md-card-header">
+                              <h3><i class="pi pi-sitemap md-card-icon"></i>{{ dept.pipeline.title }}</h3>
+                            </div>
+                            <div class="ops-card-body">
+                              <div class="ops-pipeline-row">
+                                @for (stage of dept.pipeline.stages; track stage; let last = $last) {
+                                  <div class="ops-pipeline-stage">
+                                    <div class="ops-pipeline-icon" [ngClass]="opsPipelineIconClass(stage.state)">
+                                      <i class="pi" [ngClass]="opsPipelineIcon(stage.state)"></i>
+                                    </div>
+                                    @if (stage.count !== undefined) {
+                                      <span class="ops-pipeline-count">{{ stage.count }}</span>
+                                    }
+                                    <span class="ops-pipeline-label">{{ stage.label }}</span>
+                                  </div>
+                                  @if (!last) {
+                                    <i class="pi pi-angle-right ops-pipeline-arrow"></i>
+                                  }
+                                }
+                              </div>
+                            </div>
+                          </div>
+                        }
+                        <!-- Editor Workload -->
+                        <div class="ops-card videoedit-card-workload">
+                          <div class="md-card-header">
+                            <h3><i class="pi pi-users md-card-icon"></i>{{ dept.tables?.[0]?.title || 'Editor Workload' }}</h3>
+                          </div>
+                          <p class="ops-card-subtitle">Completed vs assigned videos per editor</p>
+                          <div class="ops-card-body">
+                            @if (dept.tables?.[0]?.rows?.length) {
+                              <div class="ops-workload-list">
+                                @for (row of dept.tables[0].rows; track row) {
+                                  <div class="ops-workload-row">
+                                    <span class="ops-workload-name">
+                                      <span class="role-avatar">{{ initials(row[0]) }}</span>
+                                      {{ row[0] }}
+                                    </span>
+                                    <div class="ops-workload-bar-track">
+                                      <div class="ops-workload-bar-fill" [style.width.%]="photoEditingWorkloadPct(row)"></div>
+                                    </div>
+                                    <span class="ops-workload-value">{{ row[3] }}/{{ row[1] }}</span>
+                                  </div>
+                                }
+                              </div>
+                            } @else {
+                              <div class="empty-state-card">
+                                <i class="pi pi-users"></i>
+                                <span>No editor workload data available</span>
+                              </div>
+                            }
+                          </div>
+                        </div>
+                        <!-- Deadline Tracking -->
+                        <div class="ops-card videoedit-card-deadline">
+                          <div class="md-card-header">
+                            <h3><i class="pi pi-clock md-card-icon"></i>Deadline Tracking</h3>
+                          </div>
+                          <div class="ops-card-body ops-card-body-centered">
+                            @if (dept.videoEditingDeadlineTracking?.length) {
+                              <div class="ops-ministat-grid">
+                                @for (item of dept.videoEditingDeadlineTracking; track item) {
+                                  <div class="ops-ministat-cell">
+                                    <span class="ops-ministat-value" [ngClass]="item.color">{{ item.value }}</span>
+                                    <span class="ops-ministat-label">{{ item.label }}</span>
+                                  </div>
+                                }
+                              </div>
+                            } @else {
+                              <div class="empty-state-card">
+                                <i class="pi pi-clock"></i>
+                                <span>No deadline data available</span>
+                              </div>
+                            }
+                          </div>
+                        </div>
+                        <!-- Review & Corrections Queue -->
+                        <div class="ops-card videoedit-card-review">
+                          <div class="md-card-header">
+                            <h3><i class="pi pi-eye md-card-icon"></i>Review &amp; Corrections Queue</h3>
+                          </div>
+                          <p class="ops-card-subtitle">Videos in review or sent back for corrections</p>
+                          <div class="ops-card-body">
+                            @if (dept.videoEditingReviewQueue?.length) {
+                              <div class="role-table-wrapper">
+                                <table class="role-table">
+                                  <thead>
+                                    <tr>
+                                      <th>Type</th>
+                                      <th>Event</th>
+                                      <th>Deliverable</th>
+                                      <th>Due Date</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    @for (r of dept.videoEditingReviewQueue; track r) {
+                                      <tr>
+                                        <td><span class="role-chip" [ngClass]="editingStatusBucketChipClass(r.bucket)">{{ r.type }}</span></td>
+                                        <td>{{ r.event }}</td>
+                                        <td>{{ r.deliverable }}</td>
+                                        <td>{{ r.dueDate }}</td>
+                                      </tr>
+                                    }
+                                  </tbody>
+                                </table>
+                              </div>
+                            } @else {
+                              <div class="empty-state-card">
+                                <i class="pi pi-check-circle"></i>
+                                <span>Nothing in review or corrections right now</span>
+                              </div>
+                            }
+                          </div>
+                        </div>
+                        <!-- Bottleneck Analysis -->
+                        <div class="ops-card videoedit-card-bottleneck">
+                          <div class="md-card-header">
+                            <h3><i class="pi pi-chart-bar md-card-icon"></i>Bottleneck Analysis</h3>
+                          </div>
+                          <p class="ops-card-subtitle">Where videos are piling up in the pipeline</p>
+                          <div class="ops-card-body">
+                            @if (dept.videoEditingBottleneckCount > 0) {
+                              <div echarts [options]="dept.videoEditingBottleneckChartOption" class="md-bar-chart"></div>
+                            } @else {
+                              <div class="empty-state-card">
+                                <i class="pi pi-chart-bar"></i>
+                                <span>No bottleneck data available</span>
+                              </div>
+                            }
+                          </div>
+                        </div>
+                      </div>
+                    } @else {
+                      @if (dept.socialMediaLayout) {
+                        <p-toast position="top-right"></p-toast>
+                        @if (activeDashboardLoading) {
+                          <div class="md-status-banner md-status-loading">
+                            <i class="pi pi-spin pi-spinner"></i>
+                            Loading live dashboard data…
+                          </div>
+                        }
+                        @if (!activeDashboardLoading && activeDashboardError) {
+                          <div class="md-status-banner md-status-error">
+                            <i class="pi pi-exclamation-triangle"></i>
+                            {{ activeDashboardError }}
+                          </div>
+                        }
+                        <div class="socialmedia-grid">
+                          <!-- Enquiry Source Trend -->
+                          <div class="ops-card socialmedia-card-trend">
+                            <div class="md-card-header">
+                              <h3><i class="pi pi-chart-bar md-card-icon"></i>Enquiry Source Trend</h3>
+                            </div>
+                            <p class="ops-card-subtitle">Monthly enquiries by source</p>
+                            <div class="ops-card-body">
+                              @if (dept.socialMediaTrendCount > 0) {
+                                <div echarts [options]="dept.socialMediaTrendChartOption" class="md-bar-chart"></div>
+                              } @else {
+                                <div class="empty-state-card">
+                                  <i class="pi pi-chart-bar"></i>
+                                  <span>No enquiry source trend data available</span>
+                                </div>
+                              }
+                            </div>
+                          </div>
+                          <!-- Source Performance -->
+                          <div class="ops-card socialmedia-card-performance">
+                            <div class="md-card-header">
+                              <h3><i class="pi pi-table md-card-icon"></i>Source Performance</h3>
+                            </div>
+                            <p class="ops-card-subtitle">Enquiries, confirmations & conversion by source</p>
+                            <div class="ops-card-body">
+                              @if (dept.socialMediaSourcePerformance?.length) {
+                                <div class="role-table-wrapper">
+                                  <table class="role-table">
+                                    <thead>
+                                      <tr>
+                                        <th>Source</th>
+                                        <th>Enquiries</th>
+                                        <th>Confirmed</th>
+                                        <th>Conversion %</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      @for (row of dept.socialMediaSourcePerformance; track row) {
+                                        <tr>
+                                          <td>{{ row.source }}</td>
+                                          <td>{{ row.enquiries }}</td>
+                                          <td>{{ row.confirmed }}</td>
+                                          <td>{{ row.conversion }}</td>
+                                        </tr>
+                                      }
+                                    </tbody>
+                                  </table>
+                                </div>
+                              } @else {
+                                <div class="empty-state-card">
+                                  <i class="pi pi-inbox"></i>
+                                  <span>No source performance data available</span>
+                                </div>
+                              }
+                            </div>
+                          </div>
+                          <!-- Enquiry Source Breakdown -->
+                          <div class="ops-card socialmedia-card-breakdown">
+                            <div class="md-card-header">
+                              <h3><i class="pi pi-chart-pie md-card-icon"></i>Enquiry Source Breakdown</h3>
+                            </div>
+                            <p class="ops-card-subtitle">Events by lead source</p>
+                            <div class="ops-card-body ops-card-body-centered">
+                              @if (dept.socialMediaSourceBreakdownTotal > 0) {
+                                <div class="md-donut-row">
+                                  <div echarts [options]="dept.socialMediaSourceBreakdownChartOption" class="md-donut-chart"></div>
+                                  <div class="md-legend-list">
+                                    @for (item of dept.socialMediaSourceBreakdownLegend; track item) {
+                                      <div class="md-legend-row">
+                                        <span class="segbar-dot" [ngClass]="item.color"></span>
+                                        <span class="md-legend-label">{{ item.label }}</span>
+                                        <span class="md-legend-value">{{ item.value }}</span>
+                                      </div>
+                                    }
+                                  </div>
+                                </div>
+                              } @else {
+                                <div class="empty-state-card">
+                                  <i class="pi pi-chart-pie"></i>
+                                  <span>No enquiry source breakdown available</span>
+                                </div>
+                              }
+                            </div>
+                          </div>
+                          <!-- Upcoming Events -->
+                          <div class="ops-card socialmedia-card-upcoming">
+                            <div class="md-card-header">
+                              <h3><i class="pi pi-calendar md-card-icon"></i>Upcoming Events</h3>
+                            </div>
+                            <p class="ops-card-subtitle">Events on the horizon and their lead source</p>
+                            <div class="ops-card-body">
+                              @if (dept.socialMediaUpcomingEvents?.length) {
+                                <div class="role-table-wrapper">
+                                  <table class="role-table">
+                                    <thead>
+                                      <tr>
+                                        <th>Event</th>
+                                        <th>Date</th>
+                                        <th>Source</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      @for (row of dept.socialMediaUpcomingEvents; track row) {
+                                        <tr>
+                                          <td>{{ row.event }}</td>
+                                          <td>{{ row.date }}</td>
+                                          <td>{{ row.source }}</td>
+                                        </tr>
+                                      }
+                                    </tbody>
+                                  </table>
+                                </div>
+                              } @else {
+                                <div class="empty-state-card">
+                                  <i class="pi pi-calendar"></i>
+                                  <span>No upcoming events available</span>
+                                </div>
+                              }
+                            </div>
+                          </div>
+                        </div>
+                      } @else {
+                        @if (dept.officeAssistantLayout) {
+                          <p-toast position="top-right"></p-toast>
+                          @if (activeDashboardLoading) {
+                            <div class="md-status-banner md-status-loading">
+                              <i class="pi pi-spin pi-spinner"></i>
+                              Loading live dashboard data…
+                            </div>
+                          }
+                          @if (!activeDashboardLoading && activeDashboardError) {
+                            <div class="md-status-banner md-status-error">
+                              <i class="pi pi-exclamation-triangle"></i>
+                              {{ activeDashboardError }}
+                            </div>
+                          }
+                          <div class="officeassistant-grid">
+                            <!-- Today's Schedule (hero) -->
+                            <div class="ops-card ops-card-hero officeassistant-card-timeline">
+                              <div class="md-card-header">
+                                <h3><i class="pi pi-calendar-plus md-card-icon"></i>{{ dept.tables?.[0]?.title || "Today's Schedule" }}</h3>
+                              </div>
+                              <div class="ops-card-body">
+                                @if (dept.tables?.[0]?.rows?.length) {
+                                  <div class="ops-timeline">
+                                    @for (row of dept.tables[0].rows; track row) {
+                                      <div class="ops-timeline-row">
+                                        <div class="ops-timeline-rail">
+                                          <span class="ops-timeline-dot"></span>
+                                          <span class="ops-timeline-line"></span>
+                                        </div>
+                                        <div class="ops-timeline-content">
+                                          <span class="ops-timeline-time">{{ row[0] }}</span>
+                                          <div class="ops-timeline-title">{{ row[1] }}</div>
+                                          <div class="ops-timeline-subtitle">{{ row[2] }}</div>
+                                        </div>
+                                      </div>
+                                    }
+                                  </div>
+                                } @else {
+                                  <div class="empty-state-card">
+                                    <i class="pi pi-calendar-plus"></i>
+                                    <span>No events scheduled today</span>
+                                  </div>
+                                }
+                              </div>
+                            </div>
+                            <!-- Pending Actions by Department -->
+                            <div class="ops-card officeassistant-card-workload">
+                              <div class="md-card-header">
+                                <h3><i class="pi pi-sitemap md-card-icon"></i>{{ dept.tables?.[1]?.title || 'Pending Actions by Department' }}</h3>
+                              </div>
+                              <div class="ops-card-body">
+                                @if (dept.tables?.[1]?.rows?.length) {
+                                  <div class="ops-workload-list">
+                                    @for (row of dept.tables[1].rows; track row) {
+                                      <div class="ops-workload-row">
+                                        <span class="ops-workload-name">{{ row[0] }}</span>
+                                        <div class="ops-workload-bar-track">
+                                          <div class="ops-workload-bar-fill" [style.width.%]="officeAssistantWorkloadPct(row, dept.tables[1].rows)"></div>
+                                        </div>
+                                        <span class="ops-workload-value">{{ row[1] }}</span>
+                                      </div>
+                                    }
+                                  </div>
+                                } @else {
+                                  <div class="empty-state-card">
+                                    <i class="pi pi-sitemap"></i>
+                                    <span>No pending actions right now</span>
+                                  </div>
+                                }
+                              </div>
+                            </div>
+                            <!-- Follow-up Dashboard -->
+                            <div class="ops-card officeassistant-card-followup">
+                              <div class="md-card-header">
+                                <h3><i class="pi pi-reply md-card-icon"></i>Follow-up Dashboard</h3>
+                              </div>
+                              <div class="ops-card-body">
+                                @if (dept.officeAssistantFollowUp?.length) {
+                                  <div class="ops-queue-list">
+                                    @for (item of dept.officeAssistantFollowUp; track item) {
+                                      <div class="ops-queue-row">
+                                        <div class="ops-queue-icon" [ngClass]="opsSeverityIconClass(item.severity)">
+                                          <i class="pi" [ngClass]="item.icon"></i>
+                                        </div>
+                                        <div class="ops-queue-body">
+                                          <span class="ops-queue-title">{{ item.title }}</span>
+                                          @if (item.subtitle) {
+                                            <span class="ops-queue-subtitle">{{ item.subtitle }}</span>
+                                          }
+                                        </div>
+                                        @if (item.overdue) {
+                                          <span class="role-chip chip-red ops-queue-badge">Overdue</span>
+                                        }
+                                      </div>
+                                    }
+                                  </div>
+                                } @else {
+                                  <div class="empty-state-card">
+                                    <i class="pi pi-reply"></i>
+                                    <span>No follow-up data available</span>
+                                  </div>
+                                }
+                              </div>
+                            </div>
+                            <!-- Upcoming Event Coordination -->
+                            <div class="ops-card officeassistant-card-coordination">
+                              <div class="md-card-header">
+                                <h3><i class="pi pi-table md-card-icon"></i>Upcoming Event Coordination</h3>
+                              </div>
+                              <div class="ops-card-body">
+                                @if (dept.officeAssistantEventCoordination?.rows?.length) {
+                                  <div class="role-table-wrapper">
+                                    <table class="role-table">
+                                      <thead>
+                                        <tr>
+                                          @for (col of dept.officeAssistantEventCoordination.columns; track col) {
+                                            <th>{{ col }}</th>
+                                          }
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        @for (row of dept.officeAssistantEventCoordination.rows; track row) {
+                                          <tr>
+                                            @for (cell of row; track cell; let i = $index) {
+                                              <td>
+                                                @if (i === dept.officeAssistantEventCoordination.chipColumn) {
+                                                  <span class="role-chip" [ngClass]="deptChipClass(cell)">{{ cell }}</span>
+                                                } @else {
+                                                  {{ cell }}
+                                                }
+                                              </td>
+                                            }
+                                          </tr>
+                                        }
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                } @else {
+                                  <div class="empty-state-card">
+                                    <i class="pi pi-inbox"></i>
+                                    <span>No upcoming events to coordinate</span>
+                                  </div>
+                                }
+                              </div>
+                            </div>
+                            <!-- Overdue Administrative Tasks -->
+                            <div class="ops-card officeassistant-card-overdue">
+                              <div class="md-card-header">
+                                <h3><i class="pi pi-exclamation-triangle md-card-icon"></i>Overdue Administrative Tasks</h3>
+                              </div>
+                              <div class="ops-card-body">
+                                @if (dept.officeAssistantOverdueTasks?.length) {
+                                  <div class="ops-queue-list">
+                                    @for (t of dept.officeAssistantOverdueTasks; track t) {
+                                      <div class="ops-queue-row">
+                                        <div class="ops-queue-icon" [ngClass]="opsSeverityIconClass(t.severity)">
+                                          <i class="pi" [ngClass]="t.icon"></i>
+                                        </div>
+                                        <div class="ops-queue-body">
+                                          <span class="ops-queue-title">{{ t.title }}</span>
+                                          @if (t.subtitle) {
+                                            <span class="ops-queue-subtitle">{{ t.subtitle }}</span>
+                                          }
+                                        </div>
+                                      </div>
+                                    }
+                                  </div>
+                                } @else {
+                                  <div class="empty-state-card">
+                                    <i class="pi pi-check-circle"></i>
+                                    <span>No overdue administrative tasks</span>
+                                  </div>
+                                }
+                              </div>
+                            </div>
+                          </div>
+                        } @else {
+                          <!-- Needed for the error toasts fetchAccountsDashboardData() etc.
+                          push via messageService — MD has its own further up, mutually
+                          exclusive with this branch, so there's never two mounted at
+                          once (which would otherwise double up MD's own toasts). -->
+                          <p-toast position="top-right"></p-toast>
+                          <!-- Loading/error state for whichever department dashboard is
+                          active (Accounts, Sales/Admin, Store, Social Media — the
+                          departments with no live API yet simply never set these, so
+                          this never shows for them). Same banner styling as the MD
+                          dashboard's own loading/error banner above. -->
+                          @if (activeDashboardLoading) {
+                            <div class="md-status-banner md-status-loading">
+                              <i class="pi pi-spin pi-spinner"></i>
+                              Loading live dashboard data…
+                            </div>
+                          }
+                          @if (!activeDashboardLoading && activeDashboardError) {
+                            <div class="md-status-banner md-status-error">
+                              <i class="pi pi-exclamation-triangle"></i>
+                              {{ activeDashboardError }}
+                            </div>
+                          }
+                          <!-- Pipeline / workflow -->
+                          @if (dept.pipeline) {
+                            <div class="card role-pipeline-card">
+                              <div class="card-header" style="margin-bottom: 14px">
+                                <h3>{{ dept.pipeline.title }}</h3>
+                              </div>
+                              <div class="role-pipeline">
+                                @for (stage of dept.pipeline.stages; track stage; let last = $last) {
+                                  <div class="pipeline-step" [ngClass]="stage.state">{{ stage.label }}</div>
+                                  @if (!last) {
+                                    <i class="pi pi-angle-right pipeline-arrow"></i>
+                                  }
+                                }
+                              </div>
+                            </div>
+                          }
+                          <!-- Mini stats — segmented bar chart(s). A department can have more -->
+                          <!-- than one (e.g. MD's Event Status Overview + Payment Overview). -->
+                          @for (ms of dept.miniStats; track ms) {
+                            <div class="card role-ministats-card">
+                              <div class="card-header" style="margin-bottom: 22px">
+                                <h3>{{ ms.title }}</h3>
+                              </div>
+                              @if (miniStatsTotal(ms) > 0) {
+                                <div class="segbar">
+                                  <div class="segbar-track">
+                                    @for (item of ms.items; track item) {
+                                      <div
+                                        class="segbar-segment"
+                                        [style.flex]="item.weight || item.value"
+                                        [ngClass]="item.color"
+                                        [pTooltip]="item.label + ': ' + item.value"
+                                        tooltipPosition="top"
+                                      ></div>
+                                    }
+                                  </div>
+                                  <div class="segbar-legend">
+                                    @for (item of ms.items; track item) {
+                                      <span class="segbar-legend-item">
+                                        <i class="segbar-dot" [ngClass]="item.color"></i>
+                                        <span class="segbar-legend-label">{{ item.label }}</span>
+                                        <span class="segbar-legend-value" [ngClass]="item.color">{{ item.value }}</span>
+                                      </span>
+                                    }
+                                  </div>
+                                </div>
+                              } @else {
+                                <div class="empty-state-card">
+                                  <i class="pi pi-chart-bar"></i>
+                                  <span>No data available</span>
+                                </div>
+                              }
+                            </div>
+                          }
+                          <!-- Tables + Alerts -->
+                          <div class="role-widgets-grid">
+                            <div class="role-tables">
+                              @for (t of dept.tables; track t) {
+                                <div class="card role-table-card">
+                                  <div class="card-header" style="margin-bottom: 14px">
+                                    <h3>{{ t.title }}</h3>
+                                  </div>
+                                  <div class="role-table-wrapper">
+                                    <table class="role-table">
+                                      <thead>
+                                        <tr>
+                                          @for (col of t.columns; track col) {
+                                            <th>{{ col }}</th>
+                                          }
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        @for (row of t.rows; track row) {
+                                          <tr>
+                                            @for (cell of row; track cell; let ci = $index) {
+                                              <td>
+                                                @if (t.avatarColumn === ci) {
+                                                  <div class="role-avatar-cell">
+                                                    <span class="role-avatar">{{ initials(cell) }}</span>
+                                                    <span>{{ cell }}</span>
+                                                  </div>
+                                                } @else {
+                                                  @if (t.chipColumn === ci) {
+                                                    <span
+                                                      class="role-chip"
+                                                      [ngClass]="deptChipClass(cell)"
+                                                      >{{ cell }}</span
+                                                      >
+                                                    } @else {
+                                                      {{ cell }}
+                                                    }
+                                                  }
+                                                </td>
+                                              }
+                                            </tr>
+                                          }
+                                          @if (!t.rows?.length) {
+                                            <tr>
+                                              <td [attr.colspan]="t.columns.length" class="empty-table-cell">
+                                                <i class="pi pi-inbox"></i>
+                                                <span>No data available</span>
+                                              </td>
+                                            </tr>
+                                          }
+                                        </tbody>
+                                      </table>
+                                    </div>
+                                    <div class="role-table-footer">
+                                      <span>Page 1 of 1 · {{ t.rows.length }} records</span>
+                                      <div class="role-table-pager">
+                                        <button class="role-pager-btn" disabled type="button">
+                                          <i class="pi pi-chevron-left"></i>
+                                        </button>
+                                        <button class="role-pager-btn" disabled type="button">
+                                          <i class="pi pi-chevron-right"></i>
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                }
+                              </div>
+                              <!-- <div class="card role-alerts-card" *ngIf="dept.alerts?.length">
+                              <div class="card-header" style="margin-bottom: 16px">
+                                <h3>Alerts</h3>
+                              </div>
+                              <div class="role-alert-list">
+                                <div class="role-alert" *ngFor="let a of dept.alerts" [ngClass]="a.severity">
+                                  <div class="role-alert-icon" [ngClass]="a.severity">
+                                    <i
+                                      class="pi"
+                  [ngClass]="
+                    a.severity === 'critical'
+                      ? 'pi-exclamation-circle'
+                      : a.severity === 'warning'
+                      ? 'pi-exclamation-triangle'
+                      : 'pi-info-circle'
+                  "
+                                    ></i>
+                                  </div>
+                                  <div class="role-alert-body">
+                                    <span class="role-alert-tag" [ngClass]="a.severity">{{
+                                      a.severity === 'critical'
+                                      ? 'Critical'
+                                      : a.severity === 'warning'
+                                      ? 'Needs Attention'
+                                      : 'Heads Up'
+                                    }}</span>
+                                    <p>{{ a.text }}</p>
+                                  </div>
+                                </div>
+                              </div>
+                            </div> -->
+                          </div>
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      <!-- ============ HR Department widgets ============ -->
+      <!-- ============ Accounts Department widgets ============ -->
+      <!-- Financial command-center layout: Payment Collection Overview
+      (stacked bar), Payment Aging (4-column bars) + Accounts
+      Attention side by side, Payment Milestone Tracking (full-width
+      table), Events With Payment Blockage (full-width list). Reuses
+      the same card shell / header / chip / table building blocks as
+      the MD and HR layouts above (.md-card-header, .role-table,
+      .role-chip, etc.) so it stays visually part of the same
+      product instead of introducing a new style. KPI cards and the
+      filter toolbar are untouched — this template starts below them. -->
+      <!-- ============ Sales / Admin bento-grid layout ============ -->
+      <!-- Event pipeline strip (donut-free stage-by-stage breakdown),
+      Overall Event Readiness (donut), Upcoming Events (full-width
+      table), Event Readiness (per-event bar list) and Events
+      Requiring Action (full-width card grid). Reuses the same card
+      shell / header / chip / table / segbar / donut building blocks
+      as the MD, HR and Accounts layouts above
+      (.md-card-header, .md-donut-row, .role-table, .role-chip,
+      .segbar-*, etc.) so it stays visually part of the same product
+      instead of introducing a new style. KPI cards and the filter
+      toolbar are untouched — this template starts below them. -->
+      <!-- ============ Store bento-grid layout ============ -->
+      <!-- Asset / inventory control center: an Equipment Availability
+      donut, the live Upcoming Equipment Requirements table, a
+      Return Tracking mini-stat grid, an Equipment Conflicts queue
+      and a compact Store Attention strip. Built from the shared
+      .ops-* widget system (see its definition in the CSS) plus the
+      same .md-card-header / .role-table / .role-chip / .md-donut-row
+      building blocks every layout above already uses. KPI cards and
+      the filter toolbar are untouched. -->
+      <!-- ============ Video Data bento-grid layout ============ -->
+      <!-- Data-processing-pipeline command center: the Processing Pipeline
+      as a hero strip, the Event-wise Data Status table, and two
+      compact alert queues (Handover Pending / Delayed). Built from
+      the shared .ops-* widget system — no live endpoint exists yet
+      for this department, so every field here stays demo-default
+      (see the comment on videoDataLayout in the component). -->
+      <!-- ============ Photo Editing bento-grid layout ============ -->
+      <!-- Creative production workload dashboard: the Workflow pipeline as
+      a hero strip, the Priority Queue mini-stats, Editor Workload
+      bars and a QC Pending queue. Built from the shared .ops-* widget
+      system — no live endpoint exists yet for this department, so
+      every field here stays demo-default (see the comment on
+      photoEditingLayout in the component). -->
+      <!-- ============ Video Editing bento-grid layout ============ -->
+      <!-- Video production/review command center: the Production Pipeline
+      as a hero strip, Editor Workload bars, a Deadline Tracking
+      mini-stat row, a Review & Corrections Queue table, and a
+      Bottleneck Analysis chart. Built from the shared .ops-* widget
+      system. -->
+      <!-- ============ Social Media bento-grid layout ============ -->
+      <!-- Enquiry / lead-source analytics workspace: an Enquiry Source
+      Trend stacked-bar chart, a Source Performance table, an Enquiry
+      Source Breakdown donut and an Upcoming Events table. Built from
+      the shared .ops-* widget system. Every field here is kept live
+      by applySocialMediaDashboardData() (see the comment on
+      socialMediaLayout in the component). -->
+      <!-- ============ Office Assistant bento-grid layout ============ -->
+      <!-- Daily coordination/task management dashboard: Today's Schedule
+      as a timeline hero, Pending Actions by Department as workload
+      bars, a Follow-up Dashboard, an Upcoming Event Coordination
+      table and an Overdue Administrative Tasks queue. Built from the
+      shared .ops-* widget system — no live endpoint exists yet for
+      this department, so every field here stays demo-default (see
+      the comment on officeAssistantLayout in the component). This is
+      the last of the six bespoke bento layouts — every other
+      department still falls through to the generic widgets below. -->
+      <!-- ============ Generic department widgets ============ -->
+    </div>
+  }

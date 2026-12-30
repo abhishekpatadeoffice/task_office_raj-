@@ -1,0 +1,291 @@
+<div class="view-all-container">
+  <!-- Header -->
+  <div class="header">
+    <div class="title-section">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>Calendar View</h2>
+    </div>
+
+    <div class="controls">
+      <!-- Tabs -->
+      <!-- <div class="tabs">
+      <button
+        *ngFor="let tab of tabs"
+        [class.active]="selectedTab === tab"
+        (click)="selectedTab = tab"
+        >
+        {{ tab }}
+      </button>
+    </div> -->
+
+    <!-- Calendar -->
+
+  </div>
+</div>
+
+<!-- Top Bar -->
+<div class="top-bar">
+
+
+  <div class="actions">
+
+    <!-- <button class="new-btn" (click)="openNewEventForm()">+ New Event</button> -->
+  </div>
+</div>
+
+<div class="calendar-wrapper2">
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="month-section">
+      <h1>{{ monthName }}</h1>
+      <div class="year-badge">{{ currentYear }}</div>
+    </div>
+
+    <!-- Event Card -->
+    @if (selectedEvents.length) {
+      <div class="event-card">
+        <div class="event-header">
+          <span>EVENT:</span>
+          <button class="view-btn" (click)="goToEventDetails(selectedEvents[0])">
+            View Details
+          </button>
+        </div>
+        @for (event of selectedEvents; track event) {
+          <div class="event" style="margin-bottom: 8px">
+            <div class="title">{{ event.title }}</div>
+            <div class="time"><i class="pi pi-clock"></i> {{ event.time }}</div>
+            <div class="location"><i class="pi pi-map-marker"></i> {{ event.location }}</div>
+          </div>
+        }
+      </div>
+    }
+    @if (!selectedEvents.length) {
+      <div class="no-data">No events for this date</div>
+    }
+
+    <!-- Notes -->
+    <!-- <div class="notes">
+    <div class="notes-title">NOTES:</div>
+    <textarea placeholder="Type Here...."></textarea>
+  </div> -->
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+  <!-- Month Controls -->
+  <div class="calendar-header">
+    <button (click)="prevMonth()" class="nav-btn">
+      <i class="pi pi-angle-left"></i>
+    </button>
+
+    <button (click)="nextMonth()" class="nav-btn">
+      <i class="pi pi-angle-right"></i>
+    </button>
+  </div>
+
+  <!-- Week Days -->
+  <div class="weekdays">
+    @for (day of weekDays; track day) {
+      <div>{{ day }}</div>
+    }
+  </div>
+
+  <!-- Calendar Grid -->
+  <div class="calendar-grid">
+    @for (day of calendarDays; track day) {
+      <div
+        class="day"
+        [class.empty]="!day"
+        [class.event-day]="hasEvent(day)"
+        (click)="selectDate(day)"
+        >
+        {{ day }}
+        <!-- Optional dot indicator -->
+        @if (hasEvent(day)) {
+          <span class="dot"></span>
+        }
+      </div>
+    }
+  </div>
+</div>
+</div>
+</div>
+
+<p-dialog
+  [(visible)]="showNewEventModal"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="client-dialog"
+  appendTo="body"
+  >
+  <ng-template pTemplate="header">
+    <div class="dialog-header">Add New Event</div>
+  </ng-template>
+
+  <div class="form-container">
+    <!-- Row 1 -->
+    <div class="form-grid">
+      <div class="field">
+        <label>Client Name</label>
+        <input pInputText placeholder="Client Name" />
+      </div>
+
+      <div class="field">
+        <label>Phone Number</label>
+        <input pInputText placeholder="Phone Number" />
+      </div>
+
+      <div class="field">
+        <label>Email ID</label>
+        <input pInputText placeholder="Email ID" />
+      </div>
+    </div>
+
+    <!-- Row 2 -->
+    <div class="form-grid">
+      <div class="field">
+        <label>Event</label>
+        <p-select appendTo="body"
+          [options]="events"
+          placeholder="Select"
+          styleClass="custom-dropdown"
+        ></p-select>
+      </div>
+
+      <div class="field">
+        <label>Category</label>
+        <p-select appendTo="body"
+          [options]="categories"
+          placeholder="Select category"
+          styleClass="custom-dropdown"
+        ></p-select>
+      </div>
+
+      <div class="field">
+        <label>EA’s Number</label>
+        <input pInputText placeholder="Enter number" />
+      </div>
+    </div>
+
+    <!-- Address Dynamic -->
+    @for (addr of addresses; track addr; let i = $index) {
+      <div class="form-grid">
+        <div class="field">
+          @if (i == 0) {
+            <label>Address</label>
+          }
+          <input pInputText [(ngModel)]="addr.address" placeholder="Enter address" />
+        </div>
+        <div class="field">
+          @if (i == 0) {
+            <label>Details</label>
+          }
+          <div class="radio-field">
+            <p-radioButton name="type{{ i }}" value="Home" [(ngModel)]="addr.type"> </p-radioButton>
+            <span>Home</span>
+            <p-radioButton name="type{{ i }}" value="Office" [(ngModel)]="addr.type"> </p-radioButton>
+            <span>Office</span>
+            <p-radioButton name="type{{ i }}" value="Other" [(ngModel)]="addr.type"> </p-radioButton>
+            <span>Other</span>
+          </div>
+        </div>
+        <div class="field add-btn-field">
+          <button class="add-btn" (click)="addAddress()">+</button>
+        </div>
+      </div>
+    }
+
+    <!-- DOB Row -->
+    <div class="form-grid">
+      <div class="field">
+        <label>Designation</label>
+        <input pInputText placeholder="Enter designation" />
+      </div>
+
+      <div class="field">
+        <label>DOB</label>
+        <p-datepicker
+          [(ngModel)]="dob"
+          dateFormat="dd-mm-yy"
+          appendTo="body"
+          placeholder="dd-mm-yyyy"
+          [showIcon]="true"
+          styleClass="calendar-field"
+        ></p-datepicker>
+      </div>
+
+      <div class="field">
+        <label>Age</label>
+        <input pInputText placeholder="Enter age" />
+      </div>
+    </div>
+
+    <!-- Family Add -->
+    <div class="form-grid">
+      <div class="field">
+        <label>Name</label>
+        <input pInputText [(ngModel)]="family.name" placeholder="Enter name" />
+      </div>
+
+      <div class="field">
+        <label>DOB</label>
+        <p-datepicker
+          [(ngModel)]="family.dob"
+          dateFormat="dd-mm-yy"
+          appendTo="body"
+          placeholder="dd-mm-yyyy"
+          [showIcon]="true"
+          styleClass="calendar-field"
+        ></p-datepicker>
+      </div>
+
+      <div class="field relation-field">
+        <label>Blood Relation</label>
+
+        <div class="relation-wrapper">
+          <input pInputText [(ngModel)]="family.relation" placeholder="Enter blood relation" />
+          <button class="add-btn" (click)="addFamily()" style="margin-top: 0">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    @if (familyList.length) {
+      <div class="family-table">
+        <h4>Family Details</h4>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Blood relation</th>
+                <th>DOB</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of familyList; track f; let i = $index) {
+                <tr>
+                  <td>{{ f.name }}</td>
+                  <td>{{ f.relation }}</td>
+                  <td>{{ f.dob | date }}</td>
+                  <td class="actions">
+                    <i class="pi pi-pencil"></i>
+                    <i class="pi pi-trash" (click)="deleteFamily(i)"></i>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Footer -->
+  <div class="dialog-footer">
+    <button class="create-btn">Create</button>
+  </div>
+</p-dialog>

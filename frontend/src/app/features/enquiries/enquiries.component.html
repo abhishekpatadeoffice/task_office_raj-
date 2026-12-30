@@ -1,0 +1,982 @@
+<p-toast position="top-right"></p-toast>
+
+<!-- ✅ Delete confirmation -->
+<p-dialog
+  [visible]="showDeleteDialog"
+  (visibleChange)="!$event && closeDeleteDialog()"
+  [modal]="true"
+  [showHeader]="false"
+  [closeOnEscape]="!deleting"
+  [dismissableMask]="!deleting"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '460px', maxWidth: 'calc(100vw - 32px)' }"
+  styleClass="cd-dialog"
+  appendTo="body"
+  >
+  <div class="cd" role="alertdialog" aria-labelledby="cd-title" aria-describedby="cd-text">
+    <button
+      type="button"
+      class="cd-close"
+      (click)="closeDeleteDialog()"
+      [disabled]="deleting"
+      aria-label="Close"
+      >
+      <i class="pi pi-times"></i>
+    </button>
+
+    <!-- Normal state: confirm the delete -->
+    @if (!linkedEvent) {
+      <div class="cd-body">
+        <span class="cd-icon" aria-hidden="true"><i class="pi pi-trash"></i></span>
+        <div class="cd-copy">
+          <h2 class="cd-title" id="cd-title">Delete this enquiry?</h2>
+          <p class="cd-text" id="cd-text">
+            It will be removed from the enquiry list. Make sure this is the right enquiry before you continue.
+          </p>
+          <dl class="cd-summary">
+            <div class="cd-row">
+              <dt>Enquiry</dt>
+              <dd>{{ rowToDelete?.enquiry_code || '#' + rowToDelete?.enquiry_id }}</dd>
+            </div>
+            <div class="cd-row">
+              <dt>Customer</dt>
+              <dd>{{ rowToDelete?.customer_name || '—' }}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+      <div class="cd-actions">
+        <button type="button" class="cd-btn cd-btn-cancel" (click)="closeDeleteDialog()" [disabled]="deleting">
+          Cancel
+        </button>
+        <button type="button" class="cd-btn cd-btn-danger" (click)="deleteEnquiry()" [disabled]="deleting">
+          <i class="pi" [ngClass]="deleting ? 'pi-spin pi-spinner' : 'pi-trash'" aria-hidden="true"></i>
+          {{ deleting ? 'Deleting…' : 'Delete enquiry' }}
+        </button>
+      </div>
+    } @else {
+      <div class="cd-body">
+        <span class="cd-icon cd-icon-warn" aria-hidden="true"><i class="pi pi-link"></i></span>
+        <div class="cd-copy">
+          <h2 class="cd-title" id="cd-title">This enquiry can't be deleted yet</h2>
+          <p class="cd-text" id="cd-text">
+            Enquiry {{ rowToDelete?.enquiry_code || '#' + rowToDelete?.enquiry_id }} has been converted into the event below.
+            Delete the event first, then you can delete this enquiry.
+          </p>
+          <dl class="cd-summary">
+            <div class="cd-row">
+              <dt>Event</dt>
+              <dd>{{ linkedEvent?.event_name || '—' }}</dd>
+            </div>
+            <div class="cd-row">
+              <dt>Date</dt>
+              <dd>{{ linkedEvent?.first_event_date || '—' }}</dd>
+            </div>
+            @if (linkedEventPlace) {
+              <div class="cd-row">
+                <dt>Venue</dt>
+                <dd>{{ linkedEventPlace }}</dd>
+              </div>
+            }
+            <div class="cd-row">
+              <dt>Status</dt>
+              <dd>{{ linkedEvent?.event_status || '—' }}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+      <div class="cd-actions">
+        <button type="button" class="cd-btn cd-btn-cancel" (click)="closeDeleteDialog()">
+          Close
+        </button>
+        <button
+          type="button"
+          class="cd-btn cd-btn-primary"
+          (click)="goToLinkedEvent()"
+          pTooltip="Opens the Events page with this event already searched"
+          tooltipPosition="top"
+          >
+          Go to event
+          <i class="pi pi-arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    }
+
+    <!-- Blocked state: the enquiry was converted into an event, which must be deleted first -->
+  </div>
+</p-dialog>
+
+<div class="container">
+  <div class="overview-section">
+    <!-- Left Side -->
+    <div class="overview-text">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>Enquiries</h2>
+      <span>Manage enquiries</span>
+    </div>
+
+    <!-- Right Side -->
+    <div class="overview-actions">
+      <!-- Filter Tabs -->
+      <!-- <div class="filter-tabs">
+      <button
+        *ngFor="let tab of tabs"
+        [class.active]="selectedTab === tab"
+        (click)="selectedTab = tab"
+        >
+        {{ tab }}
+      </button>
+    </div> -->
+
+    <!-- Calendar Button -->
+    <div class="calendar-wrapper">
+      <button class="calendar-btn" (click)="calendar.toggle()">
+        <i class="pi pi-calendar"></i>
+      </button>
+
+      <p-datepicker
+        #calendar
+        [(ngModel)]="selectedDate"
+        [showIcon]="false"
+        [appendTo]="'body'"
+        inputStyleClass="hidden-input"
+        selectionMode="range"
+        placeholder="Select date range"
+        [showClear]="true"
+        (onSelect)="onDateRangeSelect()"
+        (onClear)="clearDateRange()"
+      ></p-datepicker>
+    </div>
+
+    <!-- Refresh Button -->
+    <button class="refresh-btn" (click)="refreshData()">
+      <i class="pi pi-sync"></i>
+      Reset
+    </button>
+
+    <!-- Download Excel Button -->
+    <button class="download-btn" (click)="downloadExcel()">
+      <i class="pi pi-download"></i>
+      Download Excel
+    </button>
+  </div>
+</div>
+
+<div class="stats-container">
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Total Enquiries</span>
+    </div>
+
+    <div class="stat-value">{{ kpis.total_enquiries }}</div>
+
+    <!-- <div class="stat-growth">
+    <i class="pi pi-chart-line"></i>
+    +12%
+  </div> -->
+
+  <!-- Triangles -->
+  <div class="triangle t1"></div>
+  <div class="triangle t2"></div>
+</div>
+
+<div class="stat-card">
+  <div class="stat-header">
+    <span class="dot"></span>
+    <span class="title">New</span>
+  </div>
+
+  <div class="stat-value">{{ kpis.new_enquiries }}</div>
+
+  <!-- <div class="stat-growth">
+  <i class="pi pi-chart-line"></i>
+  +8%
+</div> -->
+<!-- Triangles -->
+<div class="triangle t1"></div>
+<div class="triangle t2"></div>
+</div>
+
+<div class="stat-card">
+  <div class="stat-header">
+    <span class="dot"></span>
+    <span class="title">In Negotiation</span>
+  </div>
+
+  <div class="stat-value">{{ kpis.negotiation_enquiries }}</div>
+
+  <!-- <div class="stat-growth">
+  <i class="pi pi-chart-line"></i>
+  +34%
+</div> -->
+<!-- Triangles -->
+<div class="triangle t1"></div>
+<div class="triangle t2"></div>
+</div>
+
+<div class="stat-card">
+  <div class="stat-header">
+    <span class="dot"></span>
+    <span class="title">Confirmed</span>
+  </div>
+
+  <div class="stat-value">{{ kpis.confirmed_enquiries }}</div>
+
+  <!-- <div class="stat-growth">
+  <i class="pi pi-chart-line"></i>
+  +18%
+</div> -->
+<!-- Triangles -->
+<div class="triangle t1"></div>
+<div class="triangle t2"></div>
+</div>
+</div>
+
+<div class="enquiry-container">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <input
+      type="text"
+      placeholder="🔍 Search Enquiries"
+      class="search-box"
+      [(ngModel)]="searchText"
+      (input)="onSearch()"
+      />
+
+      <div class="actions">
+        <button class="filter-btn" (click)="toggleFilter()">
+          <i class="pi pi-filter"></i> Apply filter
+        </button>
+
+        <button class="new-btn" (click)="openNewEnquiryForm()">
+          <i class="pi pi-plus" style="color: white; font-size: 12px"></i>New
+          Enquiry
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Dropdown -->
+    @if (showFilter) {
+      <div class="filter-panel">
+        <div class="filter-header">
+          <div class="filter-title">Select Option</div>
+          <button class="close-btn" (click)="closeFilter()">
+            <i class="pi pi-times"></i>
+          </button>
+        </div>
+        <div class="filter-grid">
+          <!-- EVENT TYPE -->
+          <div class="filter-item">
+            <label>Event Type</label>
+            <p-select
+              [options]="eventTypes"
+              [(ngModel)]="filters.event_type"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select Event Type"
+              appendTo="body"
+              [showClear]="true"
+              styleClass="custom-dropdown"
+            ></p-select>
+          </div>
+          <!-- CATEGORY -->
+          <div class="filter-item">
+            <label>Category</label>
+            <p-select
+              [options]="categoryOptions"
+              [(ngModel)]="filters.category"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select Category"
+              appendTo="body"
+              [showClear]="true"
+              styleClass="custom-dropdown"
+            ></p-select>
+          </div>
+          <!-- SOURCE -->
+          <div class="filter-item">
+            <label>Source</label>
+            <p-select
+              [options]="sourceOptions"
+              [(ngModel)]="filters.source"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select Source"
+              appendTo="body"
+              [showClear]="true"
+              styleClass="custom-dropdown"
+            ></p-select>
+          </div>
+          <!-- STATUS -->
+          <div class="filter-item">
+            <label>Status</label>
+            <p-select
+              [options]="statusOptions"
+              [(ngModel)]="filters.enquiry_status"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select Status"
+              appendTo="body"
+              [showClear]="true"
+              styleClass="custom-dropdown"
+            ></p-select>
+          </div>
+        </div>
+        <!-- ACTION BUTTONS -->
+        <div class="actions">
+          <button class="new-btn" (click)="applyFilters()">
+            <i class="pi pi-check" style="color: white"></i> Apply
+          </button>
+          <button class="filter-btn" (click)="resetFilters()">
+            <i class="pi pi-refresh"></i> Reset
+          </button>
+        </div>
+      </div>
+    }
+
+    <app-common-table
+      [data]="enquiries"
+      [columns]="enquiryColumns"
+      [loading]="loadingTable"
+      [statusField]="'enquiry_status'"
+      [statusClasses]="enquiryStatusClasses"
+      [showEdit]="true"
+      [showDelete]="canDeleteEnquiries"
+      [searchText]="searchText"
+      [rows]="pageSize"
+      [totalRecords]="totalRecords"
+      [first]="(currentPage - 1) * pageSize"
+      [lazy]="true"
+      (pageChange)="onPageChange($event)"
+      (edit)="openEditEnquiry($event)"
+      (delete)="confirmDelete($event)"
+      >
+    </app-common-table>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="showNewEnquiryModal"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="enquiry-dialog"
+  appendTo="body"
+  (onHide)="onDialogClose()"
+  >
+  <!-- Header -->
+  <ng-template pTemplate="header">
+    <div class="dialog-header">
+      {{ isEditMode ? "Update Enquiry" : "New Enquiry" }}
+    </div>
+  </ng-template>
+  <form [formGroup]="enquiryForm">
+    <!-- Tabs -->
+    <p-tabs
+      [scrollable]="true"
+      class="enquiry-tabs"
+      [ngClass]="'tab-' + activeTab"
+      [value]="activeTab"
+      (valueChange)="activeTab = $any($event)"
+    >
+      <p-tablist>
+        <p-tab [value]="0">Clients Details</p-tab>
+        <p-tab [value]="1">Events details</p-tab>
+        <p-tab [value]="2">Business Qualification</p-tab>
+        <p-tab [value]="3">Payment Terms</p-tab>
+        <p-tab [value]="4">Notes</p-tab>
+      </p-tablist>
+      <p-tabpanels>
+      <!-- TAB 1 -->
+      <p-tabpanel [value]="0">
+        <div class="form-grid">
+          <div class="field">
+            <label>Client Name <span>*</span></label>
+            <input pInputText formControlName="client_name" />
+            @if (enquiryForm.get('client_name')?.invalid && enquiryForm.get('client_name')?.touched) {
+              <small
+                class="error-text"
+                >Client name is required</small
+                >
+            }
+          </div>
+
+          <div class="field">
+            <label>Phone No</label>
+            <input
+              pInputText
+              formControlName="phone_number"
+              placeholder="Enter phone no. with country code"
+              />
+              @if (enquiryForm.get('phone_number')?.hasError('intlPhone') && enquiryForm.get('phone_number')?.touched) {
+                <small
+                  class="error-text"
+                  >Include country code, e.g. +919876543210</small
+                  >
+              }
+            </div>
+
+            <div class="field">
+              <label>Whatsapp</label>
+              <input pInputText formControlName="whatsapp_number" />
+            </div>
+
+            <div class="field">
+              <label>Email</label>
+              <input pInputText formControlName="email" />
+            </div>
+
+            <!-- <div class="field">
+            <label>City *</label>
+            <input pInputText formControlName="city" />
+          </div> -->
+
+          <div class="field">
+            <label>Address</label>
+            <input pInputText formControlName="address" />
+          </div>
+
+          <div class="field">
+            <label>Preferred Contact mode</label>
+            <p-select
+              [options]="contactModes"
+              formControlName="preferred_contact_mode"
+              appendTo="body"
+              placeholder="Select"
+              >
+            </p-select>
+          </div>
+        </div>
+      </p-tabpanel>
+
+      <!-- TAB 2 -->
+      <p-tabpanel [value]="1">
+        <div formArrayName="events">
+          @for (event of events.controls; track event; let i = $index) {
+            <div
+              [formGroupName]="i"
+              >
+              <!-- Row 1 -->
+              <div
+                class="form-grid first-row"
+                style="grid-template-columns: 1fr 1fr"
+                >
+                <div class="field">
+                  <label>Occasion</label>
+                  <input
+                    type="text"
+                    pInputText
+                    formControlName="occasion"
+                    placeholder="Enter occasion"
+                    />
+                  </div>
+                  <div class="field">
+                    <label>Event Type</label>
+                    <p-select
+                      [options]="eventTypes"
+                      formControlName="event_type"
+                      optionLabel="label"
+                      optionValue="value"
+                      [filter]="true"
+                      filterBy="label"
+                      filterPlaceholder="Search event type"
+                      emptyFilterMessage="No matching event type"
+                      placeholder="Select Event Type"
+                      appendTo="body"
+                    ></p-select>
+                  </div>
+                </div>
+                <!-- Reference — own row, full width -->
+                <div class="form-grid" style="grid-template-columns: 1fr">
+                  <div class="field">
+                    <label>Reference</label>
+                    <textarea
+                      pTextarea
+                      formControlName="reference_name"
+                      rows="2"
+                      placeholder="Enter Reference"
+                    ></textarea>
+                  </div>
+                </div>
+                <!-- ✅ NEW ROW -->
+                <!-- Source Row -->
+                <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr">
+                  <!-- Source -->
+                  <div class="field">
+                    <label>Source</label>
+                    <p-select
+                      [options]="sources"
+                      formControlName="source"
+                      appendTo="body"
+                    ></p-select>
+                  </div>
+                  <!-- Source Email -->
+                  <div class="field">
+                    <label>Source Email</label>
+                    <input
+                      pInputText
+                      formControlName="source_email"
+                      placeholder="Enter Source Email"
+                      />
+                    </div>
+                    <!-- Source Mobile No -->
+                    <div class="field">
+                      <label>Source Mobile No</label>
+                      <input
+                        pInputText
+                        formControlName="source_mobileno"
+                        placeholder="Enter Source Mobile No"
+                        />
+                      </div>
+                    </div>
+                    <!-- Entity + Status Row -->
+                    <div class="form-grid" style="grid-template-columns: 1fr 1fr">
+                      <!-- Entity -->
+                      <div class="field">
+                        <label>Entity</label>
+                        <input
+                          pInputText
+                          formControlName="entity"
+                          placeholder="Enter Entity"
+                          />
+                        </div>
+                        <!-- Status -->
+                        <div class="field">
+                          <label>Status <span>*</span></label>
+                          <p-select
+                            [options]="eventStatuses"
+                            optionLabel="label"
+                            optionValue="value"
+                            appendTo="body"
+                            formControlName="enquiry_status"
+                            >
+                          </p-select>
+                          @if (event.get('enquiry_status')?.invalid && event.get('enquiry_status')?.touched) {
+                            <small class="error-text"
+                              >Status is required</small
+                              >
+                          }
+                        </div>
+                      </div>
+                      <!-- Dates FormArray -->
+                      <div formArrayName="dates">
+                        @for (
+                          d of getDates(i).controls; track $index; let j = $index) {
+                          <div
+                            [formGroupName]="j"
+                            >
+                            <!-- Row 1 -->
+                            <div
+                              class="form-grid"
+                              style="grid-template-columns: 1fr 1fr 1fr 1fr"
+                              >
+                              <div class="field">
+                                <label>Tentative Date</label>
+                                <p-datepicker
+                                  formControlName="tentative_date"
+                                  dateFormat="dd-mm-yy"
+                                  appendTo="body"
+                                  [showIcon]="true"
+                                  >
+                                </p-datepicker>
+                              </div>
+                              <!-- SHIFT -->
+                              <div class="field">
+                                <label>Shift</label>
+                                <div class="radio-group">
+                                  <label class="radio-item">
+                                    <input
+                                      type="radio"
+                                      value="Morning"
+                                      formControlName="shift"
+                                      />
+                                      Morning
+                                    </label>
+                                    <label class="radio-item">
+                                      <input
+                                        type="radio"
+                                        value="Evening"
+                                        formControlName="shift"
+                                        />
+                                        Evening
+                                      </label>
+                                    </div>
+                                  </div>
+                                  <div class="field">
+                                    <label>Start Time</label>
+                                    <p-datepicker
+                                      formControlName="start_time"
+                                      [timeOnly]="true"
+                                      hourFormat="12"
+                                      appendTo="body"
+                                      (onBlur)="onTimeTyped($event, d.get('start_time'))"
+                                      placeholder="Start Time"
+                                      >
+                                    </p-datepicker>
+                                  </div>
+                                  <div class="field">
+                                    <label>End Time</label>
+                                    <p-datepicker
+                                      formControlName="end_time"
+                                      [timeOnly]="true"
+                                      hourFormat="12"
+                                      appendTo="body"
+                                      (onBlur)="onTimeTyped($event, d.get('end_time'))"
+                                      placeholder="End Time"
+                                      >
+                                    </p-datepicker>
+                                  </div>
+                                </div>
+                                <!-- Row 2 -->
+                                <div
+                                  class="form-grid"
+                                  style="grid-template-columns: 1fr 1fr 1fr 1fr"
+                                  >
+                                  <div class="field">
+                                    <label>Venue</label>
+                                    <input
+                                      pInputText
+                                      formControlName="venue"
+                                      placeholder="Enter Venue"
+                                      />
+                                    </div>
+                                    <!-- <div class="field">
+                                    <label>City *</label>
+                                    <input
+                                      pInputText
+                                      formControlName="city"
+                                      placeholder="Enter City"
+                                      />
+                                    </div> -->
+                                    <div class="field">
+                                      <label>Dress Code</label>
+                                      <input
+                                        pInputText
+                                        formControlName="dress_code"
+                                        placeholder="Enter Dress Code"
+                                        />
+                                      </div>
+                                      <div class="action-buttons">
+                                        <button
+                                          type="button"
+                                          class="add-btn"
+                                          (click)="addEventRow(i)"
+                                          [disabled]="!isDateRowValid(i, j)"
+                      [pTooltip]="
+                        !isDateRowValid(i, j)
+                          ? 'Fill all fields first'
+                          : 'Add more'
+                      "
+                                          tooltipPosition="top"
+                                          >
+                                          <i class="pi pi-plus"></i>
+                                        </button>
+                                        @if (getDates(i).length > 1) {
+                                          <button
+                                            type="button"
+                                            class="delete-btn"
+                                            (click)="removeEventRow(i, j)"
+                                            >
+                                            <i class="pi pi-trash"></i>
+                                          </button>
+                                        }
+                                      </div>
+                                    </div>
+                                  </div>
+                                }
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      </p-tabpanel>
+
+                      <!-- TAB 3 -->
+                      <p-tabpanel [value]="2">
+                        <div class="form-grid">
+                          <!-- Budget -->
+                          <div class="field">
+                            <label>Budget Range</label>
+                            <input
+                              type="text"
+                              pInputText
+                              formControlName="budget_range"
+                              placeholder="Enter budget range"
+                              />
+                            </div>
+
+                            <!-- Deliverables -->
+                            <div class="field">
+                              <label>Deliverables Interested</label>
+                              <p-multiSelect
+                                [options]="deliverables"
+                                formControlName="deliverables"
+                                optionLabel="label"
+                                optionValue="value"
+                                placeholder="Select Deliverables"
+                                appendTo="body"
+                                >
+                              </p-multiSelect>
+                            </div>
+
+                            <!-- Category -->
+                            <div class="field">
+                              <label>Category</label>
+                              <p-select
+                                [options]="categories"
+                                formControlName="category"
+                                appendTo="body"
+                                >
+                              </p-select>
+                            </div>
+
+                            <!-- Priority -->
+                            <div class="field">
+                              <label>Priority <span>*</span></label>
+                              <p-select
+                                [options]="priorities"
+                                formControlName="priority"
+                                appendTo="body"
+                                >
+                              </p-select>
+                              @if (enquiryForm.get('priority')?.invalid && enquiryForm.get('priority')?.touched) {
+                                <small
+                                  class="error-text"
+                                  >Priority is required</small
+                                  >
+                              }
+                            </div>
+
+                            <!-- Assign To -->
+                            <div class="field">
+                              <label>Assign To</label>
+                              <p-select
+                                [options]="assignTo"
+                                optionLabel="name"
+                                optionValue="id"
+                                formControlName="assigned_to"
+                                [filter]="true"
+                                filterBy="name"
+                                appendTo="body"
+                                >
+                              </p-select>
+                            </div>
+                          </div>
+                        </p-tabpanel>
+
+                        <!-- TAB 4 -->
+                        <p-tabpanel [value]="3">
+                          <div formArrayName="payment_terms">
+                            @for (term of paymentTerms.controls; track term; let i = $index) {
+                              <div
+                                [formGroupName]="i"
+                                class="form-grid align-end"
+                                style="grid-template-columns: repeat(4, 1fr)"
+                                >
+                                <!-- Percentage -->
+                                <div class="field">
+                                  @if (i === 0) {
+                                    <label>Percentage (%)</label>
+                                  }
+                                  <input type="number" pInputText formControlName="percentage" />
+                                </div>
+                                <!-- Description -->
+                                <div class="field">
+                                  @if (i === 0) {
+                                    <label>Description</label>
+                                  }
+                                  <input pInputText formControlName="description" />
+                                </div>
+                                <!-- Date -->
+                                <div class="field">
+                                  @if (i === 0) {
+                                    <label>Tentative Date</label>
+                                  }
+                                  <p-datepicker
+                                    formControlName="tentative_date"
+                                    dateFormat="dd-mm-yy"
+                                    appendTo="body"
+                                    [showIcon]="true"
+                                  ></p-datepicker>
+                                </div>
+                                <!-- Buttons -->
+                                <div class="action-buttons">
+                                  @if (i === paymentTerms.length - 1) {
+                                    <button
+                                      type="button"
+                                      class="add-btn"
+                                      (click)="addPaymentTerm()"
+                                      [disabled]="!isPaymentTermValid(i)"
+                [pTooltip]="
+                  !isPaymentTermValid(i)
+                    ? 'Fill all fields first'
+                    : 'Add more payments'
+                "
+                                      tooltipPosition="top"
+                                      >
+                                      <i class="pi pi-plus"></i>
+                                    </button>
+                                  }
+                                  @if (paymentTerms.length > 1) {
+                                    <button
+                                      type="button"
+                                      class="delete-btn"
+                                      pTooltip="Remove payments"
+                                      tooltipPosition="top"
+                                      (click)="removePaymentTerm(i)"
+                                      >
+                                      <i class="pi pi-trash"></i>
+                                    </button>
+                                  }
+                                </div>
+                              </div>
+                            }
+                          </div>
+                        </p-tabpanel>
+                        <!-- TAB 5 -->
+                        <p-tabpanel [value]="4">
+                          <div class="notes-container">
+                            <!-- FOLLOWUPS -->
+                            <div class="section-header">
+                              <h3>Followups</h3>
+
+                              <button
+                                pButton
+                                type="button"
+                                class="p-button-sm p-button-outlined rp-add-btn"
+                                (click)="addFollowup()"
+                              >
+                                  <i class="pi pi-plus" pButtonIcon></i>
+                                  <span pButtonLabel>Add Followup</span>
+                              </button>
+                            </div>
+
+                            <div formArrayName="followups">
+                              @for (f of followups.controls; track f; let i = $index) {
+                                <div
+                                  [formGroupName]="i"
+                                  class="followup-row"
+                                  >
+                                  <div class="field">
+                                    <label>Date & Time</label>
+                                    <p-datepicker
+                                      formControlName="followup_datetime"
+                                      [showTime]="true"
+                                      hourFormat="24"
+                                      appendTo="body"
+                                      >
+                                    </p-datepicker>
+                                  </div>
+                                  <div class="field notes-field">
+                                    <label>Notes</label>
+                                    <textarea pTextarea rows="2" formControlName="notes">
+                                    </textarea>
+                                  </div>
+                                  @if (followups.length > 1) {
+                                    <button
+                                      pButton
+                                      class="p-button-danger p-button-text remove-btn rp-remove-btn"
+                                      aria-label="Remove"
+                                      type="button"
+                                      (click)="removeFollowup(i)"
+                                    >
+                                        <i class="pi pi-trash" pButtonIcon></i>
+                                    </button>
+                                  }
+                                </div>
+                              }
+                            </div>
+
+                            <!-- NOTES -->
+                            <div class="section-header">
+                              <h3>Notes</h3>
+
+                              <button
+                                pButton
+                                type="button"
+                                class="p-button-sm p-button-outlined rp-add-btn"
+                                (click)="addNote()"
+                              >
+                                  <i class="pi pi-plus" pButtonIcon></i>
+                                  <span pButtonLabel>Add Note</span>
+                              </button>
+                            </div>
+
+                            <div formArrayName="notes">
+                              @for (n of notesArray.controls; track n; let i = $index) {
+                                <div
+                                  [formGroupName]="i"
+                                  class="note-row"
+                                  >
+                                  <div class="field type-field">
+                                    <label>Type</label>
+                                    <p-select
+                                      [options]="noteTypes"
+                                      formControlName="note_type"
+                                      appendTo="body"
+                                      >
+                                    </p-select>
+                                  </div>
+                                  <div class="field notes-field">
+                                    <label>Note</label>
+                                    <textarea pTextarea rows="2" formControlName="note">
+                                    </textarea>
+                                  </div>
+                                  @if (notesArray.length > 1) {
+                                    <button
+                                      pButton
+                                      class="p-button-danger p-button-text remove-btn rp-remove-btn"
+                                      aria-label="Remove"
+                                      type="button"
+                                      (click)="removeNote(i)"
+                                    >
+                                        <i class="pi pi-trash" pButtonIcon></i>
+                                    </button>
+                                  }
+                                </div>
+                              }
+                            </div>
+                          </div>
+                        </p-tabpanel>
+                      </p-tabpanels>
+    </p-tabs>
+
+                      <!-- Footer -->
+                      <div class="dialog-footer">
+                        @if (activeTab < 4) {
+                          <button
+                            class="next-btn"
+                            type="button"
+                            (click)="nextTab()"
+                            >
+                            Next
+                          </button>
+                        }
+
+                        @if (activeTab === 4) {
+                          <button
+                            class="next-btn"
+                            type="button"
+                            (click)="submitForm()"
+                            [disabled]="enquiryForm.invalid || loading"
+                            >
+                            <!-- Normal State -->
+                            @if (!loading) {
+                              <span>
+                                {{ isEditMode ? "Update" : "Submit" }}
+                              </span>
+                            }
+                            <!-- Loading State -->
+                            @if (loading) {
+                              <span>
+                                <i class="pi pi-spin pi-spinner"></i>
+                                {{ isEditMode ? "Updating..." : "Submitting..." }}
+                              </span>
+                            }
+                          </button>
+                        }
+                      </div>
+                    </form>
+                  </p-dialog>

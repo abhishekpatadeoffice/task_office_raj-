@@ -1,0 +1,191 @@
+<!-- baseZIndex keeps toasts above the My Events dialogs (z-index 1200) -->
+<p-toast position="top-right" [baseZIndex]="5000"></p-toast>
+
+<div class="me-page">
+  <header class="me-page-header">
+    <div class="me-title-block">
+      <button type="button" class="back-arrow" aria-label="Back" (click)="location.back()">
+        <span aria-hidden="true">❮</span>
+      </button>
+      <div>
+        <h1>Notifications</h1>
+        <p>Accept or reject the events you have been assigned to.</p>
+      </div>
+    </div>
+    <button type="button" class="me-btn me-btn-outline" (click)="load()" [disabled]="loading">
+      <i class="pi pi-refresh" [class.pi-spin]="loading" aria-hidden="true"></i> Refresh
+    </button>
+  </header>
+
+  @if (loading && !requests.length) {
+    <div class="me-grid" aria-hidden="true">
+      <div class="me-skeleton"></div>
+      <div class="me-skeleton"></div>
+      <div class="me-skeleton"></div>
+    </div>
+  }
+
+  @if (!loading && error) {
+    <div class="me-card me-state error" role="alert">
+      <i class="pi pi-wifi" aria-hidden="true"></i>
+      <h3>Couldn’t load notifications</h3>
+      <p>{{ error }}</p>
+      <button type="button" class="me-btn me-btn-primary" (click)="load()">Retry</button>
+    </div>
+  }
+
+  @if (!error && (!loading || requests.length)) {
+    @if (!requests.length) {
+      <div class="me-card me-state">
+        <i class="pi pi-bell" aria-hidden="true"></i>
+        <h3>No notifications yet</h3>
+        <p>New event assignments will appear here.</p>
+      </div>
+    }
+    <!-- Pending -->
+    @if (pending.length) {
+      <section aria-labelledby="pending-heading" class="req-section">
+        <h2 id="pending-heading" class="me-section-label">Pending ({{ pending.length }})</h2>
+        <div class="me-grid">
+          @for (r of pending; track trackRequest($index, r)) {
+            <ng-container *ngTemplateOutlet="requestCard; context: { $implicit: r, pending: true }"></ng-container>
+          }
+        </div>
+      </section>
+    }
+    <!-- History -->
+    @if (history.length) {
+      <section aria-labelledby="history-heading" class="req-section">
+        <h2 id="history-heading" class="me-section-label">History</h2>
+        <div class="me-grid">
+          @for (r of history; track trackRequest($index, r)) {
+            <ng-container *ngTemplateOutlet="requestCard; context: { $implicit: r, pending: false }"></ng-container>
+          }
+        </div>
+      </section>
+    }
+  }
+</div>
+
+<ng-template #requestCard let-r let-pending="pending">
+  <article class="me-card req-card" [attr.aria-label]="'Event assignment: ' + (r.event_name || 'event')">
+    <div class="req-top">
+      <div class="req-kind">
+        <i class="pi pi-calendar-plus" aria-hidden="true"></i>
+        <div>
+          <span class="req-kind-label">Event Assignment</span>
+          <span class="me-hint">Assigned {{ formatDateTime(r.assigned_at) }}</span>
+        </div>
+      </div>
+      @if (!pending) {
+        <span class="me-badge" [ngClass]="statusKey(r.assignment_status)">
+          {{ statusLabel(r.assignment_status) | uppercase }}
+        </span>
+      }
+      @if (pending) {
+        <span class="me-badge pending">PENDING</span>
+      }
+    </div>
+
+    <h3 class="req-name">{{ r.event_name || 'Untitled event' }}</h3>
+    <p class="me-hint req-sub">{{ kindLine(r) }}</p>
+
+    <dl class="me-details req-details">
+      <div>
+        <dt>Date</dt>
+        <dd>{{ formatDate(r.tentative_date) }}</dd>
+      </div>
+      <div>
+        <dt>Event time</dt>
+        <dd>{{ formatTimeRange(r.start_time || r.event_time, r.end_time) }}</dd>
+      </div>
+      <div>
+        <dt>Departure</dt>
+        <dd>{{ formatTime(r.departure_time) }}</dd>
+      </div>
+      <div>
+        <dt>Shift</dt>
+        <dd>{{ r.shift || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Team</dt>
+        <dd>{{ r.team_name || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Venue</dt>
+        <dd>{{ joinPlace(r.venue, r.city) }}</dd>
+      </div>
+    </dl>
+
+    @if (!pending && r.rejection_reason) {
+      <p class="reason">
+        <strong>Reason:</strong> {{ r.rejection_reason }}
+      </p>
+    }
+    @if (!pending && r.responded_at) {
+      <p class="me-hint responded">Responded {{ formatDateTime(r.responded_at) }}</p>
+    }
+
+    @if (pending) {
+      <div class="req-actions">
+        <button type="button" class="me-btn me-btn-danger" (click)="openReject(r)">
+          <i class="pi pi-times" aria-hidden="true"></i> Reject
+        </button>
+        <button type="button" class="me-btn me-btn-primary" (click)="openAccept(r)">
+          <i class="pi pi-check" aria-hidden="true"></i> Accept
+        </button>
+      </div>
+    }
+  </article>
+</ng-template>
+
+<!-- Accept -->
+@if (dialog?.mode === 'accept') {
+  <me-modal
+    title="Accept this event?"
+    [subtitle]="(dialog?.request?.event_name || 'Event') + ' · ' + formatDate($safeNavigationMigration(dialog?.request?.tentative_date))"
+    [locked]="submitting"
+    (closed)="closeDialog()"
+    >
+    <p class="dialog-text">You’ll be added to the team for this event and it will appear under My Events.</p>
+    <div class="me-modal-footer">
+      <button type="button" class="me-btn me-btn-outline" [disabled]="submitting" (click)="closeDialog()">Cancel</button>
+      <button type="button" class="me-btn me-btn-primary" [disabled]="submitting" (click)="confirm()">
+        <i class="pi" [ngClass]="submitting ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>
+        Accept event
+      </button>
+    </div>
+  </me-modal>
+}
+
+<!-- Reject -->
+@if (dialog?.mode === 'reject') {
+  <me-modal
+    title="Reject this event?"
+    [subtitle]="(dialog?.request?.event_name || 'Event') + ' · ' + formatDate($safeNavigationMigration(dialog?.request?.tentative_date))"
+    [locked]="submitting"
+    (closed)="closeDialog()"
+    >
+    <div class="me-field">
+      <label for="reject-reason">Reason <span class="me-hint">(optional)</span></label>
+      <textarea
+        id="reject-reason"
+        class="me-textarea"
+        [(ngModel)]="rejectionReason"
+        maxlength="500"
+        placeholder="e.g. Out of station on that date"
+        [disabled]="submitting"
+      ></textarea>
+      <span class="me-hint">{{ rejectionReason.length }}/500</span>
+    </div>
+    <div class="me-modal-footer">
+      <button type="button" class="me-btn me-btn-outline" [disabled]="submitting" (click)="closeDialog()">
+        Back to notifications
+      </button>
+      <button type="button" class="me-btn me-btn-danger" [disabled]="submitting" (click)="confirm()">
+        <i class="pi" [ngClass]="submitting ? 'pi-spin pi-spinner' : 'pi-times'" aria-hidden="true"></i>
+        Submit rejection
+      </button>
+    </div>
+  </me-modal>
+}

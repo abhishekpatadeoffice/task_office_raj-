@@ -1,0 +1,308 @@
+<p-toast></p-toast>
+<div class="assign-container">
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <span class="back-arrow" (click)="goBack()">❮</span>
+    <h2>Assign Equipment</h2>
+
+    <!-- <button class="view-btn" (click)="goToViewEquipments()">View Equipments</button> -->
+  </div>
+
+  <div class="main-layout">
+    <!-- LEFT SECTION -->
+    <div class="left-section">
+      <!-- EVENT CARD -->
+      <div class="event-banner">
+        <div class="event-left">
+          <div class="avatar">
+            {{ eventDetails?.event_name?.charAt(0) || "E" }}
+          </div>
+
+          <div>
+            <h3 style="font-size: 20px; margin: 0">
+              {{ eventDetails?.event_name || "Event Name" }}
+            </h3>
+
+            <p>
+              {{ $safeNavigationMigration(eventDetails?.created_at) | date: "d MMMM, y" }}
+            </p>
+          </div>
+        </div>
+        <!-- Right triangles -->
+        <div class="triangles">
+          <div class="triangle triangle1"></div>
+          <div class="triangle triangle2"></div>
+        </div>
+      </div>
+
+      <div class="top-bar">
+        <div class="left-filters">
+          <!-- SCHEDULE DATE -->
+          <div class="filter-group">
+            <label>Schedule Date</label>
+            <p-select appendTo="body"
+              [options]="dateOptions"
+              [(ngModel)]="selectedDate"
+              placeholder="Select Date"
+              optionLabel="label"
+              optionValue="value"
+              (onChange)="onDateChange($event.value)"
+              [filter]="true"
+              filterBy="label"
+              >
+            </p-select>
+          </div>
+
+          <!-- TEAM -->
+          <div class="filter-group">
+            <label>Team</label>
+            <p-select appendTo="body"
+              [options]="teamOptions"
+              [(ngModel)]="selectedTeam"
+              [placeholder]="
+                teamOptions.length ? 'Select Team' : 'No teams available'
+              "
+              optionLabel="label"
+              optionValue="value"
+              [disabled]="!teamOptions.length"
+              (onChange)="onTeamChange($event.value)"
+              [filter]="true"
+              filterBy="label"
+              >
+              <!-- Custom empty message inside dropdown -->
+              <ng-template pTemplate="empty">
+                <div class="empty-dropdown-msg">
+                  <i class="pi pi-exclamation-circle"></i>
+                  <span>No team created for this schedule.</span>
+                </div>
+              </ng-template>
+            </p-select>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDE ACTION BUTTONS -->
+        <div class="top-bar-actions">
+          <button
+            type="button"
+            class="btn-export btn-pdf"
+            (click)="downloadPdf()"
+            [disabled]="!teamOptions.length"
+            pTooltip="Export scheduled team roster as a printable PDF document"
+            tooltipPosition="bottom"
+            >
+            <i class="pi pi-file-pdf"></i>
+            <span>Export PDF</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn-export btn-excel"
+            (click)="downloadExcel()"
+            [disabled]="!teamOptions.length"
+            pTooltip="Download scheduled team details as an editable Excel sheet"
+            tooltipPosition="bottom"
+            >
+            <i class="pi pi-file-excel"></i>
+            <span>Export Excel</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ⚠️ UI/UX INLINE WARNING BANNER -->
+      @if (selectedDate && !teamOptions.length && !loadingTeams) {
+        <div
+          class="no-team-banner"
+          >
+          <div class="banner-content">
+            <i class="pi pi-info-circle banner-icon"></i>
+            <div class="banner-text">
+              <strong>No teams found for this scheduled date.</strong>
+              <p>
+                You need to create and assign a team to this schedule first before
+                you can assign equipment or export team rosters.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn-create-team"
+            (click)="assignTeam()"
+            >
+            <i class="pi pi-plus"></i> Create Team
+          </button>
+        </div>
+      }
+
+      <app-common-table
+        [data]="allUsers"
+        [columns]="userColumns"
+        [loading]="loadingTable"
+        [statusField]="'status'"
+        [statusClasses]="userStatusClasses"
+        [showEdit]="false"
+        [showView]="false"
+        [showAssign]="true"
+        (assign)="openAssignDialog($event)"
+        [searchText]="searchText"
+        >
+      </app-common-table>
+    </div>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="showAssignEquipmentModal"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="client-dialog"
+  appendTo="body"
+  (onHide)="resetForm()"
+  >
+  <!-- Header -->
+  <ng-template pTemplate="header">
+    <div class="dialog-header">
+      {{ isEditMode ? "Edit Team" : "Assign Equipments" }}
+    </div>
+  </ng-template>
+
+  <form [formGroup]="assignForm">
+    <div class="form-container">
+      <div class="form-grid">
+        <!-- MULTISELECT EQUIPMENTS -->
+        <div class="field full-width">
+          <label>Select Equipments <span class="required">*</span></label>
+          <p-multiSelect
+            [options]="equipmentOptions"
+            formControlName="equipments"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Select Equipment"
+            display="chip"
+            appendTo="body"
+            [filter]="true"
+            filterBy="label"
+            (onChange)="onEquipmentChange($event.value)"
+            >
+          </p-multiSelect>
+          @if (
+            assignForm.get('equipments')?.invalid &&
+            assignForm.get('equipments')?.touched
+            ) {
+            <small
+              class="p-error"
+              >
+              At least one equipment must be selected.
+            </small>
+          }
+        </div>
+
+        <!-- SELECTED EQUIPMENTS WITH QTY -->
+        @if (assignForm.value.equipments?.length) {
+          <div
+            class="field full-width"
+            >
+            <label>Set Quantity</label>
+            <div class="qty-container">
+              @for (eqId of assignForm.value.equipments; track eqId) {
+                <div
+                  class="qty-card"
+                  >
+                  <!-- Equipment Name -->
+                  <div class="eq-name">
+                    {{ getEquipmentLabel(eqId) }}
+                  </div>
+                  <!-- Quantity Controls -->
+                  <div class="qty-controls">
+                    <input
+                      type="number"
+                      class="qty-input"
+                      [(ngModel)]="selectedEquipmentsQty[eqId]"
+                      [ngModelOptions]="{ standalone: true }"
+                      min="1"
+                      />
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="form-grid">
+          <!-- START DATE -->
+          <div class="field half-width">
+            <label>Start Date</label>
+            <p-datepicker
+              formControlName="start_date"
+              dateFormat="yy-mm-dd"
+              placeholder="Select Start Date"
+              appendTo="body"
+              >
+            </p-datepicker>
+          </div>
+
+          <!-- END DATE -->
+          <div class="field half-width">
+            <label>End Date</label>
+            <p-datepicker
+              formControlName="end_date"
+              dateFormat="yy-mm-dd"
+              placeholder="Select End Date"
+              appendTo="body"
+              >
+            </p-datepicker>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <!-- START TIME -->
+          <div class="field half-width">
+            <label>Start Time</label>
+            <p-datepicker
+              formControlName="start_time"
+              [timeOnly]="true"
+              hourFormat="24"
+              placeholder="Select Start Time"
+              appendTo="body"
+              >
+            </p-datepicker>
+          </div>
+
+          <!-- END TIME -->
+          <div class="field half-width">
+            <label>End Time</label>
+            <p-datepicker
+              formControlName="end_time"
+              [timeOnly]="true"
+              hourFormat="24"
+              placeholder="Select End Time"
+              appendTo="body"
+              >
+            </p-datepicker>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <!-- Footer -->
+    <div class="dialog-footer">
+      <button
+        class="create-btn full-width-btn"
+        (click)="assignEquipments()"
+        [disabled]="assignForm.invalid || !selectedUser?.event_team_assignment_id || loading"
+        >
+        @if (!loading) {
+          <span> Assign </span>
+        }
+
+        @if (loading) {
+          <span class="btn-loader">
+            <i class="pi pi-spin pi-spinner"></i>
+            Assigning...
+          </span>
+        }
+      </button>
+    </div>
+  </p-dialog>

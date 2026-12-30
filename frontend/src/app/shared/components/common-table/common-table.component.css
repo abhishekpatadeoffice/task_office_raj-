@@ -1,0 +1,578 @@
+/* Remove PrimeNG default table look */
+::ng-deep .p-datatable {
+  background: transparent;
+  border: none;
+}
+
+::ng-deep .p-datatable table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+/* Keep your header style */
+::ng-deep .p-datatable thead th {
+  background: #f1f1f1;
+  font-weight: 400;
+  padding: 12px;
+}
+
+/* Keep your row design */
+::ng-deep .p-datatable tbody td {
+  padding: 14px;
+  border-bottom: 1px solid #eee;
+  color: #6c757d;
+}
+
+/* Pagination styling */
+::ng-deep .p-paginator {
+  margin-top: 15px;
+  border: none;
+}
+
+::ng-deep .enquiry-table .p-paginator {
+  border: none;
+  padding: 10px 0;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: #777;
+  gap: 16px;
+  background: none !important;
+}
+
+::ng-deep .p-paginator .p-select {
+  height: 2rem !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+::ng-deep .enquiry-table .p-paginator .p-paginator-pages {
+  margin: 0 10px;
+}
+
+/* paginator buttons */
+::ng-deep .enquiry-table .p-paginator .p-paginator-pages .p-paginator-page {
+  border-radius: 6px;
+  min-width: 28px;
+  height: 28px;
+  margin: 0 2px;
+}
+
+/* active page */
+::ng-deep .enquiry-table .p-paginator .p-paginator-page.p-paginator-page-selected {
+  background: #7b1fa2;
+  color: white;
+}
+
+/* next previous buttons */
+::ng-deep .enquiry-table .p-paginator .p-paginator-prev,
+::ng-deep .enquiry-table .p-paginator .p-paginator-next {
+  color: #7b1fa2;
+}
+
+/* rows per page dropdown */
+::ng-deep .enquiry-table .p-select {
+  border: none;
+  background: transparent;
+  font-size: 13px;
+}
+
+/* paginator container alignment */
+::ng-deep .enquiry-table .p-paginator-left {
+  display: flex;
+  align-items: center;
+}
+
+::ng-deep .enquiry-table .p-paginator-right {
+  display: flex;
+  align-items: center;
+}
+
+::ng-deep button {
+  border: none !important;
+}
+
+.table-loader {
+  padding: 20px 0;
+}
+
+.loader-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.loader-cell {
+  height: 20px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f1f1f1 25%, #e5e5e5 37%, #f1f1f1 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.2s infinite;
+}
+
+/* animation */
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.table-wrapper {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #eee;
+}
+
+/* Status */
+.status {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.status.completed {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.status.pending {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.status.upcoming {
+  background: #ede9fe;
+  color: #7c3aed;
+}
+
+/* Accepted */
+.status.accepted {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+/* Rejected */
+.status.rejected {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.actions i {
+  cursor: pointer;
+  color: #7c3aed;
+}
+
+.actions {
+  text-align: center;
+}
+
+/* Delete icon next to Edit (only on tables that turn on showDelete) */
+.delete-icon-btn {
+  background: none;
+  border: none;
+  padding: 4px;
+  margin-left: 12px;
+  cursor: pointer;
+  border-radius: 6px;
+  line-height: 1;
+}
+
+.actions .delete-icon-btn i {
+  color: #dc2626;
+}
+
+.delete-icon-btn:hover {
+  background: #fee2e2;
+}
+
+.delete-icon-btn:focus-visible {
+  outline: 2px solid #dc2626;
+  outline-offset: 2px;
+}
+
+.checklist-btn {
+  background-color: #6a0dad;
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.checklist-btn:hover {
+  background-color: #580a92;
+}
+
+/* View */
+.view-btn {
+  color: #7c63cd;
+  cursor: pointer;
+  font-weight: 500;
+  white-space: nowrap;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.view-btn i {
+  margin-left: 6px;
+}
+
+.profile-img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #eee;
+}
+
+.avatar-placeholder {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #6b5cff;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+/* Table wrapper */
+::ng-deep .enquiry-table {
+  table-layout: fixed; /* important for proper column sizing */
+  width: 100%;
+}
+
+/* Header cells */
+::ng-deep .enquiry-table th {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+
+/* Body cells */
+::ng-deep .enquiry-table td {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+
+/* Optional: allow wrapping for specific columns if needed */
+::ng-deep .wrap-text {
+  white-space: normal !important;
+  word-break: break-word;
+}
+
+/* Make table scrollable */
+:host ::ng-deep .p-table-wrapper {
+  overflow-x: auto;
+  position: relative;
+}
+
+/* Sticky column base */
+.sticky-col {
+  position: sticky;
+  right: 0;
+  background: #fffbff;
+  z-index: 2;
+  text-align: center;
+}
+
+/* Fixed width so each action column keeps a consistent, predictable size
+   instead of being auto-sized by table-layout: fixed (which caused gaps
+   and overlap with the last data column when there were multiple action
+   columns). Also overrides the ellipsis/max-width rule set on regular
+   body/header cells so action buttons never get clipped. */
+.action-col,
+td.sticky-col {
+  width: 120px;
+  min-width: 120px;
+  max-width: 120px;
+  overflow: visible;
+}
+
+/* If multiple action columns → stack them properly (each column is a
+   fixed 120px wide, so offsets are exact multiples of that width) */
+.action-col:nth-last-child(1),
+td.sticky-col:nth-last-child(1) {
+  right: 0;
+}
+
+.action-col:nth-last-child(2),
+td.sticky-col:nth-last-child(2) {
+  right: 120px;
+}
+
+.action-col:nth-last-child(3),
+td.sticky-col:nth-last-child(3) {
+  right: 240px;
+}
+
+.action-col:nth-last-child(4),
+td.sticky-col:nth-last-child(4) {
+  right: 360px;
+}
+
+.action-col:nth-last-child(5),
+td.sticky-col:nth-last-child(5) {
+  right: 480px;
+}
+
+/* Optional shadow for better UX */
+.sticky-col {
+  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.05);
+}
+
+/* Base modern button */
+.complete-btn.modern {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: none;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  background: linear-gradient(135deg, #6a1b9a, #2a004f);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(106, 27, 154, 0.25);
+}
+
+/* Hover effect */
+.complete-btn.modern:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(106, 27, 154, 0.35);
+}
+
+/* Click effect */
+.complete-btn.modern:active {
+  transform: scale(0.96);
+}
+
+/* Icon size */
+.complete-btn.modern i {
+  font-size: 11px;
+  color: white;
+}
+
+/* Disabled (Completed state) */
+.complete-btn.modern:disabled {
+  background: #e6f9f0;
+  color: #1b8a5a;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* Optional: subtle border for completed */
+.complete-btn.modern:disabled {
+  border: 1px solid #b7ebd0;
+}
+
+.group-photo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  min-width: 92px;
+  height: 34px;
+  padding: 0 14px;
+
+  border: none;
+  border-radius: 18px;
+
+  background: linear-gradient(90deg, #6a1b9a, #2a004f);
+  color: #fff;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: all 0.25s ease;
+
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.group-photo-btn i {
+  font-size: 14px;
+  color: white !important;
+}
+
+.group-photo-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(90deg, #6a1b9a, #2a004f);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+}
+
+.group-photo-btn:active {
+  transform: scale(0.97);
+}
+
+.group-photo-btn:disabled {
+  background: #d1d5db;
+  color: #6b7280;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.group-photo-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+}
+
+.group-photo-btn i {
+  font-size: 14px;
+}
+
+/* Completed */
+.group-photo-btn.completed {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  cursor: default;
+  color: white !important;
+}
+
+.group-photo-btn.completed:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.group-photo-btn:disabled {
+  opacity: 1;
+}
+
+/* Equipment Cell Layout */
+/* Equipment Cell Layout */
+.equipment-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-width: 280px;
+}
+
+/* Allow dynamic height expansion when toggled */
+.equipment-cell.expanded-cell {
+  white-space: normal !important;
+  max-width: 100%;
+}
+
+.equipment-text {
+  font-size: 13px;
+  color: #374151;
+  word-break: break-word;
+}
+
+/* Force wrapping when expanded */
+.equipment-text.wrap-text {
+  white-space: normal !important;
+  display: inline;
+}
+
+/* Ensure the table td expands gracefully without cutting off */
+::ng-deep .enquiry-table td:has(.expanded-cell) {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  max-width: none !important;
+}
+
+/* Modern count badge button */
+.more-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background-color: #f3e8ff;
+  color: #7e22ce;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid #e9d5ff !important;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.more-badge:hover {
+  background-color: #e9d5ff;
+  color: #6b21a8;
+  transform: translateY(-1px);
+}
+
+.more-badge.expanded {
+  background-color: #f3f4f6;
+  color: #4b5563;
+  border-color: #e5e7eb !important;
+}
+
+.more-badge.expanded:hover {
+  background-color: #e5e7eb;
+}
+
+.qr-download-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  
+  /* Modern subtle purple badge look */
+  background-color: #f3e8ff;
+  color: #6b21a8;
+  border: 1px solid #e9d5ff !important;
+  
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px; /* Smooth rounded corners */
+  
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.qr-download-btn i {
+  font-size: 12px;
+  color: #7e22ce;
+  transition: transform 0.2s ease;
+}
+
+/* Hover State: Subtle lift & fill shift */
+.qr-download-btn:hover {
+  background-color: #7e22ce;
+  color: #ffffff;
+  border-color: #7e22ce !important;
+  box-shadow: 0 4px 10px rgba(126, 34, 206, 0.25);
+  transform: translateY(-1px);
+}
+
+.qr-download-btn:hover i {
+  color: #ffffff;
+  transform: translateY(1px); /* Nudge download icon down slightly on hover */
+}
+
+/* Active / Click State */
+.qr-download-btn:active {
+  transform: scale(0.96);
+  box-shadow: none;
+}
+
+/* Focus State for Accessibility */
+.qr-download-btn:focus-visible {
+  outline: 2px solid #9333ea;
+  outline-offset: 2px;
+}

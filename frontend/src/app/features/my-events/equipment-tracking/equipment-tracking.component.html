@@ -1,0 +1,256 @@
+<!-- baseZIndex keeps toasts above the My Events dialogs (z-index 1200) -->
+<p-toast position="top-right" [baseZIndex]="5000"></p-toast>
+
+<div class="me-page">
+  <header class="me-page-header">
+    <div class="me-title-block">
+      <button type="button" class="back-arrow" aria-label="Back to Onsite Operation" (click)="backToHub()">
+        <span aria-hidden="true">❮</span>
+      </button>
+      <div>
+        <h1>Equipment Tracking</h1>
+        <p>Punch each item out of the office, in and out of the site, and back.</p>
+      </div>
+    </div>
+    <button type="button" class="me-btn me-btn-outline" (click)="load()" [disabled]="loading || !event">
+      <i class="pi pi-refresh" [class.pi-spin]="loading && !!event" aria-hidden="true"></i> Refresh
+    </button>
+  </header>
+
+  <me-event-page-states
+    [loading]="eventLoading"
+    [notFound]="eventNotFound"
+    [error]="eventError"
+    (retry)="initEvent()"
+  ></me-event-page-states>
+
+  @if (event) {
+    <me-event-summary-card [event]="event" [compact]="true"></me-event-summary-card>
+    <section class="list" aria-labelledby="eq-heading" [attr.aria-busy]="loading">
+      <h2 id="eq-heading" class="me-section-label">Equipment list @if (!loading) {
+        <span>({{ items.length }})</span>
+      }</h2>
+      @if (loading && !items.length) {
+        <div class="me-grid" aria-hidden="true">
+          <div class="me-skeleton"></div>
+          <div class="me-skeleton"></div>
+          <div class="me-skeleton"></div>
+        </div>
+      }
+      @if (!loading && error) {
+        <div class="me-card me-state error" role="alert">
+          <i class="pi pi-wifi" aria-hidden="true"></i>
+          <h3>Couldn’t load equipment</h3>
+          <p>{{ error }}</p>
+          <button type="button" class="me-btn me-btn-primary" (click)="load()">Retry</button>
+        </div>
+      }
+      @if (!loading && !error && !items.length) {
+        <div class="me-card me-state">
+          <i class="pi pi-box" aria-hidden="true"></i>
+          <h3>No equipment assigned</h3>
+          <p>No equipment has been assigned to you for this event.</p>
+        </div>
+      }
+      @if (items.length) {
+        <div class="me-grid">
+          @for (item of items; track trackItem($index, item)) {
+            <button
+              type="button"
+              class="me-card me-card-button eq-card"
+              (click)="open(item)"
+              [attr.aria-label]="(item.equipment_name || 'Equipment') + ', ' + progressLabel(item) + '. Open punch status'"
+              >
+              <span class="eq-top">
+                <span class="eq-name">{{ item.equipment_name || 'Equipment' }}</span>
+                <span class="me-badge" [ngClass]="progressClass(item)">{{ progressLabel(item) }}</span>
+              </span>
+              <span class="eq-grid">
+                <span><small>Brand</small>{{ item.brand || 'N/A' }}</span>
+                <span><small>Category</small>{{ item.category || 'N/A' }}</span>
+                <span><small>Model</small>{{ item.model || 'N/A' }}</span>
+                <span><small>Serial no.</small>{{ item.serial_no || 'N/A' }}</span>
+                <span><small>Quantity</small>{{ item.qty || 'N/A' }}</span>
+                <span><small>Barcode</small>{{ item.barcode_value || 'N/A' }}</span>
+              </span>
+              <span class="eq-progress" aria-hidden="true">
+                @for (s of sequence; track s) {
+                  <span
+                    class="seg"
+                    [class.done]="stageState(item, s) === 'done'"
+                    [class.next]="stageState(item, s) === 'next'"
+                  ></span>
+                }
+              </span>
+              <span class="me-hint">{{ punchCount(item) }} of 4 punches</span>
+            </button>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>
+
+<!-- Save status / timeline -->
+@if (selected) {
+  <me-modal
+    [title]="selected.equipment_name || 'Equipment'"
+    [subtitle]="isComplete(selected) ? 'All punches completed' : 'Next punch: ' + nextPunch(selected)"
+    [wide]="true"
+    [locked]="punching"
+    (closed)="close()"
+    >
+    <dl class="me-details summary">
+      <div><dt>Model</dt><dd>{{ selected.model || 'N/A' }}</dd></div>
+      <div><dt>Brand</dt><dd>{{ selected.brand || 'N/A' }}</dd></div>
+      <div><dt>Serial no.</dt><dd>{{ selected.serial_no || 'N/A' }}</dd></div>
+      <div><dt>Barcode</dt><dd>{{ selected.barcode_value || 'N/A' }}</dd></div>
+    </dl>
+    <!-- Step 1: pick which punch to record -->
+    <div class="step-head">
+      <span class="step-num" aria-hidden="true">1</span>
+      <div>
+        <p class="step-title" id="tracking-label">Choose punch type</p>
+        <p class="step-sub" id="tracking-hint">Select the status you want to record for this item.</p>
+      </div>
+    </div>
+    <ol class="stages" role="radiogroup" aria-labelledby="tracking-label" aria-describedby="tracking-hint">
+      @for (s of sequence; track s) {
+        <li>
+          <button
+            type="button"
+            role="radio"
+            class="stage"
+            [ngClass]="stageState(selected, s)"
+            [class.selected]="selectedPunch === s"
+            [attr.aria-checked]="selectedPunch === s"
+            [disabled]="punching"
+            (click)="selectPunch(s)"
+            >
+            <span class="stage-radio" aria-hidden="true"></span>
+            <span class="stage-text">
+              <strong>{{ s }}</strong>
+              <small>{{ descriptions[s] }}</small>
+              @if (punchFor(selected, s); as p) {
+                <small class="stage-when">
+                  {{ formatDateTime(p.punched_at) }}@if (p.geo_location) {
+                  <span> · {{ p.geo_location }}</span>
+                }
+              </small>
+            }
+          </span>
+          @if (stageState(selected, s) === 'done') {
+            <span class="stage-tag done">
+              <i class="pi pi-check" aria-hidden="true"></i> Done
+            </span>
+          }
+          @if (stageState(selected, s) === 'next') {
+            <span class="stage-tag next">Next</span>
+          }
+        </button>
+      </li>
+    }
+  </ol>
+  <!-- Step 2: record the selected punch (the server validates the order) -->
+  @if (selectedPunch; as chosen) {
+    <section class="punch-box" id="punch-box" aria-labelledby="record-label">
+      <div class="step-head">
+        <span class="step-num" aria-hidden="true">2</span>
+        <div>
+          <p class="step-title" id="record-label">Record punch</p>
+          <p class="step-sub">Scan the item's barcode, or punch it manually.</p>
+        </div>
+      </div>
+      <!-- Re-rendered (and briefly highlighted) whenever the selection changes -->
+      @for (c of [chosen]; track c) {
+        <div class="punch-chosen" aria-live="polite">
+          <i class="pi pi-check-circle" aria-hidden="true"></i>
+          <span>Punching as <strong>{{ c }}</strong><small> · {{ descriptions[c] }}</small></span>
+        </div>
+      }
+      @if (stageState(selected, chosen) === 'done') {
+        <p class="punch-note">
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+          {{ chosen }} is already recorded for this item. Recording it again may be rejected.
+        </p>
+      }
+      @if (stageState(selected, chosen) === 'open') {
+        <p class="punch-note">
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+          The next expected punch is <strong>{{ nextPunch(selected) }}</strong>. Out-of-order punches may be rejected.
+        </p>
+      }
+      @if (!confirmManual) {
+        <div class="punch-actions">
+          <button type="button" class="me-btn me-btn-primary" (click)="startScan()" [disabled]="punching">
+            <i class="pi pi-qrcode" aria-hidden="true"></i> Scan to punch
+          </button>
+          <button type="button" class="me-btn me-btn-outline" (click)="startManual()" [disabled]="punching">
+            <i class="pi pi-hand-pointer" aria-hidden="true"></i> Punch manually
+          </button>
+        </div>
+      }
+      @if (confirmManual) {
+        <div class="me-alert warning" role="alertdialog" aria-label="Confirm manual punch">
+          <i class="pi pi-question-circle" aria-hidden="true"></i>
+          <div class="me-alert-body">
+            Save <strong>{{ chosen }}</strong> for {{ selected.equipment_name || 'this item' }} without scanning?
+            <div class="me-alert-action me-row">
+              <button type="button" class="me-btn me-btn-outline" (click)="confirmManual = false" [disabled]="punching">Cancel</button>
+              <button type="button" class="me-btn me-btn-primary" (click)="manualPunch()" [disabled]="punching">
+                <i class="pi" [ngClass]="punching ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>
+                {{ punching ? 'Saving…' : 'Save punch' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+  }
+  <p class="me-section-label history-label">
+    All punches ({{ history.length || punchCount(selected) }})
+  </p>
+  @if (historyLoading) {
+    <div class="me-state"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i></div>
+  }
+  @if (!historyLoading && historyError) {
+    <div class="me-alert error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      <div class="me-alert-body">
+        {{ historyError }}
+        <div class="me-alert-action"><button type="button" class="me-btn me-btn-outline" (click)="loadHistory()">Retry</button></div>
+      </div>
+    </div>
+  }
+  @if (!historyLoading && !historyError && !history.length) {
+    <p class="me-hint">No punches yet.</p>
+  }
+  @if (!historyLoading && history.length) {
+    <ol class="me-timeline">
+      @for (p of history; track p) {
+        <li>
+          <span class="dot completed" aria-hidden="true"></span>
+          <div class="t-title">{{ p.punch_type }}</div>
+          <div class="t-meta">{{ formatDateTime(p.punched_at) }}</div>
+          @if (p.geo_location) {
+            <div class="t-meta"><i class="pi pi-map-marker" aria-hidden="true"></i> {{ p.geo_location }}</div>
+          }
+          @if (p.punched_by_name) {
+            <div class="t-meta">By: {{ p.punched_by_name }}</div>
+          }
+        </li>
+      }
+    </ol>
+  }
+</me-modal>
+}
+
+@if (scannerOpen && selected) {
+  <me-barcode-scanner
+    [title]="'Scan ' + (selected.equipment_name || 'equipment')"
+    [subtitle]="'Punch: ' + selectedPunch"
+    [busy]="punching"
+    (scanned)="onScanned($event)"
+    (closed)="scannerOpen = false"
+  ></me-barcode-scanner>
+}

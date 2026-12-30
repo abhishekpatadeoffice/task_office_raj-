@@ -1,0 +1,335 @@
+<p-toast position="top-right"></p-toast>
+<div class="container">
+  <div class="overview-section">
+    <!-- Left Side -->
+    <div class="overview-text">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>User Management</h2>
+      <span>Manage system users and their access</span>
+    </div>
+  </div>
+
+  <div class="enquiry-container">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <input
+        type="text"
+        placeholder="🔍 Search Users"
+        class="search-box"
+        [(ngModel)]="searchText"
+        (input)="onSearch()"
+        />
+
+        <div class="actions">
+          <button class="new-btn" (click)="openNewUserForm()">
+            <i class="pi pi-plus" style="color: white; font-size: 12px"></i>
+            New User
+          </button>
+        </div>
+      </div>
+
+      <!-- Prime Table -->
+      <app-common-table
+        [data]="users"
+        [columns]="userColumns"
+        [loading]="loadingTable"
+        [statusField]="'status_display'"
+        [statusClasses]="userStatusClasses"
+        [showEdit]="true"
+        [searchText]="searchText"
+        [rows]="pageSize"
+        [totalRecords]="totalRecords"
+        [first]="(currentPage - 1) * pageSize"
+        [lazy]="true"
+        (pageChange)="onPageChange($event)"
+        (edit)="openEditUserDialogue($event.id)"
+        >
+      </app-common-table>
+    </div>
+  </div>
+
+  <p-dialog
+    [(visible)]="showNewUserModal"
+    [modal]="true"
+    [closable]="true"
+    [draggable]="false"
+    [resizable]="false"
+    styleClass="client-dialog"
+    appendTo="body"
+    (onHide)="resetForm()"
+    >
+    <!-- Header -->
+    <ng-template pTemplate="header">
+      <div class="dialog-header">
+        {{ isEditMode ? "Edit User" : "Create New User" }}
+      </div>
+    </ng-template>
+
+    <form [formGroup]="userForm">
+      <div class="form-container">
+
+        <!-- ROW 1: Name & Title -->
+        <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr">
+          <div class="field">
+            <label>Title</label>
+            <p-select
+              [options]="titles"
+              formControlName="title"
+              placeholder="Select title"
+              styleClass="custom-dropdown"
+              appendTo="body"
+              >
+            </p-select>
+          </div>
+
+          <div class="field">
+            <label>First Name <span class="required-mark">*</span></label>
+            <input
+              pInputText
+              formControlName="first_name"
+              placeholder="Enter first name"
+              />
+              @if (userForm.get('first_name')?.invalid && userForm.get('first_name')?.touched) {
+                <small
+                  class="error-text"
+                  >First name is required</small
+                  >
+              }
+            </div>
+
+            <div class="field">
+              <label>Middle Name</label>
+              <input
+                pInputText
+                formControlName="middle_name"
+                placeholder="Enter middle name"
+                />
+              </div>
+
+              <div class="field">
+                <label>Last Name</label>
+                <input
+                  pInputText
+                  formControlName="last_name"
+                  placeholder="Enter last name"
+                  />
+                </div>
+              </div>
+
+              <!-- ROW 2: Contact Info & Joining Date -->
+              <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr">
+                <div class="field">
+                  <label>Email <span class="required-mark">*</span></label>
+                  <input pInputText formControlName="email" placeholder="Enter email" />
+                  @if (userForm.get('email')?.invalid && userForm.get('email')?.touched) {
+                    <small
+                      class="error-text"
+                      >Email is required</small
+                      >
+                  }
+                </div>
+
+                <div class="field">
+                  <label>Phone Number</label>
+                  <input
+                    pInputText
+                    formControlName="phone_number"
+                    placeholder="Enter phone number"
+                    />
+                  </div>
+
+                  <div class="field">
+                    <label>Whatsapp Number</label>
+                    <input
+                      pInputText
+                      formControlName="whatsapp_number"
+                      placeholder="Enter whatsapp number"
+                      />
+                    </div>
+
+                    <div class="field">
+                      <label>Joining Date</label>
+                      <p-datepicker
+                        formControlName="joining_date"
+                        dateFormat="dd-mm-yy"
+                        [showIcon]="true"
+                        appendTo="body"
+                        styleClass="calendar-field"
+                        placeholder="Select joining date"
+                        >
+                      </p-datepicker>
+                    </div>
+                  </div>
+
+                  <!-- ROW 3: Credentials & Addresses -->
+                  <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr">
+                    <div class="field">
+                      <label>User Name <span class="required-mark">*</span></label>
+                      <input
+                        pInputText
+                        formControlName="user_name"
+                        placeholder="Enter username"
+                        />
+                        @if (userForm.get('user_name')?.invalid && userForm.get('user_name')?.touched) {
+                          <small
+                            class="error-text"
+                            >User name is required</small
+                            >
+                        }
+                      </div>
+
+                      @if (!isEditMode) {
+                        <div class="field">
+                          <label>Password <span class="required-mark">*</span></label>
+                          <input
+                            pInputText
+                            type="password"
+                            formControlName="password"
+                            placeholder="Enter password"
+                            />
+                            @if (userForm.get('password')?.invalid && userForm.get('password')?.touched) {
+                              <small
+                                class="error-text"
+                                >Password is required</small
+                                >
+                            }
+                          </div>
+                        }
+
+                        <div class="field">
+                          <label>Current Address</label>
+                          <input
+                            pInputText
+                            formControlName="current_address"
+                            placeholder="Enter current address"
+                            />
+                          </div>
+
+                          <div class="field">
+                            <label>Permanent Address</label>
+                            <input
+                              pInputText
+                              formControlName="permanent_address"
+                              placeholder="Enter permanent address"
+                              />
+                            </div>
+                          </div>
+
+                          <!-- ROW 4: All Dropdowns / Select Fields -->
+                          <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr">
+                            <div class="field">
+                              <label>Skill</label>
+                              <p-multiSelect
+                                [options]="skills"
+                                optionLabel="label"
+                                optionValue="value"
+                                formControlName="skillsets"
+                                placeholder="Select skills"
+                                display="chip"
+                                [filter]="true"
+                                [showToggleAll]="true"
+                                appendTo="body"
+                                >
+                              </p-multiSelect>
+                            </div>
+
+                            <div class="field">
+                              <label>Role <span class="required-mark">*</span></label>
+                              <p-select
+                                [options]="roles"
+                                optionLabel="name"
+                                optionValue="id"
+                                formControlName="role_id"
+                                placeholder="Select role"
+                                appendTo="body"
+                                styleClass="custom-dropdown"
+                                [filter]="true"
+                                filterBy="name"
+                                >
+                              </p-select>
+                              @if (userForm.get('role_id')?.invalid && userForm.get('role_id')?.touched) {
+                                <small
+                                  class="error-text"
+                                  >Role is required</small
+                                  >
+                              }
+                            </div>
+
+                            <div class="field">
+                              <label>Department <span class="required-mark">*</span></label>
+                              <p-select
+                                [options]="departments"
+                                optionLabel="name"
+                                optionValue="id"
+                                formControlName="department_id"
+                                placeholder="Select department"
+                                appendTo="body"
+                                styleClass="custom-dropdown"
+                                [filter]="true"
+                                filterBy="name"
+                                >
+                              </p-select>
+                              @if (userForm.get('department_id')?.invalid && userForm.get('department_id')?.touched) {
+                                <small
+                                  class="error-text"
+                                  >Department is required</small
+                                  >
+                                }
+                              </div>
+
+                              <div class="field">
+                                <label>Reporting Manager</label>
+                                <p-select
+                                  [options]="reportingManagers"
+                                  optionLabel="name"
+                                  optionValue="id"
+                                  formControlName="reporting_to"
+                                  placeholder="Select manager"
+                                  appendTo="body"
+                                  styleClass="custom-dropdown"
+                                  [filter]="true"
+                                  filterBy="name"
+                                  >
+                                </p-select>
+                              </div>
+                            </div>
+
+                            <!-- ROW 5: Remaining Dropdown (Reporting Manager) -->
+                            <div class="form-grid">
+                              <div class="field">
+                                <label>Employment Type</label>
+                                <p-select appendTo="body"
+                                  [options]="employmentTypes"
+                                  formControlName="employment_type"
+                                  placeholder="Select type"
+                                  styleClass="custom-dropdown"
+                                  >
+                                </p-select>
+                              </div>
+                            </div>
+
+                          </div>
+                        </form>
+
+                        <!-- Footer -->
+                        <div class="dialog-footer">
+                          <button
+                            class="create-btn"
+                            (click)="isEditMode ? updateUser() : createUser()"
+                            [disabled]="userForm.invalid || loading"
+                            >
+                            @if (!loading) {
+                              <span>
+                                {{ isEditMode ? "Update User" : "Create User" }}
+                              </span>
+                            }
+
+                            @if (loading) {
+                              <span class="btn-loader">
+                                <i class="pi pi-spin pi-spinner"></i>
+                                {{ isEditMode ? "Updating..." : "Creating..." }}
+                              </span>
+                            }
+                          </button>
+                        </div>
+                      </p-dialog>

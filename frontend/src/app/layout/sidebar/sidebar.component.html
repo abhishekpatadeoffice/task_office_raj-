@@ -1,0 +1,397 @@
+<div class="sidebar" [class.collapsed]="isCollapsed">
+  <!-- Logo -->
+  <div class="sidebar-logo">
+    <img src="assets/images/Rajpal_logo.png" alt="Rajpal Productions Logo" />
+  </div>
+
+  <!-- Toggle -->
+  <div class="toggle-btn" (click)="toggleSidebar()">
+    <i
+      class="pi"
+      [ngClass]="isCollapsed ? 'pi-angle-right' : 'pi-angle-left'"
+    ></i>
+  </div>
+  <div class="menu-container">
+    <ul class="menu">
+      <!-- ============ FULL MENU — unrestricted departments, AND any ============ -->
+      <!-- ============ Admin-role user regardless of department      ============ -->
+      @if (!isRestrictedDepartment || isAdminRole) {
+        <!-- Dashboard -->
+        <li routerLink="/dashboard" routerLinkActive="active" class="menu-link">
+          <i class="pi pi-th-large"></i>
+          <span>Dashboard</span>
+        </li>
+        <!-- ============ MY EVENTS — every logged-in user (crew onsite tools: ============ -->
+        <!-- ============ assigned events, check-in/out, equipment, chips, photos) ============ -->
+        <li routerLink="/my-events" routerLinkActive="active" class="menu-link">
+          <i class="pi pi-briefcase"></i>
+          <span>My Events</span>
+        </li>
+        <!-- Application Usage — Admin role only -->
+        @if (isAdminRole) {
+          <li
+            routerLink="/application-usage"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-chart-bar"></i>
+            <span>Application Usage</span>
+          </li>
+        }
+        <!-- Enquiry -->
+        <li routerLink="/enquiries" routerLinkActive="active" class="menu-link">
+          <i class="pi pi-comment"></i>
+          <span>Enquiry</span>
+        </li>
+        <!-- Event Management -->
+        <li class="menu-group">
+          <div class="menu-link" (click)="toggleMenu('events')">
+            <i class="pi pi-calendar"></i>
+            <span>Events</span>
+            @if (!isCollapsed) {
+              <i
+                class="pi arrow"
+              [ngClass]="
+                openMenu === 'events' ? 'pi-chevron-down' : 'pi-chevron-right'
+              "
+              ></i>
+            }
+          </div>
+          <ul
+            class="submenu"
+            [class.open]="openMenu === 'events' && !isCollapsed"
+            >
+            <li routerLink="/events"><i class="pi pi-calendar"></i> Events</li>
+            <li routerLink="/checklists">
+              <i class="pi pi-calendar"></i> Checklists
+            </li>
+            <li routerLink="/team"><i class="pi pi-users"></i> Team</li>
+            <li routerLink="/equipment">
+              <i class="pi pi-desktop"></i> Equipment
+            </li>
+            <li routerLink="/onsite">
+              <i class="pi pi-map-marker"></i> Onsite
+            </li>
+            <li routerLink="/editing"><i class="pi pi-pencil"></i> Editing</li>
+          </ul>
+        </li>
+        <!-- Calendar -->
+        <li
+          routerLink="/view-calendar"
+          routerLinkActive="active"
+          class="menu-link"
+          >
+          <i class="pi pi-calendar-plus"></i>
+          <span>Calendar</span>
+        </li>
+        <!-- Inventory -->
+        <li routerLink="/inventory" routerLinkActive="active" class="menu-link">
+          <i class="pi pi-box"></i>
+          <span>Inventory</span>
+        </li>
+        <!-- Administration -->
+        <li class="menu-group">
+          <div class="menu-link" (click)="toggleMenu('admin')">
+            <i class="pi pi-cog"></i>
+            <span>Administration</span>
+            @if (!isCollapsed) {
+              <i
+                class="pi arrow"
+              [ngClass]="
+                openMenu === 'admin' ? 'pi-chevron-down' : 'pi-chevron-right'
+              "
+              ></i>
+            }
+          </div>
+          <ul
+            class="submenu"
+            [class.open]="openMenu === 'admin' && !isCollapsed"
+            >
+            <li routerLink="/user-management">
+              <i class="pi pi-users"></i> Users
+            </li>
+            <li routerLink="/role-management">
+              <i class="pi pi-id-card"></i> Roles
+            </li>
+            <li routerLink="/department-management">
+              <i class="pi pi-sitemap"></i> Departments
+            </li>
+            <li routerLink="/skillset-management">
+              <i class="pi pi-star"></i> Skillset
+            </li>
+            <li routerLink="/clients"><i class="pi pi-users"></i> Customers</li>
+            <li routerLink="/payments">
+              <i class="pi pi-wallet"></i> Payments
+            </li>
+            <li routerLink="/leave-management">
+              <i class="pi pi-calendar-times"></i> Leave
+            </li>
+          </ul>
+        </li>
+      }
+
+      <!-- ============ Department-based restricted menus below never  ============ -->
+      <!-- ============ show for an Admin-role user (full menu above   ============ -->
+      <!-- ============ already covers them) — unchanged otherwise.    ============ -->
+      @if (!isAdminRole) {
+        <!-- ============ HR DEPARTMENT — flat, not nested ============ -->
+        @if (isHrDepartment) {
+          <li
+            routerLink="/dashboard"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-th-large"></i>
+            <span>Dashboard</span>
+          </li>
+          <li
+            routerLink="/user-management"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-users"></i>
+            <span>Users</span>
+          </li>
+          <li
+            routerLink="/role-management"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-id-card"></i>
+            <span>Roles</span>
+          </li>
+          <li
+            routerLink="/department-management"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-sitemap"></i>
+            <span>Departments</span>
+          </li>
+          <li
+            routerLink="/skillset-management"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-star"></i>
+            <span>Skillset</span>
+          </li>
+          <li
+            routerLink="/leave-management"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-calendar-times"></i>
+            <span>Leave Management</span>
+          </li>
+        }
+        <!-- ============ ACCOUNTS DEPARTMENT — flat ============ -->
+        @if (isAccountsDepartment) {
+          <li
+            routerLink="/dashboard"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-th-large"></i>
+            <span>Dashboard</span>
+          </li>
+          <!-- ============ MY EVENTS — every logged-in user (crew onsite tools: ============ -->
+          <!-- ============ assigned events, check-in/out, equipment, chips, photos) ============ -->
+          <li
+            routerLink="/my-events"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-briefcase"></i>
+            <span>My Events</span>
+          </li>
+          <li
+            routerLink="/payments"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-wallet"></i>
+            <span>Payments</span>
+          </li>
+          <li routerLink="/events" routerLinkActive="active" class="menu-link">
+            <i class="pi pi-calendar"></i>
+            <span>Events</span>
+          </li>
+        }
+        <!-- ============ SALES / ADMIN DEPARTMENT — flat ============ -->
+        @if (isSalesAdminDepartment) {
+          <li
+            routerLink="/dashboard"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-th-large"></i>
+            <span>Dashboard</span>
+          </li>
+          <!-- ============ MY EVENTS — every logged-in user (crew onsite tools: ============ -->
+          <!-- ============ assigned events, check-in/out, equipment, chips, photos) ============ -->
+          <li
+            routerLink="/my-events"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-briefcase"></i>
+            <span>My Events</span>
+          </li>
+          <li
+            routerLink="/enquiries"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-comment"></i>
+            <span>Enquiry</span>
+          </li>
+          <li routerLink="/events" routerLinkActive="active" class="menu-link">
+            <i class="pi pi-calendar"></i>
+            <span>Events</span>
+          </li>
+          <li routerLink="/clients" routerLinkActive="active" class="menu-link">
+            <i class="pi pi-users"></i>
+            <span>Customers</span>
+          </li>
+        }
+        <!-- ============ STORE DEPARTMENT — flat ============ -->
+        @if (isStoreDepartment) {
+          <li
+            routerLink="/dashboard"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-th-large"></i>
+            <span>Dashboard</span>
+          </li>
+          <!-- ============ MY EVENTS — every logged-in user (crew onsite tools: ============ -->
+          <!-- ============ assigned events, check-in/out, equipment, chips, photos) ============ -->
+          <li
+            routerLink="/my-events"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-briefcase"></i>
+            <span>My Events</span>
+          </li>
+          <li
+            routerLink="/inventory"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-box"></i>
+            <span>Inventory</span>
+          </li>
+          <li
+            routerLink="/equipment"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-desktop"></i>
+            <span>Equipment</span>
+          </li>
+        }
+        <!-- ============ PHOTO / VIDEO EDITING DEPARTMENT — flat ============ -->
+        @if (isEditingDepartment) {
+          <li
+            routerLink="/dashboard"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-th-large"></i>
+            <span>Dashboard</span>
+          </li>
+          <!-- ============ MY EVENTS — every logged-in user (crew onsite tools: ============ -->
+          <!-- ============ assigned events, check-in/out, equipment, chips, photos) ============ -->
+          <li
+            routerLink="/my-events"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-briefcase"></i>
+            <span>My Events</span>
+          </li>
+          <li routerLink="/editing" routerLinkActive="active" class="menu-link">
+            <i class="pi pi-pencil"></i>
+            <span>Editing</span>
+          </li>
+          <li
+            routerLink="/view-calendar"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-calendar-plus"></i>
+            <span>Calendar</span>
+          </li>
+          <li routerLink="/events" routerLinkActive="active" class="menu-link">
+            <i class="pi pi-calendar"></i>
+            <span>Events</span>
+          </li>
+        }
+        <!-- ============ VIDEO DATA DEPARTMENT — flat ============ -->
+        @if (isVideoDataDepartment) {
+          <li
+            routerLink="/dashboard"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-th-large"></i>
+            <span>Dashboard</span>
+          </li>
+          <!-- ============ MY EVENTS — every logged-in user (crew onsite tools: ============ -->
+          <!-- ============ assigned events, check-in/out, equipment, chips, photos) ============ -->
+          <li
+            routerLink="/my-events"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-briefcase"></i>
+            <span>My Events</span>
+          </li>
+          <li routerLink="/onsite" routerLinkActive="active" class="menu-link">
+            <i class="pi pi-map-marker"></i>
+            <span>Onsite</span>
+          </li>
+          <li routerLink="/events" routerLinkActive="active" class="menu-link">
+            <i class="pi pi-calendar"></i>
+            <span>Events</span>
+          </li>
+        }
+        <!-- ============ SOCIAL MEDIA DEPARTMENT — flat ============ -->
+        @if (isSocialMediaDepartment) {
+          <li
+            routerLink="/dashboard"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-th-large"></i>
+            <span>Dashboard</span>
+          </li>
+          <!-- ============ MY EVENTS — every logged-in user (crew onsite tools: ============ -->
+          <!-- ============ assigned events, check-in/out, equipment, chips, photos) ============ -->
+          <li
+            routerLink="/my-events"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-briefcase"></i>
+            <span>My Events</span>
+          </li>
+          <li
+            routerLink="/view-calendar"
+            routerLinkActive="active"
+            class="menu-link"
+            >
+            <i class="pi pi-calendar-plus"></i>
+            <span>Calendar</span>
+          </li>
+          <li routerLink="/events" routerLinkActive="active" class="menu-link">
+            <i class="pi pi-calendar"></i>
+            <span>Events</span>
+          </li>
+        }
+      }
+    </ul>
+  </div>
+</div>

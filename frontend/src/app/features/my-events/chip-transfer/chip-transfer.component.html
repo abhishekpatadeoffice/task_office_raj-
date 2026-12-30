@@ -1,0 +1,348 @@
+<!-- baseZIndex keeps toasts above the My Events dialogs (z-index 1200) -->
+<p-toast position="top-right" [baseZIndex]="5000"></p-toast>
+
+<div class="me-page">
+  <header class="me-page-header">
+    <div class="me-title-block">
+      <button type="button" class="back-arrow" aria-label="Back to Onsite Operation" (click)="backToHub()">
+        <span aria-hidden="true">❮</span>
+      </button>
+      <div>
+        <h1>Chip Data Transfer</h1>
+        <p>Record where each memory card’s data has been copied.</p>
+      </div>
+    </div>
+    @if (event) {
+      <div class="me-header-actions">
+        <button type="button" class="me-btn me-btn-outline" (click)="load()" [disabled]="loading">
+          <i class="pi pi-refresh" [class.pi-spin]="loading" aria-hidden="true"></i>
+          <span class="hide-xs">Refresh</span>
+        </button>
+        <button type="button" class="me-btn me-btn-primary" (click)="openCreate()">
+          <i class="pi pi-plus" aria-hidden="true"></i> New transfer
+        </button>
+      </div>
+    }
+  </header>
+
+  <me-event-page-states
+    [loading]="eventLoading"
+    [notFound]="eventNotFound"
+    [error]="eventError"
+    (retry)="initEvent()"
+  ></me-event-page-states>
+
+  @if (event) {
+    <me-event-summary-card [event]="event" [compact]="true"></me-event-summary-card>
+    <section class="list" aria-labelledby="ct-heading" [attr.aria-busy]="loading">
+      <h2 id="ct-heading" class="me-section-label">Transfers @if (!loading) {
+        <span>({{ transfers.length }})</span>
+      }</h2>
+      @if (loading && !transfers.length) {
+        <div class="me-grid" aria-hidden="true">
+          <div class="me-skeleton"></div>
+          <div class="me-skeleton"></div>
+        </div>
+      }
+      @if (!loading && error) {
+        <div class="me-card me-state error" role="alert">
+          <i class="pi pi-wifi" aria-hidden="true"></i>
+          <h3>Couldn’t load transfers</h3>
+          <p>{{ error }}</p>
+          <button type="button" class="me-btn me-btn-primary" (click)="load()">Retry</button>
+        </div>
+      }
+      @if (!loading && !error && !transfers.length) {
+        <div class="me-card me-state">
+          <i class="pi pi-database" aria-hidden="true"></i>
+          <h3>No transfers yet</h3>
+          <p>When you copy a memory card, record it here.</p>
+          <button type="button" class="me-btn me-btn-primary" (click)="openCreate()">
+            <i class="pi pi-plus" aria-hidden="true"></i> New transfer
+          </button>
+        </div>
+      }
+      @if (transfers.length) {
+        <div class="me-grid">
+          @for (t of transfers; track trackTransfer($index, t)) {
+            <article class="me-card ct-card">
+              <div class="ct-top">
+                <div class="ct-name">
+                  <h3>{{ t.equipment_name || 'Chip' }}</h3>
+                  @if (t.serial_no) {
+                    <span class="me-hint">S/N {{ t.serial_no }}</span>
+                  }
+                </div>
+                <button
+                  type="button"
+                  class="me-icon-btn"
+                  (click)="openEdit(t)"
+                  [attr.aria-label]="'Edit transfer for ' + (t.equipment_name || 'chip')"
+                  title="Edit transfer"
+                  >
+                  <i class="pi pi-pencil" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="me-row">
+                <span class="me-badge" [ngClass]="statusKey(t.transfer_status)">{{ statusLabel(t.transfer_status, 'Pending') }}</span>
+                <span class="me-hint">{{ stagesProgress(t) }}</span>
+              </div>
+              <dl class="me-details ct-details">
+                <div><dt>From</dt><dd>{{ t.assigned_user_name || '—' }}</dd></div>
+                <div><dt>Type</dt><dd>{{ t.data_type || '—' }}</dd></div>
+                <div><dt>Size</dt><dd>{{ formatDataSize(t.data_size_gb) }}</dd></div>
+                <div><dt>Created</dt><dd>{{ formatDate(t.created_at) }}</dd></div>
+              </dl>
+              @if (t.remarks) {
+                <p class="remarks">{{ t.remarks }}</p>
+              }
+              <p class="me-section-label stages-label">Stages</p>
+              <ul class="stage-chips">
+                @for (s of storageStages; track s) {
+                  <li
+                    class="stage-chip"
+                    [class.done]="stageDone(t, s.value)"
+                    [attr.title]="stageInfo(t, s.value)?.completed_at ? 'Completed ' + formatDateTime($safeNavigationMigration(stageInfo(t, s.value)?.completed_at)) : null"
+                    >
+                    <i class="pi" [ngClass]="stageDone(t, s.value) ? 'pi-check-circle' : 'pi-circle'" aria-hidden="true"></i>
+                    {{ s.label }}
+                    <span class="me-sr-only">{{ stageDone(t, s.value) ? 'completed' : 'pending' }}</span>
+                  </li>
+                }
+              </ul>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>
+
+<!-- Create / edit form -->
+@if (formOpen && event) {
+  <me-modal
+    [title]="editing ? 'Update chip transfer' : 'New chip transfer'"
+    [wide]="true"
+    [locked]="saving"
+    (closed)="closeForm()"
+    >
+    <form (ngSubmit)="save()" novalidate>
+      <div class="current-event">
+        <span class="me-hint">Current event</span>
+        <strong>{{ event.event_name || '—' }}</strong>
+      </div>
+      <p class="me-section-label">Chip info</p>
+      <!-- Edit: chip is fixed -->
+      @if (editing) {
+        <div class="me-two-col">
+          <div class="me-field">
+            <span class="me-label">Assigned to</span>
+            <input class="me-input" [value]="editing.assigned_user_name || '—'" disabled aria-label="Assigned to" />
+          </div>
+          <div class="me-field">
+            <span class="me-label">Chip ID</span>
+            <input class="me-input" [value]="editing.equipment_name || '—'" disabled aria-label="Chip ID" />
+          </div>
+        </div>
+      }
+      <!-- Create: person → chip -->
+      @if (!editing) {
+        @if (peopleError) {
+          <div class="me-alert error" role="alert">
+            <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+            <div class="me-alert-body">
+              {{ peopleError }}
+              <div class="me-alert-action">
+                <button type="button" class="me-btn me-btn-outline" (click)="loadPeople()">Retry</button>
+              </div>
+            </div>
+          </div>
+        }
+        @if (!peopleLoading && !peopleError && !people.length) {
+          <div class="me-alert">
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+            <div class="me-alert-body">No chips are assigned to anyone on this event schedule yet.</div>
+          </div>
+        }
+        <div class="me-two-col">
+          <div class="me-field">
+            <label for="ct-person">Assigned to</label>
+            <select
+              id="ct-person"
+              name="person"
+              class="me-select"
+              [(ngModel)]="form.userId"
+              (ngModelChange)="onPersonChange()"
+              [disabled]="peopleLoading || saving"
+              >
+              <option value="">{{ peopleLoading ? 'Loading…' : 'Select person' }}</option>
+              @for (p of people; track p) {
+                <option [value]="p.user_id">{{ p.user_name }}</option>
+              }
+            </select>
+          </div>
+          <div class="me-field">
+            <label for="ct-chip">Chip ID <span class="me-required" aria-hidden="true">*</span></label>
+            <select
+              id="ct-chip"
+              name="chip"
+              class="me-select"
+              [class.invalid]="submitted && errors.chip"
+              [(ngModel)]="form.chipId"
+              [disabled]="!form.userId || saving"
+              aria-required="true"
+              [attr.aria-describedby]="submitted && errors.chip ? 'ct-chip-err' : null"
+              >
+              <option value="">{{ form.userId ? 'Select chip' : 'Select a person first' }}</option>
+              @for (c of chipOptions; track c) {
+                <option [value]="c.value">
+                  {{ c.label }}{{ c.existingTransferId ? ' (transfer recorded)' : '' }}
+                </option>
+              }
+            </select>
+            @if (submitted && errors.chip) {
+              <span id="ct-chip-err" class="me-error-text">{{ errors.chip }}</span>
+            }
+          </div>
+        </div>
+        @if (existingForChip; as existing) {
+          <div class="me-alert warning">
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+            <div class="me-alert-body">
+              This chip already has a transfer ({{ completedStages(existing).length }} of {{ storageStages.length }} storages done).
+              To record another storage, update that transfer instead of creating a new one.
+              <div class="me-alert-action">
+                <button type="button" class="me-btn me-btn-outline" (click)="openEdit(existing)" [disabled]="saving">
+                  <i class="pi pi-pencil" aria-hidden="true"></i> Edit existing transfer
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      }
+      <p class="me-section-label">Data details</p>
+      <div class="me-field">
+        <span class="me-label" id="ct-shoot-label">Shoot type</span>
+        <div class="me-chip-group" role="radiogroup" aria-labelledby="ct-shoot-label">
+          @for (s of shootTypes; track s) {
+            <button
+              type="button"
+              role="radio"
+              class="me-option"
+              [attr.aria-checked]="form.shootType === s"
+              (click)="form.shootType = s"
+              [disabled]="saving"
+              >
+              {{ s }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="me-field">
+        <span class="me-label" id="ct-storage-label">Storage type <span class="me-required" aria-hidden="true">*</span></span>
+        <div class="me-chip-group" role="group" aria-labelledby="ct-storage-label">
+          @for (s of storageStages; track s) {
+            <button
+              type="button"
+              class="me-chip-toggle"
+              [class.locked]="isLocked(s.value)"
+              [attr.aria-pressed]="isStorageSelected(s.value)"
+              [disabled]="isLocked(s.value) || saving"
+              (click)="toggleStorage(s.value)"
+              [attr.aria-label]="s.label + (isLocked(s.value) ? ', already copied' : '')"
+              >
+              <i
+                class="pi"
+                [ngClass]="isLocked(s.value) ? 'pi-lock' : isStorageSelected(s.value) ? 'pi-check-square' : 'pi-stop'"
+                aria-hidden="true"
+              ></i>
+              {{ s.label }}
+            </button>
+          }
+        </div>
+        @if (editing && completedStages(editing).length) {
+          <span class="me-hint">Locked storages have already been copied.</span>
+        }
+        @if (submitted && errors.storage) {
+          <span class="me-error-text">{{ errors.storage }}</span>
+        }
+      </div>
+      <div class="me-two-col">
+        <div class="me-field">
+          <label for="ct-size">Data size <span class="me-required" aria-hidden="true">*</span></label>
+          <div class="size-group">
+            <input
+              id="ct-size"
+              name="size"
+              class="me-input size-value"
+              type="number"
+              inputmode="decimal"
+              min="0.01"
+              step="0.01"
+              placeholder="e.g. 42.5"
+              [class.invalid]="submitted && errors.size"
+              [(ngModel)]="form.dataSize"
+              (keydown)="onSizeKey($event)"
+              [disabled]="saving"
+              aria-required="true"
+              [attr.aria-describedby]="submitted && errors.size ? 'ct-size-err' : null"
+              />
+              <select
+                id="ct-size-unit"
+                name="sizeUnit"
+                class="me-input size-unit"
+                aria-label="Data size unit"
+                [(ngModel)]="form.sizeUnit"
+                [disabled]="saving"
+                >
+                @for (u of sizeUnits; track u) {
+                  <option [ngValue]="u">{{ u }}</option>
+                }
+              </select>
+            </div>
+            @if (submitted && errors.size) {
+              <span id="ct-size-err" class="me-error-text">{{ errors.size }}</span>
+            }
+          </div>
+          <div class="me-field">
+            <label for="ct-notes">Notes <span class="me-hint">(optional)</span></label>
+            <input
+              id="ct-notes"
+              name="notes"
+              class="me-input"
+              maxlength="250"
+              placeholder="e.g. Card 1 of 2"
+              [(ngModel)]="form.notes"
+              [disabled]="saving"
+              />
+            </div>
+          </div>
+          @if (newStages.length > 1) {
+            <p class="me-hint">
+              {{ newStages.length }} storages will be recorded: {{ newStages.join(', ') }}.
+            </p>
+          }
+          <div class="me-modal-footer">
+            <button type="button" class="me-btn me-btn-outline" (click)="closeForm()" [disabled]="saving">Cancel</button>
+            <button type="submit" class="me-btn me-btn-primary" [disabled]="saving || (!editing && peopleLoading)">
+              <i class="pi" [ngClass]="saving ? 'pi-spin pi-spinner' : 'pi-send'" aria-hidden="true"></i>
+              {{ saving ? saveProgress || 'Saving…' : editing ? 'Update transfer' : 'Transfer' }}
+            </button>
+          </div>
+        </form>
+      </me-modal>
+    }
+
+    <!-- Success -->
+    @if (success) {
+      <me-modal title="Transfer Successful" (closed)="success = null">
+        <div class="success-body" role="status">
+          <span class="success-icon" aria-hidden="true"><i class="pi pi-check"></i></span>
+          <p><strong>{{ success.device }}</strong> — data transfer saved.</p>
+          <p class="me-hint">Recorded: {{ success.stages.join(', ') }}</p>
+        </div>
+        <div class="me-modal-footer">
+          <button type="button" class="me-btn me-btn-primary" (click)="success = null">Done</button>
+        </div>
+      </me-modal>
+    }

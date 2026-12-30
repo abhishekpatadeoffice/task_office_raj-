@@ -1,0 +1,158 @@
+<div class="container">
+  <div class="overview-section">
+    <!-- Left Side -->
+    <div class="overview-text">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>Equipment Allocation</h2>
+      <span>Events with assigned equipment</span>
+    </div>
+
+    <!-- Right Side -->
+    <div class="overview-actions">
+      <!-- Filter Tabs -->
+      <!-- <div class="filter-tabs">
+      <button
+        *ngFor="let tab of tabs"
+        [class.active]="selectedTab === tab"
+        (click)="selectedTab = tab"
+      >
+        {{ tab }}
+      </button>
+    </div> -->
+
+      <!-- Calendar Button -->
+      <!-- <div class="calendar-wrapper">
+      <button class="calendar-btn" (click)="calendar.toggle()">
+        <i class="pi pi-calendar"></i>
+      </button>
+
+      <p-datepicker
+        #calendar
+        [(ngModel)]="selectedDate"
+        [showIcon]="false"
+        [appendTo]="'body'"
+        inputStyleClass="hidden-input"
+      ></p-datepicker>
+    </div> -->
+
+      <!-- Refresh Button -->
+      <!-- <button class="refresh-btn" (click)="refreshData()">
+      <i class="pi pi-sync"></i>
+      Refresh Data
+    </button> -->
+    </div>
+  </div>
+
+  <div class="stats-container">
+    <!-- TOTAL -->
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="dot"></span>
+        <span class="title">Total Events</span>
+      </div>
+
+      <div class="stat-value">{{ kpis.total_events }}</div>
+
+      <div class="stat-growth">
+        <i class="pi pi-chart-line"></i>
+        In equipment allocation
+      </div>
+
+      <div class="triangle t1"></div>
+      <div class="triangle t2"></div>
+    </div>
+
+    <!-- UPCOMING -->
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="dot"></span>
+        <span class="title">Upcoming Events</span>
+      </div>
+
+      <div class="stat-value">{{ kpis.upcoming_events }}</div>
+
+      <div class="stat-growth">
+        <i class="pi pi-calendar"></i>
+        Scheduled after today
+      </div>
+
+      <div class="triangle t1"></div>
+      <div class="triangle t2"></div>
+    </div>
+
+    <!-- RELEASING TODAY -->
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="dot"></span>
+        <span class="title">Releasing Today</span>
+      </div>
+
+      <div class="stat-value">{{ kpis.releasing_today }}</div>
+
+      <div class="stat-growth">
+        <i class="pi pi-sign-out"></i>
+        Out today, not yet returned
+      </div>
+
+      <div class="triangle t1"></div>
+      <div class="triangle t2"></div>
+    </div>
+
+    <!-- ASSIGNED -->
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="dot"></span>
+        <span class="title">Assigned Inventory</span>
+      </div>
+
+      <div class="stat-value">{{ kpis.assigned_inventory }}</div>
+
+      <div class="stat-growth">
+        <i class="pi pi-box"></i>
+        Units currently assigned
+      </div>
+
+      <div class="triangle t1"></div>
+      <div class="triangle t2"></div>
+    </div>
+  </div>
+
+  <div class="enquiry-container">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="left-section">
+        <input
+          type="text"
+          placeholder="🔍 Search Events"
+          class="search-box"
+          [(ngModel)]="searchText"
+          (input)="onSearch()"
+        />
+      </div>
+
+      <div class="actions">
+        <button class="new-btn" (click)="goToViewEquipments()">
+          <i class="pi pi-eye" style="color: white"></i> View Equipments
+        </button>
+      </div>
+    </div>
+    <app-common-table
+      [data]="allEvents"
+      [columns]="eventColumns"
+      [loading]="loadingTable"
+      [statusField]="'stage_status'"
+      [statusClasses]="eventStatusClasses"
+      [showEdit]="false"
+      [showView]="false"
+      [showEquip]="true"
+      [searchText]="searchText"
+      [rows]="pageSize"
+      [totalRecords]="totalRecords"
+      [first]="(currentPage - 1) * pageSize"
+      [lazy]="true"
+      (pageChange)="onPageChange($event)"
+      (eqip)="goToEquipmentDetails($event)"
+    >
+    </app-common-table>
+  </div>
+</div>

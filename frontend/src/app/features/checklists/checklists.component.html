@@ -1,0 +1,127 @@
+<div class="overview-section">
+  <!-- Left Side -->
+  <div class="overview-text">
+    <span class="back-arrow" (click)="goBack()">❮</span>
+    <h2>Event Checklist</h2>
+    <span>Manage event preparation checklists</span>
+  </div>
+
+  <!-- Right Side -->
+  <div class="overview-actions">
+    <!-- Filter Tabs -->
+    <!-- <div class="filter-tabs">
+      <button
+        *ngFor="let tab of tabs"
+        [class.active]="selectedTab === tab"
+        (click)="selectedTab = tab"
+      >
+        {{ tab }}
+      </button>
+    </div> -->
+
+    <!-- Calendar Button -->
+    <!-- <div class="calendar-wrapper">
+      <button class="calendar-btn" (click)="calendar.toggle()">
+        <i class="pi pi-calendar"></i>
+      </button>
+
+      <p-datepicker
+        #calendar
+        [(ngModel)]="selectedDate"
+        selectionMode="range"
+        [showIcon]="false"
+        [appendTo]="'body'"
+        inputStyleClass="hidden-input"
+        (onSelect)="onDateRangeSelect()"
+      ></p-datepicker>
+    </div> -->
+
+    <!-- Refresh Button -->
+    <!-- <button class="refresh-btn" (click)="refreshData()">
+      <i class="pi pi-sync"></i>
+      Refresh Data
+    </button> -->
+  </div>
+</div>
+
+<div class="stats-container">
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Total Event</span>
+    </div>
+    <div class="stat-value">{{ kpis.total_events }}</div>
+
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Active Events</span>
+    </div>
+    <div class="stat-value">{{ kpis.active_events }}</div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Incompleted Events</span>
+    </div>
+    <div class="stat-value">{{ kpis.incomplete_events }}</div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Not Started</span>
+    </div>
+    <div class="stat-value">{{ kpis.not_started_events }}</div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+</div>
+
+<div class="enquiry-container">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="left-section">
+      <input
+        type="text"
+        placeholder="🔍 Search Events"
+        class="search-box"
+        [(ngModel)]="searchText"
+        (input)="onSearch()"
+      />
+    </div>
+  </div>
+
+  <app-common-table
+    [data]="allEvents"
+    [columns]="eventColumns"
+    [loading]="loadingTable"
+    [statusField]="'stage_status'"
+    [statusClasses]="eventStatusClasses"
+    [showEdit]="false"
+    [showView]="false"
+    [showChecklist]="true"
+    [searchText]="searchText"
+    [rows]="pageSize"
+    [totalRecords]="totalRecords"
+    [first]="(currentPage - 1) * pageSize"
+    [lazy]="true"
+    (pageChange)="onPageChange($event)"
+    (checklist)="goToChecklistDetails($event)"
+  >
+  </app-common-table>
+
+</div>

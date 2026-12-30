@@ -1,0 +1,146 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--me-surface);
+  border: 1px solid var(--me-border);
+}
+
+.user-chip i {
+  color: var(--me-accent);
+}
+
+.user-chip span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.user-chip small {
+  color: var(--me-muted);
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.question {
+  border: 1px solid var(--me-border);
+  border-radius: 14px;
+  padding: 14px;
+  margin: 0 0 12px;
+  min-width: 0;
+}
+
+.question.invalid {
+  border-color: #fca5a5;
+  background: #fffafa;
+}
+
+.question legend {
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.question .me-chip-group,
+.question .me-textarea {
+  margin-top: 4px;
+}
+
+.question .me-error-text {
+  display: block;
+  margin-top: 8px;
+}
+
+.answers {
+  margin: 0;
+}
+
+.answer {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--me-border);
+}
+
+.answer:last-child {
+  border-bottom: none;
+}
+
+.answer dt {
+  font-size: 13px;
+  color: var(--me-muted);
+  margin-bottom: 4px;
+}
+
+.answer dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.progress-hint {
+  margin-right: auto;
+  align-self: center;
+}
+
+.feedback .me-sticky-actions {
+  background: linear-gradient(to top, #fff 70%, rgba(255, 255, 255, 0));
+}
+
+@media (max-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .progress-hint {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+.answer-hint {
+  margin: 0 0 8px;
+}
+
+
+.one-of {
+  margin: 0 0 12px;
+}
+
+.question.answered {
+  border-color: var(--me-accent);
+  background: #faf7ff;
+}
+
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--me-muted);
+}
+
+.or-divider::before,
+.or-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--me-border);
+}
+
+.form-error {
+  display: block;
+  margin: -4px 0 8px;
+}

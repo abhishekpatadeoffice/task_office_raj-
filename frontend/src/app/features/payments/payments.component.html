@@ -1,0 +1,288 @@
+<div class="container">
+  <div class="overview-section">
+    <!-- Left Side -->
+    <div class="overview-text">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>Pending Payment Events</h2>
+      <span>Manage all pending payment events</span>
+    </div>
+
+    <!-- Right Side -->
+    <div class="overview-actions">
+      <!-- Filter Tabs -->
+      <!-- <div class="filter-tabs">
+      <button
+        *ngFor="let tab of tabs"
+        [class.active]="selectedTab === tab"
+        (click)="selectedTab = tab"
+      >
+        {{ tab }}
+      </button>
+    </div> -->
+
+      <!-- Calendar Button -->
+      <div class="calendar-wrapper">
+        <button class="calendar-btn" (click)="calendar.toggle()">
+          <i class="pi pi-calendar"></i>
+        </button>
+
+        <p-datepicker
+          #calendar
+          [(ngModel)]="selectedDate"
+          [showIcon]="false"
+          [appendTo]="'body'"
+          inputStyleClass="hidden-input"
+          selectionMode="range"
+          placeholder="Select date range"
+          [showClear]="true"
+          (onSelect)="onDateRangeSelect()"
+          (onClear)="clearDateRange()"
+        ></p-datepicker>
+      </div>
+
+      <!-- Refresh Button -->
+      <button class="refresh-btn" (click)="refreshData()">
+        <i class="pi pi-sync"></i>
+        Reset
+      </button>
+    </div>
+  </div>
+
+  <div class="stats-container">
+    <!-- ✅ Completed Payments -->
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="dot"></span>
+        <span class="title">Completed Payments</span>
+      </div>
+
+      <div class="stat-value">₹{{ kpis?.total_received_amount || 0 }}</div>
+
+      <div class="triangle t1"></div>
+      <div class="triangle t2"></div>
+    </div>
+
+    <!-- ✅ Pending Payments -->
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="dot"></span>
+        <span class="title">Pending Payments</span>
+      </div>
+
+      <div class="stat-value">₹{{ kpis?.total_pending_amount || 0 }}</div>
+
+      <div class="triangle t1"></div>
+      <div class="triangle t2"></div>
+    </div>
+
+    <!-- ✅ Upcoming Payments -->
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="dot"></span>
+        <span class="title">Upcoming Payments</span>
+      </div>
+
+      <div class="stat-value">₹{{ kpis?.upcoming_amount || 0 }}</div>
+
+      <div class="triangle t1"></div>
+      <div class="triangle t2"></div>
+    </div>
+
+    <!-- ✅ All Payments -->
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="dot"></span>
+        <span class="title">All Payments</span>
+      </div>
+
+      <div class="stat-value">₹{{ kpis?.total_budget_amount || 0 }}</div>
+
+      <div class="triangle t1"></div>
+      <div class="triangle t2"></div>
+    </div>
+  </div>
+
+  <div class="enquiry-container">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="left-section">
+        <input
+          type="text"
+          placeholder="🔍 Search Inventory"
+          class="search-box"
+          [(ngModel)]="searchText"
+          (input)="onSearch()"
+        />
+
+        <!-- <div class="event-tabs">
+      <button
+        class="tab"
+        [class.active]="activeTabs === 'overall'"
+        (click)="activeTabs='overall'">
+        Overall
+      </button>
+
+      <button
+        class="tab"
+        [class.active]="activeTabs === 'pending'"
+        (click)="activeTabs='pending'">
+        Pending
+      </button>
+
+      <button
+        class="tab"
+        [class.active]="activeTabs === 'completed'"
+        (click)="activeTabs='completed'">
+        Completed
+      </button>
+    </div> -->
+      </div>
+
+      <div class="actions">
+        <!-- <button class="filter-btn" (click)="toggleFilter()">
+      <i class="pi pi-filter"></i> Apply filter
+    </button> -->
+
+        <!-- <button class="new-btn" (click)="openNewEventForm()">
+      + New Event
+    </button>
+
+    <button class="cal-btn" (click)="goToViewAll()">
+      <i class="pi pi-calendar" style="color: white;"></i>
+      Calendar View
+    </button> -->
+      </div>
+    </div>
+
+    <!-- Filter Dropdown -->
+    <!-- <div class="filter-panel" *ngIf="showFilter">
+    <div class="filter-title">Select Option</div>
+
+    <div class="filter-item"><input type="checkbox" /> Event Type</div>
+
+    <div class="filter-item"><input type="checkbox" /> Category</div>
+
+    <div class="filter-item"><input type="checkbox" /> Source</div>
+
+    <div class="filter-item"><input type="checkbox" checked /> Status</div>
+
+    <div class="sub-options">
+      <label><input type="checkbox" checked /> New</label>
+      <label><input type="checkbox" /> In negotiation</label>
+      <label><input type="checkbox" /> Confirmed</label>
+    </div>
+  </div> -->
+
+    <app-common-table
+      [data]="allPayments"
+      [columns]="paymentsColumns"
+      [loading]="loadingTable"
+      [statusField]="'status'"
+      [statusClasses]="paymentsStatusClasses"
+      [showEdit]="false"
+      [showView]="true"
+      [showEquip]="false"
+      [searchText]="searchText"
+      [rows]="pageSize"
+      [totalRecords]="totalRecords"
+      [first]="(currentPage - 1) * pageSize"
+      [lazy]="true"
+      (pageChange)="onPageChange($event)"
+      (view)="goToEventDetails($event)"
+    >
+    </app-common-table>
+  </div>
+</div>
+<p-dialog
+  [(visible)]="showNewEventModal"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="client-dialog"
+  appendTo="body"
+>
+  <!-- Header -->
+  <ng-template pTemplate="header">
+    <div class="dialog-header">Create New Event</div>
+  </ng-template>
+
+  <div class="form-container">
+    <!-- ROW 1 -->
+    <div class="form-grid">
+      <div class="field">
+        <label>Event Name</label>
+        <input pInputText placeholder="Enter event name" />
+      </div>
+
+      <div class="field">
+        <label>Client Name</label>
+        <p-select appendTo="body" [options]="clients" placeholder="Select client" styleClass="custom-dropdown">
+        </p-select>
+      </div>
+    </div>
+
+    <!-- ROW 2 -->
+    <div class="form-grid">
+      <div class="field">
+        <label>Event Type</label>
+        <p-select appendTo="body"
+          [options]="eventTypes"
+          placeholder="Select event type"
+          styleClass="custom-dropdown"
+        >
+        </p-select>
+      </div>
+
+      <div class="field">
+        <label>Category</label>
+        <p-select appendTo="body"
+          [options]="categories"
+          placeholder="Select category"
+          styleClass="custom-dropdown"
+        >
+        </p-select>
+      </div>
+
+      <div class="field">
+        <label>Estimated Value</label>
+        <input pInputText placeholder="Enter amount" />
+      </div>
+    </div>
+
+    <!-- ROW 3 -->
+    <div class="form-grid">
+      <div class="field">
+        <label>Tentative Date</label>
+
+        <p-datepicker
+          [(ngModel)]="tentativeDate"
+          dateFormat="dd-mm-yy"
+          placeholder="Select date"
+          [showIcon]="true"
+          appendTo="body"
+          styleClass="calendar-field"
+        >
+        </p-datepicker>
+      </div>
+
+      <div class="field">
+        <label>Location</label>
+        <input pInputText placeholder="Enter location" />
+      </div>
+    </div>
+
+    <!-- ROW 4 -->
+    <div class="form-grid">
+      <div class="field full-width">
+        <label>Venue</label>
+        <textarea rows="3" pTextarea placeholder="Enter venue details"> </textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="dialog-footer">
+    <button class="create-btn">Create Event</button>
+  </div>
+</p-dialog>

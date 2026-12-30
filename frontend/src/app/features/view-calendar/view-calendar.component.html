@@ -1,0 +1,472 @@
+<div class="view-all-container">
+  <!-- Header -->
+  <div class="header">
+    <div class="title-section">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>Calendar View</h2>
+    </div>
+
+    <div class="controls">
+      <div class="view-label">View For :</div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        @for (tab of tabs; track tab) {
+          <button
+            [class.active]="selectedTab === tab"
+            (click)="onTabChange(tab)"
+            >
+            {{ tab }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="actions">
+      <!-- <button class="new-btn" (click)="openNewEventForm()">+ New Event</button> -->
+    </div>
+  </div>
+
+  <div class="calendar-wrapper2">
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+      <div class="month-section">
+        <h1>{{ monthName }}</h1>
+        <div class="year-badge">{{ currentYear }}</div>
+      </div>
+
+      <!-- Event Card -->
+      @if (selectedDayData) {
+        <div class="event-card">
+          <div class="event-header">
+            <div class="header-left">
+              <span>DAY DETAILS</span>
+            </div>
+            @if (selectedFullDate) {
+              <div class="header-date">
+                {{ selectedFullDate | date: "dd MMM yyyy" }}
+              </div>
+            }
+          </div>
+          <!-- ✅ Capacity -->
+          <div class="capacity-box">
+            <div class="cap-item total">
+              <span>Total</span>
+              <h3>{{ selectedDayData.capacity?.total_team_members }}</h3>
+            </div>
+            <div class="cap-item assigned">
+              <span>Assigned</span>
+              <h3>{{ selectedDayData.capacity?.assigned_team_members }}</h3>
+            </div>
+            <div class="cap-item available">
+              <span>Available</span>
+              <h3>{{ selectedDayData.capacity?.available_team_members }}</h3>
+            </div>
+          </div>
+          <!-- ✅ Items -->
+          @if (selectedDayData?.items?.length) {
+            <div>
+              @for (item of selectedDayData.items; track item) {
+                <div
+                  class="event-card-item"
+                  >
+                  <div class="event-card-header">
+                    <div>
+                      <!-- Displays Occasion or Category as title -->
+                      <h4>{{ item.occasion || item.category || item.name }}</h4>
+                      <!-- Maps customer_name -->
+                      <small>{{ item.customer_name || item.client_name }}</small>
+                    </div>
+                    <!-- Maps enquiry_status -->
+                    <span
+                      class="status-badge"
+                      [ngClass]="item.enquiry_status || item.event_status"
+                      >
+                      {{ formatStatus(item.enquiry_status || item.event_status) }}
+                    </span>
+                  </div>
+                  <div class="info-row">
+                    <i class="pi pi-map-marker"></i>
+                    <span>{{ item.venue }}, {{ item.city }}</span>
+                  </div>
+                  <div class="info-row">
+                    <i class="pi pi-clock"></i>
+                    <!-- Formats start and end times -->
+                    <span
+                      >{{ item.start_time }} - {{ item.end_time }} •
+                      {{ item.shift }}</span
+                      >
+                    </div>
+                    <div class="chips">
+                      @if (item.team_count) {
+                        <span class="chip">
+                          <i class="pi pi-users"></i>
+                          {{ item.team_count }} Team{{ item.team_count > 1 ? "s" : "" }}
+                        </span>
+                      }
+                      @if (item.dress_code) {
+                        <span class="chip">
+                          <i class="pi pi-tag"></i>
+                          {{ item.dress_code }}
+                        </span>
+                      }
+                      @if (item.event_type) {
+                        <span class="chip">
+                          <i class="pi pi-tag"></i>
+                          {{ item.event_type }}
+                        </span>
+                      }
+                    </div>
+                    @if (item.type === 'event') {
+                      <button
+                        class="view-btn"
+                        (click)="goToEventDetails(item)"
+                        >
+                        View Details
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="no-data-box">
+                <i class="pi pi-calendar-times no-data-icon"></i>
+                <h4>No items for this date</h4>
+                <p>
+                  There are no events or enquiries scheduled.<br />
+                  Try selecting another date.
+                </p>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Notes -->
+        <!-- <div class="notes">
+        <div class="notes-title">NOTES:</div>
+        <textarea placeholder="Type Here...."></textarea>
+      </div> -->
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <!-- UI/UX Legend Bar -->
+      <div class="legend-bar">
+        <div class="legend-item">
+          <span class="legend-badge event-badge"></span>
+          <span>Event</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-badge enquiry-badge"></span>
+          <span>Enquiry</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-badge both-badge"></span>
+          <span>Both</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-badge today-badge"></span>
+          <span>Today</span>
+        </div>
+      </div>
+
+      <!-- Month Controls -->
+      <div class="calendar-header">
+        <button
+          (click)="prevMonth()"
+          class="nav-btn"
+          pTooltip="Prev"
+          tooltipPosition="top"
+          >
+          <i class="pi pi-angle-left"></i>
+        </button>
+
+        <div class="calendar-title-display">
+          {{ monthName }} {{ currentYear }}
+        </div>
+
+        <button
+          (click)="nextMonth()"
+          class="nav-btn"
+          pTooltip="Next"
+          tooltipPosition="top"
+          >
+          <i class="pi pi-angle-right"></i>
+        </button>
+      </div>
+
+      <!-- Week Days -->
+      <div class="weekdays">
+        @for (day of weekDays; track day) {
+          <div>{{ day }}</div>
+        }
+      </div>
+
+      <!-- Calendar Grid -->
+      <div class="calendar-grid">
+        @for (day of calendarDays; track day) {
+          <div
+            class="day"
+            [class.empty]="!day"
+            [ngClass]="getDayClass(day)"
+            (click)="day !== null && openDayDialog(day)"
+          [pTooltip]="
+            day ? (hasData(day) ? 'Click to view details' : 'No items') : ''
+          "
+            tooltipPosition="top"
+            >
+            <span class="day-number">{{ day }}</span>
+            @if (isToday(day)) {
+              <span class="today-indicator"></span>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="showNewEventModal"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="client-dialog"
+  appendTo="body"
+  >
+  <ng-template pTemplate="header">
+    <div class="dialog-header">Add New Event</div>
+  </ng-template>
+
+  <div class="form-container">
+    <!-- Row 1 -->
+    <div class="form-grid">
+      <div class="field">
+        <label>Client Name</label>
+        <input pInputText placeholder="Client Name" />
+      </div>
+
+      <div class="field">
+        <label>Phone Number</label>
+        <input pInputText placeholder="Phone Number" />
+      </div>
+
+      <div class="field">
+        <label>Email ID</label>
+        <input pInputText placeholder="Email ID" />
+      </div>
+    </div>
+
+    <!-- Row 2 -->
+    <div class="form-grid">
+      <div class="field">
+        <label>Event</label>
+        <p-select appendTo="body"
+          [options]="events"
+          placeholder="Select"
+          styleClass="custom-dropdown"
+        ></p-select>
+      </div>
+
+      <div class="field">
+        <label>Category</label>
+        <p-select appendTo="body"
+          [options]="categories"
+          placeholder="Select category"
+          styleClass="custom-dropdown"
+        ></p-select>
+      </div>
+
+      <div class="field">
+        <label>EA’s Number</label>
+        <input pInputText placeholder="Enter number" />
+      </div>
+    </div>
+
+    <!-- Address Dynamic -->
+    @for (addr of addresses; track addr; let i = $index) {
+      <div class="form-grid">
+        <div class="field">
+          @if (i == 0) {
+            <label>Address</label>
+          }
+          <input
+            pInputText
+            [(ngModel)]="addr.address"
+            placeholder="Enter address"
+            />
+          </div>
+          <div class="field">
+            @if (i == 0) {
+              <label>Details</label>
+            }
+            <div class="radio-field">
+              <p-radioButton
+                name="type{{ i }}"
+                value="Home"
+                [(ngModel)]="addr.type"
+                >
+              </p-radioButton>
+              <span>Home</span>
+              <p-radioButton
+                name="type{{ i }}"
+                value="Office"
+                [(ngModel)]="addr.type"
+                >
+              </p-radioButton>
+              <span>Office</span>
+              <p-radioButton
+                name="type{{ i }}"
+                value="Other"
+                [(ngModel)]="addr.type"
+                >
+              </p-radioButton>
+              <span>Other</span>
+            </div>
+          </div>
+          <div class="field add-btn-field">
+            <button class="add-btn" (click)="addAddress()">+</button>
+          </div>
+        </div>
+      }
+
+      <!-- DOB Row -->
+      <div class="form-grid">
+        <div class="field">
+          <label>Designation</label>
+          <input pInputText placeholder="Enter designation" />
+        </div>
+
+        <div class="field">
+          <label>DOB</label>
+          <p-datepicker
+            [(ngModel)]="dob"
+            dateFormat="dd-mm-yy"
+            appendTo="body"
+            placeholder="dd-mm-yyyy"
+            [showIcon]="true"
+            styleClass="calendar-field"
+          ></p-datepicker>
+        </div>
+
+        <div class="field">
+          <label>Age</label>
+          <input pInputText placeholder="Enter age" />
+        </div>
+      </div>
+
+      <!-- Family Add -->
+      <div class="form-grid">
+        <div class="field">
+          <label>Name</label>
+          <input pInputText [(ngModel)]="family.name" placeholder="Enter name" />
+        </div>
+
+        <div class="field">
+          <label>DOB</label>
+          <p-datepicker
+            [(ngModel)]="family.dob"
+            dateFormat="dd-mm-yy"
+            appendTo="body"
+            placeholder="dd-mm-yyyy"
+            [showIcon]="true"
+            styleClass="calendar-field"
+          ></p-datepicker>
+        </div>
+
+        <div class="field relation-field">
+          <label>Blood Relation</label>
+
+          <div class="relation-wrapper">
+            <input
+              pInputText
+              [(ngModel)]="family.relation"
+              placeholder="Enter blood relation"
+              />
+              <button class="add-btn" (click)="addFamily()" style="margin-top: 0">
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        @if (familyList.length) {
+          <div class="family-table">
+            <h4>Family Details</h4>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Blood relation</th>
+                    <th>DOB</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (f of familyList; track f; let i = $index) {
+                    <tr>
+                      <td>{{ f.name }}</td>
+                      <td>{{ f.relation }}</td>
+                      <td>{{ f.dob | date }}</td>
+                      <td class="actions">
+                        <i class="pi pi-pencil"></i>
+                        <i class="pi pi-trash" (click)="deleteFamily(i)"></i>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Footer -->
+      <div class="dialog-footer">
+        <button class="create-btn">Create</button>
+      </div>
+    </p-dialog>
+
+    <p-dialog
+      [(visible)]="showDayDialog"
+      [modal]="true"
+      [closable]="true"
+      [draggable]="false"
+      [resizable]="false"
+      styleClass="calendar-dialog modern-dialog"
+      [baseZIndex]="10000"
+      >
+      <!-- Custom Header -->
+      <ng-template pTemplate="header">
+        <div class="dialog-header">
+          <i class="pi pi-calendar"></i>
+          <span>Manage Availability</span>
+        </div>
+      </ng-template>
+
+      <!-- Content -->
+      <div class="dialog-content">
+        <div class="date-box">
+          <i class="pi pi-calendar"></i>
+          <div>
+            <span class="label">Selected Date</span>
+            <span class="value">
+              {{ selectedDate | date: "dd MMM yyyy" }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Action -->
+        <button class="soldout-btn" (click)="markSoldOut()">
+          <i class="pi pi-times-circle"></i>
+          Mark as Sold Out
+        </button>
+      </div>
+    </p-dialog>

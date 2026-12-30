@@ -1,0 +1,277 @@
+<div class="table-wrapper">
+  <!-- Loader -->
+  @if (loading) {
+    <div class="table-loader">
+      @for (item of [1, 2, 3, 4, 5]; track item) {
+        <div class="loader-row">
+          @for (col of [1, 2, 3, 4, 5, 6]; track col) {
+            <div class="loader-cell"></div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (!loading) {
+    <p-table
+      #dt
+      [value]="data"
+      [loading]="loading"
+      [paginator]="true"
+      [rows]="rows"
+      [first]="first"
+      [totalRecords]="totalRecords"
+      [lazy]="lazy"
+      [rowsPerPageOptions]="[5, 10, 20, 50]"
+      (onPage)="onPageChange($event)"
+      responsiveLayout="scroll"
+      styleClass="enquiry-table"
+      [globalFilterFields]="getFields()"
+      >
+      <!-- Header -->
+      <ng-template pTemplate="header">
+        <tr>
+          @for (col of columns; track col) {
+            <th>
+              {{ col.header }}
+            </th>
+          }
+          <!-- ACTION HEADERS -->
+          @if (showEdit || showDelete) {
+            <th class="sticky-col action-col">Action</th>
+          }
+          @if (showChecklist) {
+            <th class="sticky-col action-col">Checklist</th>
+          }
+          @if (showView) {
+            <th class="sticky-col action-col">View</th>
+          }
+          @if (showAssign) {
+            <th class="sticky-col action-col">Assign</th>
+          }
+          @if (showEquip) {
+            <th class="sticky-col action-col">Equipment</th>
+          }
+          @if (showComplete) {
+            <th class="sticky-col action-col">Complete</th>
+          }
+          @if (showGroupPhoto) {
+            <th class="sticky-col action-col">
+              Group Photo
+            </th>
+          }
+          @if (showDownloadQr) {
+            <th class="sticky-col action-col">QR Code</th>
+          }
+        </tr>
+      </ng-template>
+      <!-- Body -->
+      <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
+        <tr>
+          @for (col of columns; track col) {
+            <td>
+              <!-- SR NO -->
+              @if (col.field === 'sr') {
+                {{ rowIndex + 1 }}
+              } @else {
+                @if (col.field === 'qr_code') {
+                  <button
+                    type="button"
+                    class="qr-download-btn"
+                    (click)="onDownloadQr(row)"
+                    pTooltip="Download QR Code"
+                    tooltipPosition="top"
+                    >
+                    <i class="pi pi-qrcode"></i>
+                    <span>Download</span>
+                  </button>
+                } @else {
+                  <!-- EQUIPMENT COLUMN -->
+                  @if (col.field === 'equipment_list') {
+                    @if (
+                      row.equipment_list && row.equipment_list.length > 0) {
+                      <div
+                        class="equipment-cell"
+                        [class.expanded-cell]="row.isExpanded"
+                        >
+                        <span class="equipment-text" [class.wrap-text]="row.isExpanded">
+                          {{
+                          row.isExpanded
+                          ? row.equipment_list.join(", ")
+                          : (row.equipment_list | slice: 0 : 2).join(", ")
+                          }}
+                        </span>
+                        @if (row.equipment_list.length > 2) {
+                          <button
+                            class="more-badge"
+                            [class.expanded]="row.isExpanded"
+                            (click)="toggleEquipmentExpand(row)"
+                            type="button"
+                            >
+                            {{
+                            row.isExpanded
+                            ? "Show less"
+                            : "+" + (row.equipment_list.length - 2) + " more"
+                            }}
+                          </button>
+                        }
+                      </div>
+                    } @else {
+                      <span>-</span>
+                    }
+                  } @else {
+                    <!-- STATUS COLUMN -->
+                    @if (col.field === statusField) {
+                      <span
+                [ngClass]="
+                  statusClasses[(row[col.field] || '').trim().toLowerCase()] ||
+                  'status'
+                "
+                        >
+                        {{ formatStatus(row[col.field]) }}
+                      </span>
+                    } @else {
+                      <!-- PROFILE IMAGE -->
+                      @if (col.field === 'profile_image') {
+                        @if (row[col.field]) {
+                          <img
+                            [src]="row[col.field]"
+                            class="profile-img"
+                            />
+                        } @else {
+                          <div class="avatar-placeholder">
+                            {{ row.name?.charAt(0) }}
+                          </div>
+                        }
+                      } @else {
+                        @switch (col.type) {
+                          <!-- DATE FORMAT -->
+                          @case ('date') {
+                            <span>
+                              {{
+                              row[col.field]
+                              ? (row[col.field] | date: "dd/MM/yyyy")
+                              : "-"
+                              }}
+                            </span>
+                          }
+                          <!-- DEFAULT TEXT -->
+                          @default {
+                            <span>
+                              {{ row[col.field] || "-" }}
+                            </span>
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+              <!-- IN-ROW QR CODE BUTTON COLUMN -->
+            </td>
+          }
+          <!-- ACTIONS -->
+          @if (showEdit || showDelete) {
+            <td class="actions sticky-col">
+              @if (showEdit) {
+                <i class="pi pi-pencil" (click)="onEdit(row)"></i>
+              }
+              @if (showDelete) {
+                <button
+                  type="button"
+                  class="delete-icon-btn"
+                  (click)="onDelete(row)"
+                  pTooltip="Delete"
+                  tooltipPosition="left"
+                  aria-label="Delete"
+                  >
+                  <i class="pi pi-trash"></i>
+                </button>
+              }
+            </td>
+          }
+          @if (showChecklist) {
+            <td class="actions sticky-col">
+              <button class="checklist-btn" (click)="onChecklist(row)">
+                Checklist
+              </button>
+            </td>
+          }
+          @if (showView) {
+            <td class="actions sticky-col">
+              <button class="view-btn" (click)="onView(row)">
+                <i class="pi pi-eye"></i> View
+              </button>
+            </td>
+          }
+          @if (showAssign) {
+            <td class="actions sticky-col">
+              <button class="checklist-btn" (click)="onAssign(row)">Assign</button>
+            </td>
+          }
+          @if (showEquip) {
+            <td class="actions sticky-col">
+              <button class="checklist-btn" (click)="onEquip(row)">
+                Equipment
+              </button>
+            </td>
+          }
+          @if (showComplete) {
+            <td class="actions sticky-col">
+              <button
+                class="complete-btn modern"
+                [disabled]="row.status === 'completed'"
+                (click)="onComplete(row)"
+                >
+                @if (row.status !== 'completed') {
+                  <i class="pi pi-check"></i>
+                }
+                {{ row.status === "completed" ? "Completed" : "Mark Complete" }}
+              </button>
+            </td>
+          }
+          @if (showGroupPhoto) {
+            <td class="actions sticky-col">
+              <button
+                class="group-photo-btn"
+                [class.completed]="row.is_group_photo"
+                [disabled]="row.is_group_photo"
+                (click)="onGroupPhoto(row)"
+                >
+                <i
+                  class="pi"
+                  [ngClass]="row.is_group_photo ? 'pi-check-circle' : 'pi-camera'"
+                ></i>
+                {{ row.is_group_photo ? "Marked" : "Mark" }}
+              </button>
+            </td>
+          }
+          <!-- STICKY QR CODE DOWNLOAD ACTION COLUMN -->
+          @if (showDownloadQr) {
+            <td class="actions sticky-col">
+              <button
+                type="button"
+                class="qr-download-btn"
+                (click)="onDownloadQr(row)"
+                pTooltip="Download QR Code"
+                tooltipPosition="left"
+                aria-label="Download QR Code"
+                >
+                <i class="pi pi-download"></i>
+                <span>QR Code</span>
+              </button>
+            </td>
+          }
+        </tr>
+      </ng-template>
+      <!-- Empty -->
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td [attr.colspan]="columns.length + 5" style="text-align: center">
+            No data found
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  }
+</div>

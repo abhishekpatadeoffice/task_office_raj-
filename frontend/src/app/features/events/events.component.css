@@ -1,0 +1,2689 @@
+/* Wrapper matching design */
+.carousel-wrapper {
+  width: 1192px;
+  height: 199px;
+  margin-top: 108px;
+  margin-left: 219px;
+  border-radius: 25px;
+  overflow: hidden;
+}
+
+/* Image */
+.carousel-image {
+  width: 100%;
+  height: 199px;
+  object-fit: cover;
+  border-radius: 25px;
+}
+
+/* Remove PrimeNG extra borders */
+:host ::ng-deep .p-galleria {
+  border-radius: 25px;
+  overflow: hidden;
+}
+
+/* Fix arrows */
+:host ::ng-deep .p-galleria-item-nav {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.4);
+  color: white;
+}
+
+/* Indicators */
+:host ::ng-deep .p-galleria-indicators button {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+@media (max-width: 1300px) {
+  .carousel-wrapper {
+    width: 100%;
+    margin-left: 0;
+    margin-top: 20px;
+  }
+}
+
+.container {
+  padding: 20px;
+}
+
+/* overview section */
+/* Container */
+.overview-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+/* Left Text */
+.overview-text h2 {
+  color: #5d01a0;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.overview-text span {
+  color: #7c7777;
+  font-size: 13px;
+}
+
+.overview-text {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 10px;
+}
+
+/* Right Actions */
+.overview-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Filter Tabs Container */
+.filter-tabs {
+  display: flex;
+  background: #f3f0f7;
+  border-radius: 10px;
+  padding: 3px;
+}
+
+/* Filter Buttons */
+.filter-tabs button {
+  border: none;
+  background: transparent;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #555;
+  transition: 0.2s;
+}
+
+/* Active Tab */
+.filter-tabs button.active {
+  background: white;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  color: #5d01a0;
+  font-weight: 500;
+}
+
+/* Calendar Button */
+.calendar-btn {
+  background: #5d01a0;
+  border: none;
+  color: white;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.calendar-btn i {
+  font-size: 16px;
+}
+
+/* Refresh Button */
+.refresh-btn {
+  border: 1px solid #b66fef;
+  color: #5d01a0;
+  background: transparent;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: 0.2s;
+}
+
+.refresh-btn:hover {
+  background: #b66fef;
+  color: white;
+}
+
+@media (max-width: 768px) {
+  .overview-section {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .overview-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+.hidden-calendar {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hidden-input {
+  display: none !important;
+}
+
+.calendar-wrapper {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.calendar-btn {
+  background: #5d01a0;
+  color: white;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* ::ng-deep .p-datepicker input {
+  display: none !important;
+} */
+
+/* Stats section */
+/* Container */
+.stats-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-top: 20px;
+}
+
+/* Card */
+.stat-card {
+  background: #f7f7fb;
+  border-radius: 18px;
+  padding: 20px;
+  position: relative;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  transition: 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+}
+
+/* Header */
+.stat-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+/* Purple dot */
+.dot {
+  width: 8px;
+  height: 8px;
+  background: #5d01a0;
+  border-radius: 50%;
+}
+
+/* Title */
+.title {
+  color: #5f6c7b;
+  font-size: 14px;
+}
+
+/* Value */
+.stat-value {
+  font-size: 26px;
+  font-weight: 600;
+  margin-top: 10px;
+  color: #2d2d2d;
+}
+
+/* Growth */
+.stat-growth {
+  margin-top: 6px;
+  color: #16a34a;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Icon */
+.icon {
+  position: absolute;
+  right: 0;
+  top: -5px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Icon Colors */
+.enquiries {
+  background: #ffe4e6;
+  color: #ef4444;
+}
+
+.clients {
+  background: #ede9fe;
+  color: #7c3aed;
+}
+
+.event {
+  background: #fff7ed;
+  color: #f97316;
+}
+
+.revenue {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+@media (max-width: 1100px) {
+  .stats-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .stats-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+/* Base triangle */
+.triangle {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0.15;
+}
+
+/* Triangle 1 */
+.t1 {
+  border-left: 120px solid transparent;
+  border-right: 0 solid transparent;
+  border-bottom: 120px solid #b66fef;
+
+  bottom: -10px;
+  right: -37px;
+  transform: rotate(55deg);
+}
+
+/* Triangle 2 (crossing) */
+.t2 {
+  border-left: 100px solid transparent;
+  border-right: 0 solid transparent;
+  border-bottom: 100px solid #5d01a0;
+
+  bottom: -10px;
+  right: 20px;
+  transform: rotate(15deg);
+}
+
+/* Charts section */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+/* Cards */
+.card {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.04);
+}
+
+/* Headers */
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.card-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.card-header p {
+  margin: 0;
+  color: #888;
+  font-size: 11px;
+}
+
+/* Enquiries */
+.enquiry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.enquiry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.enquiry img {
+  width: 45px;
+  height: 45px;
+  border-radius: 8px;
+}
+
+.enquiry-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Each Card */
+.enquiry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 10px;
+  transition: 0.2s;
+}
+
+.enquiry:hover {
+  background: #f7f7f7;
+}
+
+.enquiry img {
+  width: 45px;
+  height: 45px;
+  border-radius: 8px;
+}
+
+.tag {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .enquiry-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.title {
+  font-weight: 500;
+}
+
+.sub {
+  font-size: 11px;
+  color: gray;
+}
+
+/* Tags */
+.tag {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+/* Chart */
+.chart-placeholder {
+  height: 200px;
+  background: #f5f5f5;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+
+/* Summary */
+.summary-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.summary-card {
+  flex: 1;
+  background: #fafafa;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+.green {
+  color: green;
+}
+
+/* Calendar */
+.calendar-box {
+  height: 200px;
+  background: #f5f5f5;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+/* Events */
+.event {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.date {
+  background: #f3e8ff;
+  color: #5d01a0;
+  padding: 10px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+::ng-deep .card-header {
+  padding: 0 !important;
+  background-color: white !important;
+  border-bottom: none !important;
+}
+
+.enquiry-grid {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.enquiry-grid {
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+/* Chrome, Edge, Safari */
+.enquiry-grid::-webkit-scrollbar {
+  width: 4px;
+}
+
+.enquiry-grid::-webkit-scrollbar-track {
+  background: transparent; /* No grey background */
+}
+
+.enquiry-grid::-webkit-scrollbar-thumb {
+  background: #5d01a0;
+  border-radius: 20px;
+}
+
+.enquiry-grid::-webkit-scrollbar-thumb:hover {
+  background: #5d01a0;
+}
+
+/* Remove arrows */
+.enquiry-grid::-webkit-scrollbar-button {
+  display: none;
+  height: 0;
+  width: 0;
+}
+
+/* Firefox */
+.enquiry-grid {
+  scrollbar-width: thin;
+  scrollbar-color: #5d01a0 transparent;
+}
+
+.calendar-card {
+  padding: 18px;
+  height: 100%;
+}
+
+/* Header */
+.title-section {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.calendar-icon {
+  width: 32px;
+  height: 32px;
+}
+
+/* Calendar Box */
+.calendar-container {
+  margin-top: 15px;
+  padding: 15px;
+  background: #fafafa;
+  border-radius: 16px;
+  border: 1px solid #eee;
+}
+
+/* Month Header */
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.month {
+  font-weight: 600;
+  color: #5d01a0;
+}
+
+.nav-btn {
+  border: none;
+  background: white;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Days */
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  font-size: 12px;
+  color: #777;
+  margin-bottom: 10px;
+}
+
+/* Dates */
+.dates {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.dates span {
+  text-align: center;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Selected */
+.selected {
+  background: #5d01a0;
+  color: white;
+}
+
+/* Active */
+.active {
+  background: #eee;
+}
+
+/* Highlight */
+.highlight {
+  border: 2px solid #5d01a0;
+  border-radius: 8px;
+}
+
+.calendar-container {
+  background: white;
+  border-radius: 20px;
+  padding: 20px;
+  margin-top: 15px;
+}
+
+/* Header */
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.month {
+  font-weight: 600;
+  color: #6a00ff;
+}
+
+.nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: #f3f3f3;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+/* Days */
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  color: #8a8a8a;
+  margin-bottom: 10px;
+}
+
+/* Dates */
+.dates {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.dates span {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* Highlighted dates */
+.active {
+  background: #efe7ff;
+}
+
+/* Selected date */
+.selected {
+  border: 2px solid #6a00ff;
+  color: #6a00ff;
+  font-weight: 600;
+}
+
+.events-list {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Card */
+.event-card {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #f4effb;
+  align-items: center;
+}
+
+/* Date Box */
+.date-box {
+  width: 55px;
+  height: 70px;
+  background: #c4adea;
+  border-radius: 14px;
+  text-align: center;
+  padding-top: 8px;
+  color: black;
+}
+
+.date-box.light {
+  background: #e3d9f4;
+}
+
+.day {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.month {
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* Content */
+.event-content {
+  flex: 1;
+}
+
+/* Top Row */
+.event-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Title */
+.title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* Dot */
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.red {
+  background: red;
+}
+
+.green {
+  background: green;
+}
+
+/* Subtitle */
+.sub {
+  font-size: 11px;
+  color: #6b6b6b;
+  margin-top: 2px;
+}
+
+/* Meta */
+.meta {
+  display: flex;
+  gap: 20px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #6b6b6b;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chart-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  padding: 24px;
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  border: 1px solid #f0f0f0;
+  position: relative;
+  overflow: hidden;
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+
+.title-section h3 {
+  margin: 0 0 8px 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.2;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #64748b;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.dropdown-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  /* min-width: 160px; */
+  padding: 5px;
+  border: 1px solid #e4e4e4;
+  font-size: 13px;
+  border-radius: 4px;
+  gap: 5px;
+}
+
+.dropdown-section label {
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 6px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.chart-dropdown-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  border: 1px solid #e4e4e4;
+  font-size: 13px;
+  border-radius: 4px;
+  gap: 5px;
+}
+
+.range-dropdown .p-select {
+  width: 100%;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 13px;
+  padding: 10px 14px;
+  background: #fff;
+  transition: all 0.2s;
+}
+
+.range-dropdown .p-select:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.chart-container {
+  height: 300px;
+  margin-bottom: 20px;
+}
+
+.echarts-container {
+  height: 100%;
+  width: 100%;
+}
+
+.chart-footer {
+  padding-top: 20px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.total-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: end;
+}
+
+.summary-box,
+.previous-summary {
+  position: relative;
+}
+
+.value {
+  font-size: 32px;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.growth {
+  color: #7c3aed !important;
+  font-size: 28px !important;
+}
+
+.label {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 8px;
+}
+
+.info-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 50%, #6d28d9 100%);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+}
+
+.info-badge .pi {
+  font-size: 11px;
+  font-weight: bold;
+}
+
+@media (max-width: 768px) {
+  .chart-card {
+    padding: 20px;
+  }
+  .chart-header {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .dropdown-section {
+    align-items: stretch;
+  }
+  .total-summary {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.title-section h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.chart-desc {
+  font-size: 14px;
+  color: #9ca3af;
+  margin-top: 10px;
+  line-height: 1.6;
+}
+
+.summary-cards {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.summary-card {
+  flex: 1;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 18px;
+  background: white;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.card-sub {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-bottom: 10px;
+}
+
+.card-value {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.card-growth {
+  font-size: 24px;
+  font-weight: 600;
+  color: #22c55e;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+::ng-deep .p-select {
+  width: 100%;
+  border: none !important;
+}
+
+::ng-deep .custom-dropdown.p-select {
+  background: #f7f7f7 !important;
+  border-radius: 6px !important;
+}
+
+/* Overlay panel */
+::ng-deep .p-select-overlay {
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  border: 1px solid #e5e7eb !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08) !important;
+  /* padding: 6px 0 !important; */
+}
+
+/* REMOVE left padding from UL */
+::ng-deep .p-select-list {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Individual items */
+::ng-deep .p-select-list-container {
+  padding: 10px 14px !important;
+  font-size: 13px;
+  color: #374151;
+  background-color: aliceblue !important;
+}
+
+/* Hover */
+::ng-deep .p-select-list-container:hover {
+  background: #f3f4f6 !important;
+}
+
+/* Selected */
+::ng-deep .p-select-option.p-select-option-selected {
+  background: #ede9fe !important;
+  color: #5b21b6 !important;
+  font-weight: 500;
+}
+
+::ng-deep ul {
+  padding-left: 0 !important;
+}
+
+::ng-deep .p-select {
+  display: flex !important;
+}
+
+/* Dropdown panel container */
+::ng-deep .p-select-overlay {
+  background: #ffffff !important;
+  border-radius: 12px !important;
+  border: 1px solid #ececec !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08) !important;
+  /* padding: 8px !important; */
+}
+
+/* Remove default UL padding */
+::ng-deep .p-select-list {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Each LI item */
+::ng-deep .p-select-option {
+  padding: 10px 14px !important;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+}
+
+/* Hover effect */
+::ng-deep .p-select-option:hover {
+  background: #f3f0ff !important;
+  color: #5d01a0 !important;
+  transform: translateX(2px);
+}
+
+/* Selected item */
+::ng-deep .p-select-option.p-select-option-selected {
+  background: #ede9fe !important;
+  color: #5d01a0 !important;
+  font-weight: 600;
+}
+
+/* Last item spacing fix */
+::ng-deep .p-select-option:last-child {
+  margin-bottom: 0;
+}
+
+/* Scrollbar thin */
+::ng-deep .p-select-list-container::-webkit-scrollbar {
+  width: 4px;
+}
+
+::ng-deep .p-select-list-container::-webkit-scrollbar-thumb {
+  background: #7c63cd;
+  border-radius: 10px;
+}
+
+::ng-deep .p-select-list-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.event-overview-card {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  margin-top: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* Header */
+.event-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.event-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.sub-text {
+  font-size: 13px;
+  color: #888;
+}
+
+/* Card */
+.event-overview-card {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* Header */
+.event-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.event-header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.sub-text {
+  font-size: 12px;
+  color: #777;
+}
+
+/* Layout */
+.event-content-last-section {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  width: 100%;
+  flex-wrap: wrap; /* prevents scroll */
+}
+
+/* Chart Section */
+.chart-section {
+  flex: 1 1 300px;
+  display: flex;
+  justify-content: center;
+}
+
+/* Donut */
+.donut-chart {
+  width: 100%;
+  height: 280px;
+}
+
+/* Table Section */
+.table-section {
+  flex: 2 1 400px;
+  min-width: 0; /* prevents overflow */
+  overflow-x: auto;
+}
+
+/* Table */
+.event-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  min-width: 500px;
+}
+
+.event-table thead {
+  background: #d8cfea;
+}
+
+.event-table th {
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.event-table td {
+  padding: 12px;
+  border-top: 1px solid #eee;
+}
+
+/* Prevent sidebar scroll issue */
+.main-area,
+.content {
+  min-width: 0;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .event-content-last-section {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .chart-section {
+    justify-content: center;
+  }
+
+  .donut-chart {
+    margin: auto;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .event-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .event-table {
+    font-size: 13px;
+  }
+
+  .event-table th,
+  .event-table td {
+    padding: 8px;
+  }
+}
+
+/* ===== DIALOG ===== */
+::ng-deep.p-dialog {
+  width: 60vw !important;
+  max-width: 900px !important;
+  border-radius: 20px !important;
+  background: white !important;
+  overflow: hidden !important;
+}
+
+/* ===== HEADER ===== */
+::ng-deep .p-dialog-header {
+  border-bottom: none !important;
+  padding: 25px 30px 10px 30px !important;
+  background: white !important;
+}
+
+/* ===== CONTENT (SCROLL HERE) ===== */
+::ng-deep .p-dialog-content {
+  padding: 0 !important;
+  background: white !important;
+
+  max-height: 100vh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+/* ===== SCROLLBAR ===== */
+::ng-deep .p-dialog-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+::ng-deep .p-dialog-content::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 10px;
+}
+
+/* ===== BACKDROP ===== */
+::ng-deep .p-dialog-mask {
+  background: rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: blur(4px);
+
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+/* ===== CLOSE BUTTON ===== */
+::ng-deep .p-dialog-header-icon {
+  border: 2px solid #ccc !important;
+  border-radius: 50% !important;
+  width: 35px !important;
+  height: 35px !important;
+}
+
+/* ===== GRID ===== */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  padding: 0px 35px 20px 35px;
+  background: white;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+}
+
+.field.full {
+  grid-column: span 3;
+}
+
+/* ===== LABEL ===== */
+label {
+  font-size: 14px;
+  color: #444;
+}
+
+/* ===== INPUT ===== */
+::ng-deep .p-inputtext {
+  /* width: 100%; */
+  border-radius: 6px;
+  padding: 10px;
+  background: #f7f7f7 !important;
+  border: none !important;
+  font-size: 12px !important;
+  color: #a6a6a6 !important;
+}
+
+/* ===== CALENDAR ===== */
+::ng-deep .p-datepicker input {
+  background: #f7f7f7 !important;
+  border: none !important;
+}
+
+/* ===== TEXTAREA ===== */
+::ng-deep textarea {
+  width: 100%;
+  border-radius: 8px;
+  background: #f7f7f7 !important;
+  border: none !important;
+  padding: 10px;
+}
+
+/* ===== FOOTER ===== */
+.dialog-footer {
+  padding: 20px 30px 30px;
+  background: white;
+}
+
+/* Sticky footer button */
+.dialog-footer {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding: 12px;
+  border-top: 1px solid #ddd;
+  text-align: right;
+  z-index: 10;
+}
+
+/* ===== TITLE ===== */
+.dialog-header {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+::ng-deep .p-select {
+  width: 100%;
+}
+
+/* REMOVE left padding from UL */
+::ng-deep .p-select-list {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Individual items */
+::ng-deep .p-select-list-container {
+  padding: 10px 14px !important;
+  font-size: 13px;
+  color: #374151;
+  background-color: aliceblue !important;
+}
+
+/* Hover */
+::ng-deep .p-select-list-container:hover {
+  background: #f3f4f6 !important;
+}
+
+/* Selected */
+::ng-deep .p-select-option.p-select-option-selected {
+  background: #ede9fe !important;
+  color: #5b21b6 !important;
+  font-weight: 500;
+}
+
+::ng-deep ul {
+  padding-left: 0 !important;
+}
+
+/* Dropdown panel container */
+::ng-deep .p-select-overlay {
+  background: #ffffff !important;
+  border-radius: 12px !important;
+  border: 1px solid #ececec !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08) !important;
+  /* padding: 8px !important; */
+}
+
+/* Remove default UL padding */
+::ng-deep .p-select-list {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Each LI item */
+::ng-deep .p-select-option {
+  padding: 10px 14px !important;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+}
+
+/* Hover effect */
+::ng-deep .p-select-option:hover {
+  background: #f3f0ff !important;
+  color: #5d01a0 !important;
+  transform: translateX(2px);
+}
+
+/* Selected item */
+::ng-deep .p-select-option.p-select-option-selected {
+  background: #ede9fe !important;
+  color: #5d01a0 !important;
+  font-weight: 600;
+}
+
+/* Last item spacing fix */
+::ng-deep .p-select-option:last-child {
+  margin-bottom: 0;
+}
+
+/* Scrollbar thin */
+::ng-deep .p-select-list-container::-webkit-scrollbar {
+  width: 4px;
+}
+
+::ng-deep .p-select-list-container::-webkit-scrollbar-thumb {
+  background: #7c63cd;
+  border-radius: 10px;
+}
+
+::ng-deep .p-select-list-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::ng-deep .p-select-label {
+  color: #a6a6a6 !important;
+}
+
+/* Calendar input */
+::ng-deep .p-datepicker input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 14px;
+  color: #333;
+}
+
+/* Calendar popup */
+::ng-deep .p-datepicker-panel {
+  background: #ffffff !important;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  padding: 10px;
+}
+
+/* Header */
+::ng-deep .p-datepicker-header {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+/* Month and Year text */
+::ng-deep .p-datepicker-title {
+  font-weight: 600;
+  color: #333;
+}
+
+/* Prev Next Buttons */
+/* Next & Prev Buttons Container */
+::ng-deep .p-datepicker-prev-button,
+::ng-deep .p-datepicker-next-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f1f3f5;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+/* Icon size */
+::ng-deep .p-datepicker-prev-button span,
+::ng-deep .p-datepicker-next-button span {
+  font-size: 14px;
+  color: #555;
+}
+
+/* Hover effect */
+::ng-deep .p-datepicker-prev-button:hover,
+::ng-deep .p-datepicker-next-button:hover {
+  background: #6366f1;
+  transform: scale(1.05);
+}
+
+::ng-deep .p-datepicker-prev-button:hover span,
+::ng-deep .p-datepicker-next-button:hover span {
+  color: white;
+}
+
+/* Active click effect */
+::ng-deep .p-datepicker-prev-button:active,
+::ng-deep .p-datepicker-next-button:active {
+  transform: scale(0.95);
+}
+
+/* Header alignment */
+::ng-deep .p-datepicker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+}
+
+/* Month Year center */
+::ng-deep .p-datepicker-title {
+  font-weight: 600;
+  font-size: 15px;
+  color: #333;
+}
+
+/* Fix double date issue */
+
+::ng-deep .p-datepicker-panel td.p-datepicker-today span {
+  background: #eef2ff !important;
+  border-radius: 8px;
+}
+
+::ng-deep .p-datepicker-panel td.p-datepicker-day-selected span {
+  background: #6366f1 !important;
+  color: white !important;
+  border-radius: 8px;
+}
+
+::ng-deep .p-datepicker-buttonbar {
+  display: flex !important;
+  justify-content: space-between;
+  padding: 10px;
+}
+
+::ng-deep .p-datepicker-buttonbar .p-button {
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  border: none;
+}
+
+/* Hover */
+::ng-deep .p-datepicker-day-view td span:hover {
+  background: #eef2ff !important;
+}
+
+/* Today date */
+::ng-deep .p-datepicker-today span {
+  border: 1px solid #6366f1;
+}
+
+/* Month / Year dropdown buttons */
+::ng-deep .p-datepicker-select-month,
+::ng-deep .p-datepicker-select-year {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  background: white;
+  font-weight: 500;
+}
+
+::ng-deep .p-datepicker-select-month:hover,
+::ng-deep .p-datepicker-select-year:hover {
+  background: #f1f3f5;
+}
+
+/* Calendar container */
+::ng-deep .p-datepicker-panel {
+  border-radius: 12px;
+  padding: 10px;
+  background: white;
+  border: none;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Table fix */
+::ng-deep .p-datepicker-panel table {
+  border-collapse: collapse !important;
+}
+
+/* Date cell */
+::ng-deep .p-datepicker-panel td {
+  padding: 4px !important;
+}
+
+/* Date number */
+::ng-deep .p-datepicker-panel td > span {
+  width: 36px !important;
+  height: 36px !important;
+  line-height: 36px !important;
+  display: block !important;
+  text-align: center;
+  border-radius: 10px;
+  margin: auto;
+  position: static !important;
+}
+
+/* Hover */
+::ng-deep .p-datepicker-panel td > span:hover {
+  background: #f1f5ff;
+}
+
+/* Selected date */
+::ng-deep .p-datepicker-panel td.p-datepicker-day-selected > span {
+  background: #6366f1 !important;
+  color: white !important;
+  font-weight: 600;
+}
+
+/* Today date */
+::ng-deep .p-datepicker-panel td.p-datepicker-today > span {
+  background: #eef2ff !important;
+  border: 1px solid #6366f1;
+  color: #333;
+}
+
+/* Dialog */
+::ng-deep .enquiry-dialog .p-dialog {
+  width: 60vw;
+  max-width: 900px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* Header */
+.dialog-header {
+  font-size: 26px;
+  font-weight: 600;
+  padding: 10px 5px;
+}
+
+/* Tabs */
+::ng-deep .enquiry-tabs .p-tablist-tab-list {
+  border-bottom: 1px solid #eee !important;
+}
+
+::ng-deep .enquiry-tabs .p-tab.p-tab-active a {
+  color: #6a1b9a !important;
+  text-decoration: none !important;
+}
+
+::ng-deep .enquiry-tabs .p-tab a {
+  color: #777 !important;
+  font-weight: 500;
+  text-decoration: none !important;
+}
+
+/* Fields */
+
+label {
+  font-size: 14px;
+  color: #444;
+}
+
+label span {
+  color: red;
+}
+
+.error-text {
+  color: #e11d48;
+  font-size: 12px;
+  margin-top: -2px;
+}
+
+/* Inputs */
+::ng-deep .p-inputtext {
+  background: #f7f7f7 !important;
+  border-radius: 6px !important;
+  border: none !important;
+  padding: 10px;
+}
+
+/* Footer */
+.dialog-footer {
+  padding: 20px;
+}
+
+/* Next Button */
+.next-btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 15px;
+  border: none;
+  font-size: 18px;
+  color: white;
+  cursor: pointer;
+  background: linear-gradient(90deg, #6a1b9a, #2a004f);
+}
+
+/* Tab container */
+::ng-deep .p-tablist-content {
+  border: none;
+  padding: 6px 35px;
+  border-radius: 12px;
+}
+
+::ng-deep .p-tablist-tab-list ul {
+  padding-bottom: 12px !important;
+  text-decoration: none !important;
+  margin-bottom: 0 !important;
+}
+
+::ng-deep .p-tablist-tab-list {
+  /* padding-bottom: 12px !important; */
+  gap: 30px !important;
+}
+
+/* Each tab */
+:host ::ng-deep .p-tab {
+  padding: 12px 22px;
+  margin-right: 8px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  font-weight: 500;
+  color: #666;
+  transition: all 0.25s ease;
+}
+
+/* Hover effect */
+:host ::ng-deep .p-tab:hover {
+  background: #eeeaff;
+  color: #6c5ce7;
+}
+
+/* Active tab */
+:host ::ng-deep .p-tab.p-tab-active {
+  background: white;
+  color: #6c5ce7;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  position: relative;
+}
+
+/* Purple bottom line */
+:host ::ng-deep .p-tab.p-tab-active::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 10%;
+  width: 80%;
+  height: 3px;
+  background: #6c5ce7;
+  border-radius: 6px;
+}
+
+/* Remove default border */
+:host ::ng-deep .p-tabpanels {
+  border: none;
+  padding: 16px 0;
+}
+
+/* First Row */
+.first-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+/* Second Row */
+.second-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 20px;
+  margin-bottom: 16px;
+  align-items: end;
+}
+
+/* Fields */
+
+label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Calendar Fix */
+::ng-deep .calendar-field input {
+  width: 100% !important;
+  height: 44px;
+  border-radius: 8px;
+  background: #f5f5f5;
+  border: none;
+}
+
+/* Dropdown Fix */
+::ng-deep .full-width .p-select {
+  width: 100% !important;
+  height: 44px;
+  border-radius: 8px;
+}
+
+/* Input Fix */
+.full-width {
+  width: 100%;
+  /* height: 44px; */
+  border-radius: 8px;
+}
+
+/* Radio */
+.radio-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+}
+
+/* Location + Button */
+.location-wrapper {
+  display: flex;
+  gap: 10px;
+}
+
+/* Add Button */
+.add-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: none;
+  color: white;
+  font-size: 18px;
+  background: linear-gradient(135deg, #6a0dad, #2c0547);
+  cursor: pointer;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .first-row {
+    grid-template-columns: 1fr;
+  }
+
+  .second-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Main Calendar Wrapper */
+::ng-deep .calendar-field.p-datepicker {
+  width: 100% !important;
+  position: relative;
+}
+
+/* Input Box */
+::ng-deep .calendar-field .p-inputtext {
+  width: 100% !important;
+  height: 44px !important;
+  padding: 0 40px 0 12px !important;
+  border-radius: 8px !important;
+  background: #f7f7f7 !important;
+  border: none !important;
+  font-size: 14px !important;
+  box-shadow: none !important;
+}
+
+/* Icon Button */
+::ng-deep .calendar-field .p-datepicker-dropdown {
+  position: absolute !important;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent !important;
+  border: none !important;
+  color: #666 !important;
+}
+
+/* Wrapper Fix */
+::ng-deep .calendar-field .p-inputwrapper {
+  width: 100%;
+}
+
+.time-input {
+  height: 44px;
+  border-radius: 8px;
+  border: none;
+  background: #f5f5f5;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+.notes-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 10px 5px 20px 5px;
+}
+
+/* Full width fields */
+.field.full {
+  width: 100%;
+}
+
+/* Textarea Styling */
+::ng-deep .notes-textarea {
+  width: 100% !important;
+  border-radius: 10px !important;
+  background: #f5f5f5 !important;
+  border: none !important;
+  padding: 12px !important;
+  font-size: 14px;
+  resize: none;
+}
+
+/* Focus style */
+::ng-deep .notes-textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px #e0d4ff;
+}
+
+/* Default Tabs */
+::ng-deep .enquiry-tabs .p-tablist-tab-list {
+  border-bottom: 2px solid #eee;
+  position: relative;
+}
+
+/* Tab spacing */
+
+/* Remove default */
+::ng-deep .enquiry-tabs .p-tab {
+  border: none !important;
+  background: transparent !important;
+}
+
+/* Active Tab */
+::ng-deep .enquiry-tabs .p-tab.p-tab-active {
+  color: #6a0dad !important;
+}
+
+/* Progress Line Base */
+::ng-deep .enquiry-tabs .p-tablist-tab-list::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 3px;
+  background: #6a0dad;
+  transition: 0.3s ease;
+}
+
+/* Tab 1 Completed */
+::ng-deep .tab-0 .p-tablist-tab-list::after {
+  width: 25%;
+}
+
+/* Tab 2 Completed */
+::ng-deep .tab-1 .p-tablist-tab-list::after {
+  width: 50%;
+}
+
+/* Tab 3 Completed */
+::ng-deep .tab-2 .p-tablist-tab-list::after {
+  width: 70%;
+}
+
+::ng-deep .tab-3 .p-tablist-tab-list::after {
+  width: 100%;
+}
+
+.enquiry-container {
+  padding: 20px 0px 20px 0px;
+  background: #f7f8fc;
+  position: relative;
+}
+
+/* Top Bar */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.search-box {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  width: 250px;
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.filter-btn {
+  background: white;
+  border: 1px solid #e9cbff;
+  color: #6a0dad;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.new-btn {
+  background: linear-gradient(to right, #5d01a0, #22003a);
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* Filter Panel */
+.filter-panel {
+  position: absolute;
+  right: 150px;
+  top: 60px;
+  width: 220px;
+  background: white;
+  border-radius: 10px;
+  padding: 12px;
+  box-shadow: 0px 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.filter-title {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.filter-item {
+  padding: 6px 0;
+}
+
+.sub-options {
+  padding-left: 20px;
+  color: gray;
+}
+
+/* Table */
+.enquiry-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 12px;
+}
+
+.enquiry-table th {
+  text-align: left;
+  padding: 12px;
+  font-weight: 400;
+  background: #f3f4f6;
+  color: #101010;
+}
+
+.enquiry-table td {
+  padding: 12px;
+  border-top: 1px solid #eee;
+  color: #6c757d;
+}
+
+/* Client */
+.client {
+  font-weight: 500;
+}
+
+.phone {
+  font-size: 12px;
+  color: gray;
+}
+
+/* City */
+.city {
+  font-size: 12px;
+  color: gray;
+}
+
+/* Badges */
+.badge {
+  padding: 4px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.completed {
+  background: #d6e9ff;
+  color: #006cb7;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.pending {
+  background: #efeaca;
+  color: #ff7010;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.inprogress {
+  background: #d5f1d9;
+  color: #04903e;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Actions */
+.actions i {
+  margin-right: 10px;
+  cursor: pointer;
+  color: #6a0dad;
+}
+
+.client-dialog {
+  width: 900px;
+}
+
+.field label {
+  font-size: 14px;
+  margin-bottom: 5px;
+  display: block;
+}
+
+.radio-field {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.family-table h4 {
+  font-size: 18px;
+  color: #6a0dad;
+  margin-bottom: 1rem;
+}
+
+.family-table {
+  margin-top: 20px;
+  padding: 0px 35px 20px 35px;
+}
+
+.family-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.family-table th {
+  background: #e9d5ff;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.family-table td {
+  padding: 10px;
+  font-size: 14px;
+  border-bottom: 1px solid #eee;
+}
+
+.create-btn {
+  width: 100%;
+  padding: 8px;
+  background: linear-gradient(90deg, #6a1b9a, #2a004f);
+  color: white;
+  border-radius: 15px;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.create-btn:disabled {
+  background: #c7c2cf;
+  color: #f1f1f1;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.relation-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.relation-wrapper input {
+  flex: 1;
+}
+
+::ng-deep .p-tabpanels {
+  overflow: visible !important;
+}
+
+.table-wrapper {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #eee;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* left side */
+
+.left-section {
+  display: flex;
+  align-items: center;
+  gap: 12px; /* small gap only */
+}
+
+/* search */
+
+.search-box {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  width: 220px;
+}
+
+/* tabs */
+
+.event-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.tab {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid #e5cdf7;
+  background: white;
+  color: #6a0dad;
+  cursor: pointer;
+  font-weight: 500;
+  transition: 0.2s;
+  font-size: 13px;
+}
+
+/* Active Tab */
+
+.tab.active {
+  background: linear-gradient(90deg, #6a1b9a, #2a004f);
+  color: white;
+  border: none;
+}
+
+.cal-btn {
+  background: linear-gradient(to right, #5d01a0, #22003a);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.view-btn {
+  cursor: pointer;
+}
+
+.view-btn i {
+  cursor: pointer;
+  color: #6a0dad;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  /* margin-bottom:18px; */
+}
+
+.full-width {
+  grid-column: 1 / -1; /* span entire row */
+}
+
+textarea {
+  width: 100%;
+  resize: none;
+}
+
+::ng-deep .p-datepicker .p-datepicker-dropdown {
+  background: #f7f7f7 !important;
+  color: gray !important;
+  border: none !important;
+}
+
+::ng-deep .p-select .p-select-dropdown {
+  background: #f7f7f7 !important;
+  border: none !important;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.delete-btn {
+  width: 40px;
+  height: 40px;
+  background: #ef4444;
+  border: none;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.upload-section {
+  margin-bottom: 25px;
+  padding: 0px 35px 20px 35px;
+}
+
+.upload-label {
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.upload-box {
+  border: 2px dashed #7c3aed;
+  border-radius: 12px;
+  padding: 40px;
+  text-align: center;
+  cursor: pointer;
+  transition: 0.2s ease;
+  background: #fafafa;
+}
+
+.upload-box:hover {
+  background: #f3f0ff;
+}
+
+.upload-icon {
+  font-size: 40px;
+  color: #b9b3c6;
+  margin-bottom: 10px;
+}
+
+.upload-text {
+  font-size: 16px;
+  color: #555;
+  margin: 5px 0;
+}
+
+.upload-format {
+  font-size: 13px;
+  color: #999;
+}
+
+.file-preview {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.file-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #444;
+}
+
+.file-icon {
+  font-size: 50px;
+  color: #6b7280;
+  margin-bottom: 10px;
+}
+
+.file-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #6b46c1;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.file-link:hover {
+  text-decoration: underline;
+}
+
+.attachment-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: #f8f7ff;
+  border: 1px solid #e2dcff;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.attachment-card:hover {
+  background: #f1efff;
+}
+
+.attachment-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #4c3bcf;
+  font-weight: 500;
+}
+
+.attachment-icon {
+  font-size: 18px;
+}
+
+.remove-attachment {
+  border: none;
+  background: #ffeaea;
+  color: #e53935;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.back-arrow {
+  font-size: 22px !important;
+  cursor: pointer;
+  color: #6a0dad !important;
+  background: white;
+  height: 30px;
+  width: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.add-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.download-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #16a34a;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.download-btn:hover {
+  background: #15803d;
+}
+
+.download-btn i {
+  font-size: 15px;
+}
+
+/* ===== Delete event confirmation ===== */
+.delete-confirm {
+  text-align: center;
+  padding: 4px 4px 0;
+}
+
+.delete-confirm-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #fee2e2;
+  color: #dc2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.delete-confirm-text {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: #1f2937;
+  overflow-wrap: anywhere;
+}
+
+.delete-confirm-sub {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.delete-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.delete-cancel-btn,
+.delete-confirm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.delete-cancel-btn {
+  background: #fff;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.delete-confirm-btn {
+  background: #dc2626;
+  color: #fff;
+  border: 1px solid #dc2626;
+}
+
+.delete-confirm-btn:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.delete-cancel-btn:disabled,
+.delete-confirm-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* =====================================================================
+   Keep form columns fixed: a long value (e.g. a long Client Name) must
+   not widen its column and push the next field (Occasion) to the right.
+   ===================================================================== */
+.form-grid > .field {
+  min-width: 0;
+}
+
+::ng-deep .form-grid .p-select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+::ng-deep .form-grid .p-select .p-select-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.form-grid .field input,
+.form-grid .field textarea {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}

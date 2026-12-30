@@ -1,0 +1,381 @@
+<div class="view-all-container">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="title-section">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>Inventory List</h2>
+    </div>
+    <!-- Download Excel Button -->
+    <!-- <button class="new-btn" (click)="openAddEquipmentForm()">
+    <i class="pi pi-plus"></i>
+    Add Equipment
+  </button> -->
+</div>
+<!-- Top Bar -->
+<div class="top-bar">
+  <div class="left-section">
+    <input
+      type="text"
+      placeholder="🔍 Search Inventory"
+      class="search-box"
+      [(ngModel)]="searchText"
+      (input)="onSearch()"
+      />
+    </div>
+
+    <div class="actions">
+      <p-select appendTo="body"
+        [options]="categoryOptions"
+        [(ngModel)]="selectedCategory"
+        placeholder="Select Category"
+        (onChange)="onFilterChange()"
+        styleClass="filter-dropdown"
+      ></p-select>
+
+      <p-select appendTo="body"
+        [options]="ownershipOptions"
+        [(ngModel)]="selectedOwnership"
+        placeholder="Select Ownership"
+        (onChange)="onFilterChange()"
+        styleClass="filter-dropdown"
+      ></p-select>
+
+      <!-- REFRESH BUTTON -->
+      <button
+        class="new-btn refresh-btn"
+        (click)="resetFilters()"
+        pTooltip="Refresh Data"
+        tooltipPosition="top"
+        >
+        <i class="pi pi-refresh" style="color: white"></i>
+      </button>
+
+      <!-- DOWNLOAD EXCEL BUTTON -->
+      <button
+        class="new-btn refresh-btn"
+        (click)="downloadExcel()"
+        pTooltip="Download Excel"
+        tooltipPosition="top"
+        >
+        <i class="pi pi-file-excel"></i>
+      </button>
+    </div>
+  </div>
+  <app-common-table
+    [data]="allEvents"
+    [columns]="equipmentColumns"
+    [loading]="loadingTable"
+    [statusField]="'status'"
+    [statusClasses]="eventStatusClasses"
+    [showEdit]="true"
+    [showView]="false"
+    [showEquip]="false"
+    [searchText]="searchText"
+    [rows]="pageSize"
+    [totalRecords]="totalRecords"
+    [first]="first"
+    [lazy]="true"
+    (pageChange)="onPageChange($event)"
+    (edit)="editEquipment($event)"
+    (view)="viewEquipmentDetails($event)"
+    >
+  </app-common-table>
+</div>
+
+<p-dialog
+  [(visible)]="showAddEquipmentModal"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="client-dialog"
+  appendTo="body"
+  >
+  <ng-template pTemplate="header">
+    <div class="dialog-header">
+      {{ isEditMode ? "Update Equipment" : "Add Equipment" }}
+    </div>
+  </ng-template>
+
+  <form [formGroup]="equipmentForm" class="form-container">
+    <!-- Row 1 -->
+    <div class="form-grid">
+      <!-- Equipment Name -->
+      <div class="field">
+        <label> Equipment Name <span class="required">*</span> </label>
+
+        <input
+          pInputText
+          formControlName="name"
+          placeholder="Enter equipment name"
+          />
+
+          @if (isInvalid('name')) {
+            <small class="error">
+              Equipment name is required.
+            </small>
+          }
+        </div>
+
+        <!-- Category -->
+        <div class="field">
+          <label> Category <span class="required">*</span> </label>
+
+          <input
+            pInputText
+            formControlName="category"
+            placeholder="Enter category"
+            />
+
+            @if (isInvalid('category')) {
+              <small class="error">
+                Category is required.
+              </small>
+            }
+          </div>
+
+          <!-- Brand -->
+          <div class="field">
+            <label> Brand <span class="required">*</span> </label>
+
+            <input
+              pInputText
+              formControlName="brand"
+              placeholder="Enter brand name"
+              />
+
+              @if (isInvalid('brand')) {
+                <small class="error">
+                  Brand is required.
+                </small>
+              }
+            </div>
+          </div>
+
+          <!-- Row 2 -->
+          <div class="form-grid">
+            <!-- Model -->
+            <div class="field">
+              <label> Model <span class="required">*</span> </label>
+
+              <input pInputText formControlName="model" placeholder="Enter model" />
+
+              @if (isInvalid('model')) {
+                <small class="error">
+                  Model is required.
+                </small>
+              }
+            </div>
+
+            <!-- Serial -->
+            <div class="field">
+              <label> Serial No <span class="required">*</span> </label>
+
+              <input
+                pInputText
+                formControlName="serial_no"
+                placeholder="Enter serial number"
+                />
+
+                @if (isInvalid('serial_no')) {
+                  <small class="error">
+                    Serial number is required.
+                  </small>
+                }
+              </div>
+
+              <!-- Ownership -->
+              <div class="field">
+                <label> Ownership Type <span class="required">*</span> </label>
+
+                <p-select
+                  [options]="ownershipTypes"
+                  formControlName="ownership_type"
+                  placeholder="Select ownership"
+                  appendTo="body"
+                  >
+                </p-select>
+
+                @if (isInvalid('ownership_type')) {
+                  <small class="error">
+                    Ownership type is required.
+                  </small>
+                }
+              </div>
+            </div>
+
+            <!-- Vendor Details -->
+            <div class="form-grid">
+              <!-- Vendor Name -->
+              <div class="field">
+                <label> Vendor Name <span class="required">*</span> </label>
+
+                <input
+                  pInputText
+                  formControlName="vendor_name"
+                  placeholder="Enter vendor name"
+                  />
+
+                  @if (isInvalid('vendor_name')) {
+                    <small class="error">
+                      Vendor name is required.
+                    </small>
+                  }
+                </div>
+
+                <!-- Vendor Email -->
+                <div class="field">
+                  <label> Vendor Email <span class="required">*</span> </label>
+
+                  <input
+                    pInputText
+                    type="email"
+                    formControlName="vendor_email"
+                    placeholder="Enter vendor email"
+                    autocomplete="off"
+                    />
+
+                    <!-- Required -->
+                    @if (
+                      equipmentForm.get('vendor_email')?.touched &&
+                      equipmentForm.get('vendor_email')?.hasError('required')
+                      ) {
+                      <small
+                        class="error"
+                        >
+                        Vendor email is required.
+                      </small>
+                    }
+
+                    <!-- Invalid Email -->
+                    @if (
+                      equipmentForm.get('vendor_email')?.touched &&
+                      !equipmentForm.get('vendor_email')?.hasError('required') &&
+                      (equipmentForm.get('vendor_email')?.hasError('email') ||
+                      equipmentForm.get('vendor_email')?.hasError('pattern'))
+                      ) {
+                      <small
+                        class="error"
+                        >
+                        Please enter a valid email address.
+                      </small>
+                    }
+                  </div>
+
+                  <!-- Vendor Contact -->
+                  <div class="field">
+                    <label> Vendor Contact <span class="required">*</span> </label>
+
+                    <input
+                      pInputText
+                      formControlName="vendor_contact"
+                      maxlength="10"
+                      inputmode="numeric"
+                      (input)="onContactInput()"
+                      placeholder="Enter vendor contact"
+                      />
+
+                      @if (
+                        equipmentForm.get('vendor_contact')?.touched &&
+                        equipmentForm.get('vendor_contact')?.errors?.['required']
+                        ) {
+                        <small
+                          class="error"
+                          >
+                          Vendor contact is required.
+                        </small>
+                      }
+
+                      @if (
+                        equipmentForm.get('vendor_contact')?.touched &&
+                        equipmentForm.get('vendor_contact')?.errors?.['pattern']
+                        ) {
+                        <small
+                          class="error"
+                          >
+                          Enter a valid 10-digit mobile number.
+                        </small>
+                      }
+                    </div>
+                  </div>
+
+                  <!-- Row 4 -->
+                  <div class="form-grid">
+                    <!-- Price -->
+                    <div class="field">
+                      <label>
+                        Price Per Day
+                        <span class="required"> * </span>
+                      </label>
+
+                      <input
+                        pInputText
+                        type="number"
+                        min="0"
+                        formControlName="price_per_day"
+                        placeholder="Enter price"
+                        />
+
+                        @if (isInvalid('price_per_day')) {
+                          <small class="error">
+                            Price is required.
+                          </small>
+                        }
+                      </div>
+
+                      <!-- Quantity -->
+                      <div class="field">
+                        <label> Total Quantity <span class="required">*</span> </label>
+
+                        <input
+                          pInputText
+                          type="number"
+                          min="1"
+                          formControlName="total_quantity"
+                          placeholder="Enter quantity"
+                          />
+
+                          @if (isInvalid('total_quantity')) {
+                            <small class="error">
+                              Quantity must be at least 1.
+                            </small>
+                          }
+                        </div>
+
+                        <!-- Description -->
+                        <div class="field full-width">
+                          <label> Description </label>
+
+                          <textarea
+                            pTextarea
+                            rows="3"
+                            formControlName="description"
+                            placeholder="Enter description"
+                          ></textarea>
+                        </div>
+                      </div>
+                    </form>
+
+                    <!-- Footer -->
+                    <div class="dialog-footer">
+                      <button
+                        type="button"
+                        class="create-btn"
+                        (click)="isEditMode ? updateEquipment() : createEquipment()"
+                        [disabled]="equipmentForm.invalid || isCreatingEquipment"
+                        >
+                        @if (!isCreatingEquipment) {
+                          <span>
+                            {{ isEditMode ? "Update" : "Add" }}
+                          </span>
+                        }
+
+                        @if (isCreatingEquipment) {
+                          <span class="btn-loader">
+                            <i class="pi pi-spin pi-spinner"></i>
+                            {{ isEditMode ? "Updating..." : "Adding..." }}
+                          </span>
+                        }
+                      </button>
+                    </div>
+                  </p-dialog>

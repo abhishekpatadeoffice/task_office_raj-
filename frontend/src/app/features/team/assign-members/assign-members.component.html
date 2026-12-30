@@ -1,0 +1,272 @@
+<p-toast></p-toast>
+<div class="assign-container">
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <span class="back-arrow" (click)="goBack()">❮</span>
+    <h2>Assign team memeber</h2>
+
+    <!-- <button class="view-btn" (click)="goToViewEquipments()">View Equipments</button> -->
+  </div>
+
+  <div class="main-layout">
+    <!-- LEFT SECTION -->
+    <div class="event-banner">
+      <div class="event-left">
+        <div class="avatar">
+          {{ eventDetails?.event_name?.charAt(0) || 'E' }}
+        </div>
+
+        <div class="event-info">
+          <div class="title-row">
+            <h3>
+              {{ eventDetails?.event_name || 'Event Name' }}
+            </h3>
+
+            <!-- Date shifted here -->
+            <!-- <div class="event-dates">3 April - 4 April</div> -->
+          </div>
+
+          <p>{{ $safeNavigationMigration(eventDetails?.created_at) | date: 'd MMMM, y' }}</p>
+        </div>
+      </div>
+
+      <!-- triangles -->
+      <div class="triangles">
+        <div class="triangle triangle1"></div>
+        <div class="triangle triangle2"></div>
+      </div>
+    </div>
+
+    <div class="top-bar">
+      <div class="left-filters">
+        <!-- SCHEDULE DATE -->
+        <div class="filter-group">
+          <label>Schedule Date</label>
+          <p-select appendTo="body"
+            [options]="dateOptions"
+            [(ngModel)]="selectedDate"
+            placeholder="Select Date"
+            optionLabel="label"
+            optionValue="value"
+            (onChange)="onDateChange($event.value)"
+            [filter]="true"
+            filterBy="label"
+          ></p-select>
+        </div>
+
+        <!-- TEAM -->
+        <div class="filter-group">
+          <label>Team</label>
+          <p-select appendTo="body"
+            [options]="teamOptions"
+            [(ngModel)]="selectedTeam"
+            placeholder="Select Team"
+            optionLabel="label"
+            optionValue="value"
+            (onChange)="onTeamChange($event.value)"
+            [filter]="true"
+            filterBy="label"
+          ></p-select>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE ACTION BUTTONS -->
+      <div class="top-bar-actions">
+        <button
+          type="button"
+          class="btn-export btn-pdf"
+          (click)="downloadPdf()"
+          pTooltip="Export scheduled team roster as a printable PDF document"
+          tooltipPosition="bottom"
+          >
+          <i class="pi pi-file-pdf"></i>
+          <span>Export PDF</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn-export btn-excel"
+          (click)="downloadExcel()"
+          pTooltip="Download scheduled team details as an editable Excel sheet"
+          tooltipPosition="bottom"
+          >
+          <i class="pi pi-file-excel"></i>
+          <span>Export Excel</span>
+        </button>
+
+        <button
+          type="button"
+          class="new-btn"
+          (click)="showNewTeamModal = true"
+          pTooltip="Create a new team assignment for this schedule"
+          tooltipPosition="bottom"
+          >
+          <i class="pi pi-plus"></i>
+          <span>Create Team</span>
+        </button>
+      </div>
+    </div>
+
+    <app-common-table
+      [data]="allUsers"
+      [columns]="userColumns"
+      [loading]="loadingTable"
+      [statusField]="'status'"
+      [statusClasses]="userStatusClasses"
+      [showEdit]="true"
+      [showView]="false"
+      [showAssign]="false"
+      [showGroupPhoto]="true"
+      (edit)="editTeam($event)"
+      (groupPhoto)="markGroupPhoto($event)"
+      [searchText]="searchText"
+      >
+    </app-common-table>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="showNewTeamModal"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="client-dialog"
+  appendTo="body"
+  (onHide)="resetForm()"
+  >
+  <!-- Header -->
+  <ng-template pTemplate="header">
+    <!-- HEADER -->
+    <div class="dialog-header">
+      {{ isEditMode ? 'Edit Team' : 'Create Team' }}
+    </div>
+  </ng-template>
+
+  <form [formGroup]="teamForm">
+    <div class="form-container">
+      <div class="form-grid">
+        <!-- Schedule Date -->
+        <div class="field">
+          <label>Schedule Date <span>*</span></label>
+          <p-select appendTo="body"
+            [options]="dateOptions"
+            formControlName="schedule_id"
+            placeholder="Select Date"
+            optionLabel="label"
+            optionValue="value"
+            (onChange)="onScheduleChange($event.value)"
+            [filter]="true"
+            filterBy="label"
+          ></p-select>
+          @if (teamForm.get('schedule_id')?.invalid && teamForm.get('schedule_id')?.touched) {
+            <small
+              class="error-text"
+              >Event schedule is required</small
+              >
+            }
+          </div>
+
+          <!-- Skills Display -->
+          <div class="field">
+            <label>Required Skills</label>
+
+            <div class="skill-display">
+              @for (skill of requiredSkills; track skill) {
+                <span class="skill-chip">
+                  {{ skill.name }} ({{ skill.count }})
+                </span>
+              }
+
+              @if (!requiredSkills?.length) {
+                <span class="no-skill"> No skills mapped </span>
+              }
+            </div>
+          </div>
+
+          <!-- Team Name -->
+          <div class="field">
+            <label>Team Name <span>*</span></label>
+            <input pInputText formControlName="team_name" placeholder="Enter team name" />
+            @if (teamForm.get('team_name')?.invalid && teamForm.get('team_name')?.touched) {
+              <small
+                class="error-text"
+                >Team name is required</small
+                >
+              }
+            </div>
+
+            <!-- Departure Time -->
+            <!-- Departure Time -->
+            <div class="field">
+              <label>Departure Time</label>
+              <p-datepicker
+                formControlName="departure_time"
+                [timeOnly]="true"
+                hourFormat="24"
+                placeholder="Select Time"
+                appendTo="body"
+              ></p-datepicker>
+            </div>
+
+            <!-- Event Time -->
+            <div class="field">
+              <label>Event Time</label>
+              <p-datepicker
+                formControlName="event_time"
+                [timeOnly]="true"
+                hourFormat="24"
+                placeholder="Select Time"
+                appendTo="body"
+              ></p-datepicker>
+            </div>
+
+            <!-- Users -->
+            <div class="field full-width">
+              <label>Select Team Members <span>*</span></label>
+
+              <p-multiSelect
+                [options]="userOptions"
+                optionLabel="label"
+                optionValue="value"
+                formControlName="users"
+                placeholder="Select Users"
+                display="chip"
+                appendTo="body"
+                [filter]="true"
+                filterBy="label"
+              ></p-multiSelect>
+              @if (teamForm.get('users')?.invalid && teamForm.get('users')?.touched) {
+                <small
+                  class="error-text"
+                  >Select at least one user</small
+                  >
+                }
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- Footer -->
+        <div class="dialog-footer">
+          <!-- BUTTON -->
+          <button
+            class="create-btn"
+            (click)="isEditMode ? updateTeam() : createTeam()"
+            [disabled]="teamForm.invalid || loading"
+            >
+            @if (!loading) {
+              <span>
+                {{ isEditMode ? 'Update Team' : 'Create Team' }}
+              </span>
+            }
+
+            @if (loading) {
+              <span class="btn-loader">
+                <i class="pi pi-spin pi-spinner"></i>
+                {{ isEditMode ? 'Updating...' : 'Creating...' }}
+              </span>
+            }
+          </button>
+        </div>
+      </p-dialog>

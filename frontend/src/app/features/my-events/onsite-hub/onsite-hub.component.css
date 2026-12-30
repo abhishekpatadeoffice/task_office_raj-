@@ -1,0 +1,90 @@
+.progress {
+  margin-top: 22px;
+}
+
+.progress-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.progress-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.progress-head p {
+  margin: 2px 0 0;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 14px;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 92px;
+}
+
+.tile-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 20px;
+  background: var(--me-accent-soft);
+  color: var(--me-accent);
+}
+
+.tile-todo .tile-icon {
+  background: var(--me-accent);
+  color: #fff;
+}
+
+.tile-done .tile-icon {
+  background: #16a34a;
+  color: #fff;
+}
+
+.tile-done {
+  border-color: #bbf7d0;
+}
+
+.tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tile-title {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.tile-sub {
+  font-size: 12.5px;
+  color: var(--me-muted);
+  line-height: 1.4;
+}
+
+.tile-arrow {
+  color: #9ca3af;
+}
+
+@media (max-width: 480px) {
+  .hide-xs {
+    display: none;
+  }
+}

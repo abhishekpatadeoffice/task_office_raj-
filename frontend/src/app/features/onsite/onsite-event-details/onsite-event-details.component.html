@@ -1,0 +1,405 @@
+<div class="view-all-container">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="title-section">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>Event details</h2>
+    </div>
+    <!-- DROPDOWNS SECTION -->
+    <div class="filter-controls">
+      <!-- 1. SCHEDULE DATE DROPDOWN -->
+      <p-select appendTo="body"
+        [options]="dateOptions"
+        [(ngModel)]="selectedScheduleId"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Select Schedule Date"
+        (onChange)="onDateChange($event)"
+        styleClass="filter-dropdown"
+        [filter]="true"
+        filterBy="label"
+        >
+      </p-select>
+
+      <!-- 2. TEAM DROPDOWN -->
+      <p-select appendTo="body"
+        [options]="teamOptions"
+        [(ngModel)]="selectedTeamId"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Select Team"
+        (onChange)="onTeamChange($event)"
+        [disabled]="!teamOptions?.length"
+        styleClass="filter-dropdown"
+        [filter]="true"
+        filterBy="label"
+        >
+      </p-select>
+    </div>
+  </div>
+
+  <!-- EVENT BANNER -->
+  <div class="event-banner">
+    <div class="banner-left">
+      <div class="avatar">
+        {{ eventData?.title?.charAt(0) || 'E' }}
+      </div>
+
+      <div class="event-info">
+        <h2>{{ eventData?.title }}</h2>
+
+        <div class="event-meta">
+          <span><i class="pi pi-calendar"></i> {{ eventData?.date }}</span>
+          <span><i class="pi pi-map-marker"></i> {{ eventData?.location }}</span>
+          @if (eventData?.customer_name) {
+            <span><i class="pi pi-user"></i> {{ eventData?.customer_name }}</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <span class="status-badge">{{ eventData?.status }}</span>
+  </div>
+
+  <div class="onsite-wrapper">
+    <div class="page-header">
+      <h2 class="page-title"><i class="pi pi-map-marker"></i> Event Onsite Operation</h2>
+    </div>
+
+    <!-- TEAM CHECK-IN STATUS -->
+    <div class="card team-status">
+      <div class="card-header">
+        <h3 class="section-title"><i class="pi pi-users"></i> Team Assignment Status</h3>
+
+        <span class="status-pill"> {{ completedCount }}/{{ totalCount }} Accepted ✔ </span>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Member Name</th>
+              <th>Assignment Status</th>
+              <th>Group Photo Member</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of attendanceList; track item) {
+              <tr>
+                <td class="member">
+                  <img src="assets/images/man.png" alt="Member Avatar" />
+                  {{ item.name }}
+                </td>
+                <td>
+                  <span
+                  [ngClass]="{
+                    checked: item.assignment_status?.toLowerCase() === 'accepted',
+                    pending: item.assignment_status?.toLowerCase() !== 'accepted'
+                  }"
+                    >
+                    {{ item.assignment_status | titlecase }}
+                  </span>
+                </td>
+                <td>
+                  <span>{{ item.is_group_photo ? 'Yes ✔' : 'No' }}</span>
+                </td>
+              </tr>
+            }
+
+            <!-- EMPTY STATE -->
+            @if (!attendanceList?.length) {
+              <tr>
+                <td colspan="3" style="text-align: center">No members found</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE LOG (check-in / check-out records) -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="section-title"><i class="pi pi-map"></i> Attendance Log</h3>
+
+        <span class="status-pill status-pill-muted">{{ attendanceRecords?.length || 0 }} Records</span>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Type</th>
+              <th>Date &amp; Time</th>
+              <th>Location</th>
+              <th>Photo</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of attendanceRecords; track item) {
+              <tr>
+                <td class="member">
+                  <img src="assets/images/man.png" alt="Member Avatar" />
+                  {{ item.member_name }}
+                </td>
+                <td>
+                  <span
+                    class="type-pill"
+                  [ngClass]="{
+                    'check-in': item.type?.toLowerCase() === 'check-in',
+                    'check-out': item.type?.toLowerCase() === 'check-out'
+                  }"
+                    >
+                    <i
+                      class="pi"
+                      [ngClass]="item.type?.toLowerCase() === 'check-in' ? 'pi-sign-in' : 'pi-sign-out'"
+                    ></i>
+                    {{ item.type | titlecase }}
+                  </span>
+                </td>
+                <td>
+                  <div class="attendance-datetime">
+                    <span>{{ item.date | date: 'mediumDate' }}</span>
+                    <span class="attendance-time">{{ item.time }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="attendance-location">
+                    <i class="pi pi-map-marker"></i>
+                    {{ item.location }}@if (item.city) {
+                    , {{ item.city }}
+                  }
+                </span>
+              </td>
+              <td>
+                @if (item.photo) {
+                  <img
+                    [src]="item.photo"
+                    class="attendance-thumb"
+                    alt="Attendance photo"
+                    (click)="openImagePreview(item.photo)"
+                    />
+                } @else {
+                  —
+                }
+              </td>
+            </tr>
+          }
+
+          <!-- EMPTY STATE -->
+          @if (!attendanceRecords?.length) {
+            <tr>
+              <td colspan="5" style="text-align: center">No attendance records found</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- GRID SECTION -->
+  <div class="grid-two">
+    <!-- MEDIA / GROUP PHOTO -->
+    <div class="card media-card">
+      <div class="card-header">
+        <h3 class="section-title"><i class="pi pi-images"></i> Media Uploads</h3>
+
+        @if (groupPhotos?.length) {
+          <span class="status-pill status-pill-muted">
+            {{ groupPhotos.length }} Photo{{ groupPhotos.length > 1 ? 's' : '' }}
+          </span>
+        }
+      </div>
+
+      @if (groupPhotos?.length) {
+        <div class="media-gallery">
+          @for (photo of groupPhotos; track photo) {
+            <div
+              class="media-thumb"
+              (click)="openImagePreview(photo.file_url)"
+              >
+              <img [src]="photo.file_url" alt="Event media" />
+              <div class="media-thumb-overlay">
+                <i class="pi pi-search-plus"></i>
+              </div>
+              <div class="media-thumb-info">
+                <span class="media-thumb-location">
+                  <i class="pi pi-map-marker"></i>
+                  {{ photo.geo_location || photo.file_name || 'Untitled' }}
+                </span>
+                <span class="media-thumb-time">{{ photo.captured_at | date: 'short' }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (!groupPhotos?.length) {
+        <div class="media-empty">
+          <i class="pi pi-image"></i>
+          <span>No media available</span>
+        </div>
+      }
+
+      <!-- IMAGE MODAL (shared by Media Uploads + Attendance Log photos) -->
+      @if (showImage) {
+        <div class="image-modal">
+          <span class="close-btn" (click)="closeImage()">×</span>
+          <img class="full-image" [src]="previewImageUrl" />
+        </div>
+      }
+    </div>
+
+    <!-- DELIVERABLES -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="section-title"><i class="pi pi-check-square"></i> Onsite Deliverables</h3>
+
+        <span class="progress">
+          {{ completedDeliverables }}/{{ totalDeliverables }} Completed
+        </span>
+      </div>
+
+      <div class="deliverables">
+        @for (item of deliverablesList; track item) {
+          <div
+            class="task"
+            [ngClass]="{ completed: item.status === 'completed' }"
+            >
+            <div class="task-left">
+              <span class="task-title">{{ item.name }} ({{ item.category }})</span>
+              @if (item.status === 'completed') {
+                <div class="meta success">
+                  ✔ Completed • {{ item.completed_at | date: 'mediumDate' }}
+                </div>
+              }
+              @if (item.status === 'pending') {
+                <div class="meta pending">⏳ Pending</div>
+              }
+            </div>
+            <input type="checkbox" [checked]="item.status === 'completed'" disabled />
+          </div>
+        }
+
+        @if (!deliverablesList?.length) {
+          <div style="padding: 20px 0; text-align: center; color: #888;">
+            No deliverables found
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EQUIPMENT TRACKING -->
+<div class="equipment-card">
+  <div class="equipment-header">
+    <h3 class="section-title"><i class="pi pi-camera"></i> Equipment Tracking</h3>
+
+    <div class="progress-badge">{{ activeEquipmentCount }}/{{ totalEquipmentCount }} Assigned</div>
+  </div>
+
+  @for (item of equipmentList; track item) {
+    <div class="equipment-row">
+      <div class="camera-info">
+        <div class="camera-icon">
+          <i class="pi pi-camera"></i>
+        </div>
+        <div>
+          <div class="camera-name">{{ item.name }}</div>
+          <div class="camera-type">S/N: {{ item.serial_no || '-' }}</div>
+        </div>
+      </div>
+      <div class="status-block">
+        <div class="status-title">Assigned To</div>
+        <div class="status-sub">{{ item.assigned_user }}</div>
+      </div>
+      <div class="dashed-line"></div>
+      <div class="status-block">
+        <div class="status-title">Qty</div>
+        <div class="status-sub">{{ item.qty }}</div>
+      </div>
+      <div class="dashed-line"></div>
+      <div class="status-block">
+        <div class="status-title">Status</div>
+        <div class="status-sub">{{ item.status }}</div>
+      </div>
+    </div>
+  }
+
+  @if (!equipmentList?.length) {
+    <div style="padding: 20px 0; text-align: center; color: #888;">
+      No equipment assigned
+    </div>
+  }
+</div>
+
+<!-- DATA TRANSFER -->
+<div class="chip-transfer-card">
+  <div class="card-header">
+    <h3 class="section-title"><i class="pi pi-cloud-upload"></i> Data Transfer Logs</h3>
+
+    <div class="progress-badge">
+      {{ dataTransferList?.length || 0 }} Records
+      <i class="pi pi-check-circle"></i>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Equipment</th>
+          <th>Assigned To</th>
+          <th>Data Type</th>
+          <th>Size</th>
+          <th>Status</th>
+          <th>Stages</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (item of dataTransferList; track item) {
+          <tr>
+            <td>
+              <div class="equipment-cell">
+                <span class="equipment-cell-name">{{ item.equipment_name }}</span>
+                <span class="equipment-cell-serial">S/N: {{ item.serial_no || '-' }}</span>
+              </div>
+            </td>
+            <td>{{ item.assigned_user_name || '-' }}</td>
+            <td>{{ item.data_type }}</td>
+            <td>{{ formatDataSize(item.data_size_gb) }}</td>
+            <td>
+              <span
+                class="status-pill"
+                [ngClass]="{
+                  'status-pill-success': item.transfer_status?.toLowerCase() === 'completed',
+                  'status-pill-pending': item.transfer_status?.toLowerCase() !== 'completed'
+                }"
+                >
+                {{ item.transfer_status }}
+              </span>
+            </td>
+            <td>
+              <span class="stages-badge">{{ item.stagesLabel }}</span>
+            </td>
+            <td>{{ item.remarks || '-' }}</td>
+          </tr>
+        }
+
+        <!-- EMPTY STATE -->
+        @if (!dataTransferList?.length) {
+          <tr>
+            <td colspan="7" style="text-align: center">No transfer data available</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>

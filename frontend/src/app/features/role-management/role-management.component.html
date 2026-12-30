@@ -1,0 +1,118 @@
+<p-toast position="top-right"></p-toast>
+<div class="container">
+  <div class="overview-section">
+    <!-- Left Side -->
+    <div class="overview-text">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>Role Management</h2>
+      <span>Manage system roles</span>
+    </div>
+  </div>
+
+  <div class="enquiry-container">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <input
+        type="text"
+        placeholder="🔍 Search Roles"
+        class="search-box"
+        [(ngModel)]="searchText"
+        (input)="onSearch()"
+        />
+
+        <div class="actions">
+          <button class="new-btn" (click)="openNewRoleForm()">
+            <i class="pi pi-plus" style="color: white; font-size: 12px"></i>
+            New Role
+          </button>
+        </div>
+      </div>
+
+      <app-common-table
+        [data]="roles"
+        [columns]="roleColumns"
+        [loading]="loadingTable"
+        [statusField]="'status_display'"
+        [statusClasses]="roleStatusClasses"
+        [showEdit]="true"
+        [searchText]="searchText"
+        [rows]="pageSize"
+        [totalRecords]="totalRecords"
+        [first]="(currentPage - 1) * pageSize"
+        [lazy]="true"
+        (pageChange)="onPageChange($event)"
+        (edit)="openEditDialogue($event.role_id)"
+        >
+      </app-common-table>
+    </div>
+  </div>
+
+  <p-dialog
+    [(visible)]="showNewRoleModal"
+    [modal]="true"
+    [closable]="true"
+    [draggable]="false"
+    [resizable]="false"
+    styleClass="client-dialog"
+    appendTo="body"
+    (onHide)="resetForm()"
+    >
+    <!-- Header -->
+    <ng-template pTemplate="header">
+      <div class="dialog-header">
+        {{ isEditMode ? 'Edit Role' : 'Create New Role' }}
+      </div>
+    </ng-template>
+
+    <form [formGroup]="roleForm">
+      <div class="form-container">
+        <!-- ROW 1 -->
+        <div class="form-grid">
+          <div class="field">
+            <label>Role name <span>*</span></label>
+            <input pInputText formControlName="role_name" placeholder="Enter Role name" />
+            @if (roleForm.get('role_name')?.invalid && roleForm.get('role_name')?.touched) {
+              <small
+                class="error-text"
+                >Role name is required</small
+                >
+            }
+          </div>
+
+          <!-- <div class="field">
+          <label>Status</label>
+          <p-select
+            [options]="statuses"
+            formControlName="status"
+            placeholder="Select status"
+            appendTo="body"
+            styleClass="custom-dropdown"
+            >
+          </p-select>
+        </div> -->
+      </div>
+    </div>
+  </form>
+
+  <!-- Footer -->
+  <div class="dialog-footer">
+    <button
+      class="create-btn"
+      (click)="isEditMode ? updateRole() : createRole()"
+      [disabled]="roleForm.invalid || loading"
+      >
+      @if (!loading) {
+        <span>
+          {{ isEditMode ? 'Update Role' : 'Create Role' }}
+        </span>
+      }
+
+      @if (loading) {
+        <span class="btn-loader">
+          <i class="pi pi-spin pi-spinner"></i>
+          {{ isEditMode ? 'Updating...' : 'Creating...' }}
+        </span>
+      }
+    </button>
+  </div>
+</p-dialog>

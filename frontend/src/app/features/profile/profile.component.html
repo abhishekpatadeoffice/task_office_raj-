@@ -1,0 +1,133 @@
+<div class="profile-container">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="title-section">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>My Profile</h2>
+    </div>
+
+    <button type="button" class="me-btn me-btn-danger" (click)="confirmLogout = true">
+      <i class="pi pi-sign-out"></i> Log out
+    </button>
+  </div>
+
+  <!-- LOADING STATE -->
+  @if (loading) {
+    <div class="loading-state">
+      <i class="pi pi-spin pi-spinner"></i>
+      <span>Loading profile...</span>
+    </div>
+  }
+
+  @if (!loading) {
+    <!-- PROFILE BANNER -->
+    <div class="profile-banner">
+      <div class="banner-left">
+        <div class="avatar">{{ getInitials(profile.fullName) }}</div>
+        <div class="profile-info">
+          <h2>{{ profile.title }} {{ profile.fullName }}</h2>
+          <div class="profile-meta">
+            <span><i class="pi pi-briefcase"></i> {{ profile.role }}</span>
+            <span><i class="pi pi-building"></i> {{ profile.department }}</span>
+            <span><i class="pi pi-user"></i> {{ profile.userName }}</span>
+          </div>
+        </div>
+      </div>
+      <span class="status-badge" [ngClass]="{ inactive: !profile.isActive }">
+        {{ profile.isActive ? 'Active' : 'Inactive' }}
+      </span>
+    </div>
+    <!-- INFO GRID -->
+    <div class="info-grid">
+      <!-- CONTACT INFORMATION -->
+      <div class="card">
+        <h3 class="section-title"><i class="pi pi-phone"></i> Contact Information</h3>
+        <div class="detail-row">
+          <span class="detail-label">Email</span>
+          <span class="detail-value">{{ profile.email }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Phone Number</span>
+          <span class="detail-value">{{ profile.phoneNumber }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">WhatsApp Number</span>
+          <span class="detail-value">{{ profile.whatsappNumber }}</span>
+        </div>
+      </div>
+      <!-- EMPLOYMENT DETAILS -->
+      <div class="card">
+        <h3 class="section-title"><i class="pi pi-id-card"></i> Employment Details</h3>
+        <div class="detail-row">
+          <span class="detail-label">Role</span>
+          <span class="detail-value">{{ profile.role }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Department</span>
+          <span class="detail-value">{{ profile.department }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Reporting Manager</span>
+          <span class="detail-value">{{ profile.reportingManager }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Employment Type</span>
+          <span class="detail-value">{{ profile.employmentType }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Joining Date</span>
+          <span class="detail-value">{{ profile.joiningDate ? (profile.joiningDate | date: 'mediumDate') : '-' }}</span>
+        </div>
+      </div>
+      <!-- ADDRESS -->
+      <div class="card">
+        <h3 class="section-title"><i class="pi pi-map-marker"></i> Address</h3>
+        <div class="detail-row">
+          <span class="detail-label">Current Address</span>
+          <span class="detail-value">{{ profile.currentAddress }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">City</span>
+          <span class="detail-value">{{ profile.city }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Permanent Address</span>
+          <span class="detail-value">{{ profile.permanentAddress }}</span>
+        </div>
+      </div>
+      <!-- SKILLSETS -->
+      <div class="card">
+        <h3 class="section-title"><i class="pi pi-star"></i> Skillsets</h3>
+        @if (skillsets?.length) {
+          <div class="skill-chips">
+            @for (skill of skillsets; track skill) {
+              <span class="skill-chip">{{ skill.name }}</span>
+            }
+          </div>
+        } @else {
+          <div class="empty-note">No skillsets assigned</div>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Logout confirmation (UAT D-27: logout should not happen on a single tap) -->
+@if (confirmLogout) {
+  <me-modal
+    title="Log out?"
+    subtitle="You will need to sign in again to continue."
+    [locked]="loggingOut"
+    (closed)="confirmLogout = false"
+    >
+    <div class="me-modal-footer">
+      <button type="button" class="me-btn me-btn-outline" [disabled]="loggingOut" (click)="confirmLogout = false">
+        Cancel
+      </button>
+      <button type="button" class="me-btn me-btn-primary" [disabled]="loggingOut" (click)="logout()">
+        <i class="pi" [ngClass]="loggingOut ? 'pi-spin pi-spinner' : 'pi-sign-out'"></i>
+        Log out
+      </button>
+    </div>
+  </me-modal>
+}

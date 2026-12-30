@@ -1,0 +1,666 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="au-page">
+  <!-- ================= 1. Header + Filters ================= -->
+  <div class="au-header-card">
+    <div class="au-header-row">
+      <div class="au-header-title-group">
+        <div class="au-header-icon"><i class="pi pi-chart-bar"></i></div>
+        <div class="au-header-text">
+          <h1>Application Usage</h1>
+          <p>Understand how users are using the application.</p>
+        </div>
+      </div>
+
+      <div class="au-header-actions">
+        <div class="au-last-updated">
+          <span>Last updated:</span>
+          <strong>{{ lastUpdatedDisplay }}</strong>
+        </div>
+
+        <button type="button" class="au-mobile-filter-toggle" (click)="showMobileFilters = !showMobileFilters">
+          <i class="pi pi-filter"></i>
+          Filters
+        </button>
+
+        <button type="button" class="au-refresh-btn" [disabled]="isAnyLoading" (click)="refreshAll()">
+          <i class="pi" [ngClass]="isAnyLoading ? 'pi-spin pi-spinner' : 'pi-refresh'"></i>
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <div class="au-filters" [class.au-filters-open]="showMobileFilters">
+      <div class="au-filter-chip">
+        <span class="au-filter-chip-icon"><i class="pi pi-calendar"></i></span>
+        <div class="au-filter-chip-body">
+          <span class="au-filter-chip-label">Date Range</span>
+          <p-select
+            [options]="dateRangeOptions"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="selectedDatePreset"
+            appendTo="body"
+            styleClass="au-chip-dropdown"
+            (onChange)="onDatePresetChange()"
+          ></p-select>
+        </div>
+      </div>
+
+      @if (selectedDatePreset === 'custom') {
+        <div class="au-filter-chip">
+          <span class="au-filter-chip-icon"><i class="pi pi-calendar-minus"></i></span>
+          <div class="au-filter-chip-body">
+            <span class="au-filter-chip-label">From</span>
+            <p-datepicker
+              [(ngModel)]="dateFrom"
+              [showIcon]="false"
+              [readonlyInput]="true"
+              [maxDate]="dateTo || today"
+              dateFormat="M dd, yy"
+              appendTo="body"
+              styleClass="au-chip-calendar"
+              (onSelect)="onCustomDateChange()"
+            ></p-datepicker>
+          </div>
+          <i class="pi pi-chevron-down au-filter-chip-chevron"></i>
+        </div>
+        <div class="au-filter-chip">
+          <span class="au-filter-chip-icon"><i class="pi pi-calendar-plus"></i></span>
+          <div class="au-filter-chip-body">
+            <span class="au-filter-chip-label">To</span>
+            <p-datepicker
+              [(ngModel)]="dateTo"
+              [showIcon]="false"
+              [readonlyInput]="true"
+              [minDate]="dateFrom ?? undefined"
+              [maxDate]="today"
+              dateFormat="M dd, yy"
+              appendTo="body"
+              styleClass="au-chip-calendar"
+              (onSelect)="onCustomDateChange()"
+            ></p-datepicker>
+          </div>
+          <i class="pi pi-chevron-down au-filter-chip-chevron"></i>
+        </div>
+      }
+
+      <div class="au-filter-chip">
+        <span class="au-filter-chip-icon"><i class="pi pi-mobile"></i></span>
+        <div class="au-filter-chip-body">
+          <span class="au-filter-chip-label">Platform</span>
+          <p-select
+            [options]="platformFilterOptions"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="selectedPlatform"
+            placeholder="All Platforms"
+            appendTo="body"
+            styleClass="au-chip-dropdown"
+            (onChange)="onPlatformChange()"
+          ></p-select>
+        </div>
+      </div>
+
+      <div class="au-filter-chip">
+        <span class="au-filter-chip-icon"><i class="pi pi-user"></i></span>
+        <div class="au-filter-chip-body">
+          <span class="au-filter-chip-label">User</span>
+          <p-select
+            [options]="userFilterOptions"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="selectedUserId"
+            placeholder="All Users"
+            [showClear]="true"
+            [filter]="true"
+            filterBy="label"
+            appendTo="body"
+            styleClass="au-chip-dropdown"
+            (onChange)="onUserFilterChange()"
+            (onClear)="clearUserFilter()"
+          ></p-select>
+        </div>
+      </div>
+
+      @if (selectedUserId !== null && selectedUserId !== undefined) {
+        <button
+          type="button"
+          class="au-link-btn"
+          (click)="openSelectedUserDetail()"
+          >
+          <i class="pi pi-id-card"></i>
+          View {{ selectedUserLabel || 'user' }}'s usage
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (appUsageError) {
+    <div class="au-inline-error au-inline-error-block">
+      <i class="pi pi-exclamation-triangle"></i>
+      <div class="au-inline-error-text">
+        <strong>Usage information is unavailable</strong>
+        <p>{{ appUsageError }}</p>
+      </div>
+      <button type="button" class="au-retry-btn" (click)="fetchAppUsageDashboard()">Try again</button>
+    </div>
+  }
+
+  <!-- ================= 2. KPI Cards ================= -->
+  <div class="au-kpi-grid">
+    <!-- Always the same 4 cards: each shows a loading skeleton until the data
+         arrives, so no placeholder card can be left behind next to real ones. -->
+    @for (kpi of kpiCards; track kpi.label) {
+      @if (kpisReady) {
+        <div class="au-kpi-card">
+          <div class="au-kpi-icon" [ngClass]="kpi.color">
+            <i class="pi" [ngClass]="kpi.icon"></i>
+          </div>
+          <div class="au-kpi-body">
+            <span class="au-kpi-label">{{ kpi.label }}</span>
+            <span class="au-kpi-value">{{ kpi.value }}</span>
+            <span class="au-kpi-subtitle">{{ kpi.subtitle }}</span>
+          </div>
+          <div class="au-kpi-graphic" [ngClass]="kpi.color">
+            <i class="pi" [ngClass]="kpi.icon"></i>
+          </div>
+        </div>
+      } @else {
+        <div class="au-kpi-card au-skeleton-card">
+          <div class="au-skeleton au-skeleton-icon"></div>
+          <div class="au-skeleton-body">
+            <div class="au-skeleton au-skeleton-line" style="width: 65%"></div>
+            <div class="au-skeleton au-skeleton-line au-skeleton-value" style="width: 40%"></div>
+            <div class="au-skeleton au-skeleton-line" style="width: 80%"></div>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- ================= 3. Application Activity + 4. How Users Access ================= -->
+  <div class="au-row au-row-2col">
+    <div class="au-card au-card-hero">
+      <div class="au-card-header">
+        <div class="au-card-header-left">
+          <span class="au-card-icon-badge"><i class="pi pi-chart-line"></i></span>
+          <div class="au-card-header-titles">
+            <h3>Application Activity</h3>
+            <p class="au-card-subtitle">Application usage over the selected period</p>
+          </div>
+        </div>
+      </div>
+      <div class="au-card-body">
+        @if (appUsageLoading && !activityHasData) {
+          <div class="au-skeleton au-skeleton-chart"></div>
+        }
+        @if (activityHasData) {
+          <div echarts [options]="activityChartOption" class="au-chart-area"></div>
+        }
+        @if (!appUsageLoading && !activityHasData) {
+          <div class="au-empty-state au-empty-state-rich">
+            <div class="au-empty-illustration"><i class="pi pi-chart-line"></i></div>
+            <span class="au-empty-title">No activity in this period</span>
+            <span class="au-empty-subtitle">Try a wider date range or a different platform.</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="au-card">
+      <div class="au-card-header">
+        <div class="au-card-header-left">
+          <span class="au-card-icon-badge"><i class="pi pi-mobile"></i></span>
+          <div class="au-card-header-titles">
+            <h3>How Users Access the Application</h3>
+            <p class="au-card-subtitle">Users by platform</p>
+          </div>
+        </div>
+      </div>
+      <div class="au-card-body au-card-body-centered">
+        @if (appUsageLoading && !platform.total) {
+          <div class="au-skeleton au-skeleton-donut"></div>
+        }
+        @if (platform.total > 0) {
+          <div class="au-donut-row">
+            <div echarts [options]="platform.chartOption" class="au-donut-chart"></div>
+            <div class="au-legend-list">
+              @for (item of platform.legend; track item) {
+                <div class="au-legend-row">
+                  <span class="au-legend-dot" [style.background]="item.color"></span>
+                  <span class="au-legend-label">{{ item.label }}</span>
+                  <span class="au-legend-value">{{ plural(item.value, 'user') }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+        @if (!appUsageLoading && !platform.total) {
+          <div class="au-empty-state">
+            <i class="pi pi-mobile"></i>
+            <span>No platform information for this period</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 5. Most Used Areas + 7. Activity Status / 8. Low Usage ================= -->
+  <div class="au-row au-row-2col">
+    <div class="au-card au-card-hero">
+      <div class="au-card-header">
+        <div class="au-card-header-left">
+          <span class="au-card-icon-badge"><i class="pi pi-th-large"></i></span>
+          <div class="au-card-header-titles">
+            <h3>Most Used Application Areas</h3>
+            <p class="au-card-subtitle">Application modules users interacted with most</p>
+          </div>
+        </div>
+      </div>
+      <div class="au-card-body">
+        @if (appUsageLoading && !appAreas.length) {
+          <div class="au-skeleton au-skeleton-chart"></div>
+        }
+        @if (appAreas.length) {
+          <div
+            echarts
+            [options]="appAreasChartOption"
+            class="au-chart-area au-chart-bars"
+            [style.height.px]="(appAreas.length > 8 ? 8 : appAreas.length) * 40 + 16"
+          ></div>
+        }
+        @if (!appUsageLoading && !appAreas.length) {
+          <div class="au-empty-state au-empty-state-rich">
+            <div class="au-empty-illustration"><i class="pi pi-th-large"></i></div>
+            <span class="au-empty-title">No application area usage yet</span>
+            <span class="au-empty-subtitle">Areas users work in will appear here once activity is recorded.</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="au-stack">
+      <!-- 7. User Activity Status -->
+      <div class="au-card">
+        <div class="au-card-header">
+          <div class="au-card-header-left">
+            <span class="au-card-icon-badge"><i class="pi pi-circle"></i></span>
+            <div class="au-card-header-titles">
+              <h3>User Activity Status</h3>
+            </div>
+          </div>
+        </div>
+        <div class="au-card-body">
+          @if (statusSummary; as s) {
+            @if (statusTotal > 0) {
+              <div class="au-status-bar">
+                <span class="au-seg au-seg-active" [style.width.%]="statusPct(s.active)"></span>
+                <span class="au-seg au-seg-recent" [style.width.%]="statusPct(s.recent)"></span>
+                <span class="au-seg au-seg-inactive" [style.width.%]="statusPct(s.inactive)"></span>
+              </div>
+            }
+            <div class="au-status-list">
+              <div class="au-status-item">
+                <span class="au-status-dot-lg au-dot-active"></span>
+                <span class="au-status-item-label">Active Now</span>
+                <span class="au-status-item-value">{{ s.active }}</span>
+              </div>
+              <div class="au-status-item">
+                <span class="au-status-dot-lg au-dot-recent"></span>
+                <span class="au-status-item-label">Recently Active</span>
+                <span class="au-status-item-value">{{ s.recent }}</span>
+              </div>
+              <div class="au-status-item">
+                <span class="au-status-dot-lg au-dot-inactive"></span>
+                <span class="au-status-item-label">Inactive</span>
+                <span class="au-status-item-value">{{ s.inactive }}</span>
+              </div>
+            </div>
+          } @else {
+            @if (isAnyLoading) {
+              <div class="au-skeleton au-skeleton-line" style="height: 64px"></div>
+            }
+            @if (!isAnyLoading) {
+              <div class="au-empty-state au-empty-compact">
+                <span>No user activity to summarise</span>
+              </div>
+            }
+          }
+        </div>
+      </div>
+
+      <!-- 8. Areas With Low Usage -->
+      <div class="au-card">
+        <div class="au-card-header">
+          <div class="au-card-header-left">
+            <span class="au-card-icon-badge au-badge-amber"><i class="pi pi-arrow-down-right"></i></span>
+            <div class="au-card-header-titles">
+              <h3>Areas With Low Usage</h3>
+              <p class="au-card-subtitle">Modules that may need attention or training</p>
+            </div>
+          </div>
+        </div>
+        <div class="au-card-body">
+          @if (lowUsageAreas.length) {
+            <ul class="au-low-list">
+              @for (a of lowUsageAreas; track trackByName($index, a)) {
+                <li>
+                  <span class="au-low-name">{{ a.name }}</span>
+                  @if (a.users !== null) {
+                    <span class="au-low-value">{{ plural(a.users, 'user') }}</span>
+                  }
+                  @if (a.users === null) {
+                    <span class="au-low-value">{{ activitiesLabel(a.activities) }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            @if (appUsageLoading) {
+              <div class="au-skeleton au-skeleton-line" style="height: 64px"></div>
+            }
+            @if (!appUsageLoading) {
+              <div class="au-empty-state au-empty-compact">
+                <span>No low-usage areas to show</span>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 6. User Activity ================= -->
+  <div class="au-card au-card-full">
+    <div class="au-card-header">
+      <div class="au-card-header-left">
+        <span class="au-card-icon-badge"><i class="pi pi-users"></i></span>
+        <div class="au-card-header-titles">
+          <h3>User Activity</h3>
+          <p class="au-card-subtitle">Select a user to see how they use the application</p>
+        </div>
+      </div>
+      @if (userActivity.length) {
+        <span class="au-count-pill">{{ plural(userActivity.length, 'user') }}</span>
+      }
+    </div>
+
+    @if (sessionsError && !userActivity.length) {
+      <div class="au-inline-error">
+        <i class="pi pi-exclamation-triangle"></i>
+        {{ sessionsError }}
+        <button type="button" class="au-retry-btn au-retry-inline" (click)="fetchActiveSessions()">Try again</button>
+      </div>
+    }
+
+    <div class="au-card-body">
+      @if (userActivity.length) {
+        <div class="au-table-wrapper">
+          <table class="au-table au-table-clickable">
+            <thead>
+              <tr>
+                <th>
+                  <button type="button" class="au-sort-btn" (click)="sortBy('name')">User <i class="pi" [ngClass]="sortIcon('name')"></i></button>
+                </th>
+                <th>
+                  <button type="button" class="au-sort-btn" (click)="sortBy('department')">Department <i class="pi" [ngClass]="sortIcon('department')"></i></button>
+                </th>
+                <th>
+                  <button type="button" class="au-sort-btn" (click)="sortBy('role')">Role <i class="pi" [ngClass]="sortIcon('role')"></i></button>
+                </th>
+                <th>
+                  <button type="button" class="au-sort-btn" (click)="sortBy('lastActiveAt')">Last Active <i class="pi" [ngClass]="sortIcon('lastActiveAt')"></i></button>
+                </th>
+                <th class="au-th-num">
+                  <button type="button" class="au-sort-btn" (click)="sortBy('sessions')">Sessions <i class="pi" [ngClass]="sortIcon('sessions')"></i></button>
+                </th>
+                <th>
+                  <button type="button" class="au-sort-btn" (click)="sortBy('status')">Activity Status <i class="pi" [ngClass]="sortIcon('status')"></i></button>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of userActivity; track trackByUser($index, u)) {
+                <tr
+                  tabindex="0"
+                  role="button"
+                  [attr.aria-label]="'View usage details for ' + u.name"
+                  (click)="openUserDetail(u)"
+                  (keydown.enter)="openUserDetail(u)"
+                  >
+                  <td>
+                    <div class="au-user-cell">
+                      <span class="au-user-avatar-sm">{{ initials(u.name) }}</span>
+                      <span class="au-user-cell-text">
+                        <span class="au-user-name">{{ u.name }}</span>
+                        @if (u.email) {
+                          <span class="au-user-email">{{ u.email }}</span>
+                        }
+                      </span>
+                    </div>
+                  </td>
+                  <td [class.au-table-muted]="!u.department">{{ u.department || '—' }}</td>
+                  <td [class.au-table-muted]="!u.role">{{ u.role || '—' }}</td>
+                  <td [title]="formatDateTime(u.lastActiveAt)">{{ formatLastActive(u.lastActiveAt) }}</td>
+                  <td class="au-td-num">{{ u.sessions }}</td>
+                  <td>
+                    <span class="au-status-badge" [ngClass]="'au-status-' + u.status">
+                      <span class="au-status-dot"></span>
+                      {{ statusLabel(u.status) }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        @if (isAnyLoading) {
+          <div class="au-table-skeleton">
+            @for (i of [1, 2, 3, 4]; track i) {
+              <div class="au-skeleton au-skeleton-line" style="height: 36px"></div>
+            }
+          </div>
+        }
+        @if (!isAnyLoading && !sessionsError) {
+          <div class="au-empty-state au-empty-state-rich">
+            <div class="au-empty-illustration"><i class="pi pi-users"></i></div>
+            <span class="au-empty-title">No users were active in this period</span>
+            <span class="au-empty-subtitle">Try a wider date range or clear the platform/user filters.</span>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- ================= 10. Technical Details (collapsed) ================= -->
+  <div class="au-card au-card-full au-tech-card">
+    <button
+      type="button"
+      class="au-tech-toggle"
+      [attr.aria-expanded]="showTechnical"
+      (click)="showTechnical = !showTechnical"
+      >
+      <span class="au-card-icon-badge au-badge-slate"><i class="pi pi-cog"></i></span>
+      <span class="au-tech-toggle-text">
+        <strong>Technical Details</strong>
+        <small>For administrators and developers</small>
+      </span>
+      <i class="pi au-tech-chevron" [ngClass]="showTechnical ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+    </button>
+
+    @if (showTechnical) {
+      <div class="au-card-body">
+        <ng-container *ngTemplateOutlet="technicalTpl; context: { $implicit: technical }"></ng-container>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- ================= 9. User Usage Detail drawer ================= -->
+<p-drawer
+  [(visible)]="detailVisible"
+  position="right"
+  [blockScroll]="true"
+  styleClass="au-detail-drawer"
+  (onHide)="onDetailHide()"
+  >
+  <ng-template pTemplate="header">
+    <h2 class="au-drawer-title">{{ detailTitle }}</h2>
+  </ng-template>
+
+  <div class="au-drawer-body">
+    @if (userDetailLoading && !userDetail) {
+      <div class="au-user-skeleton">
+        <div class="au-skeleton au-skeleton-line" style="width: 50%; height: 22px"></div>
+        <div class="au-skeleton au-skeleton-line" style="width: 30%; height: 14px"></div>
+        <div class="au-skeleton au-skeleton-chart" style="height: 120px"></div>
+        <div class="au-skeleton au-skeleton-chart"></div>
+      </div>
+    }
+
+    @if (userDetailError) {
+      <div class="au-inline-error au-inline-error-block">
+        <i class="pi pi-exclamation-triangle"></i>
+        <div class="au-inline-error-text">
+          <strong>Usage details are unavailable</strong>
+          <p>{{ userDetailError }}</p>
+        </div>
+        <button type="button" class="au-retry-btn" (click)="fetchUserUsageDetail()">Try again</button>
+      </div>
+    }
+
+    @if (userDetail; as d) {
+      <div class="au-user-profile">
+        <div class="au-user-avatar">{{ initials(d.name) }}</div>
+        <div class="au-user-profile-info">
+          <h4>{{ d.name }}</h4>
+          @if (d.email) {
+            <p>{{ d.email }}</p>
+          }
+          <span class="au-status-badge" [ngClass]="'au-status-' + d.status">
+            <span class="au-status-dot"></span>
+            {{ statusLabel(d.status) }}
+          </span>
+        </div>
+      </div>
+      <dl class="au-detail-grid">
+        <div><dt>Department</dt><dd>{{ d.department || '—' }}</dd></div>
+        <div><dt>Role</dt><dd>{{ d.role || '—' }}</dd></div>
+        <div><dt>Current Status</dt><dd>{{ statusLabel(d.status) }}</dd></div>
+        <div><dt>Last Active</dt><dd [title]="formatDateTime(d.lastActiveAt)">{{ formatLastActive(d.lastActiveAt) }}</dd></div>
+        <div><dt>Total Sessions</dt><dd class="au-dd-strong">{{ d.totalSessions }}</dd></div>
+        <div><dt>Total Activities</dt><dd class="au-dd-strong">{{ d.totalActivities ?? '—' }}</dd></div>
+        <div><dt>First Used</dt><dd>{{ d.firstUsed ? formatDateTime(d.firstUsed) : 'No activity' }}</dd></div>
+        <div><dt>Last Used</dt><dd>{{ d.lastUsed ? formatDateTime(d.lastUsed) : 'No activity' }}</dd></div>
+      </dl>
+      <section class="au-drawer-section">
+        <h3><i class="pi pi-chart-line"></i> Activity Trend</h3>
+        @if (d.trendHasData) {
+          <div echarts [options]="d.trendChartOption" class="au-chart-area au-chart-area-sm"></div>
+        } @else {
+          <div class="au-empty-state au-empty-compact"><span>No activity recorded in this period</span></div>
+        }
+      </section>
+      <section class="au-drawer-section">
+        <h3><i class="pi pi-th-large"></i> Application Areas Used</h3>
+        @if (d.areas.length) {
+          <div class="au-area-list">
+            @for (a of d.areas; track trackByName($index, a)) {
+              <div class="au-area-row">
+                <div class="au-area-top">
+                  <span class="au-area-name">{{ a.name }}</span>
+                  <span class="au-area-count">
+                    {{ a.activities !== null ? activitiesLabel(a.activities) : plural(a.users, 'user') }}
+                  </span>
+                </div>
+                <div class="au-endpoint-bar-track">
+                  <div
+                    class="au-endpoint-bar-fill"
+                    [style.width.%]="((a.activities ?? a.users ?? 0) / maxAreaActivities(d.areas)) * 100"
+                  ></div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="au-empty-state au-empty-compact"><span>No application areas used in this period</span></div>
+        }
+      </section>
+      @if (d.platform.total > 0) {
+        <section class="au-drawer-section">
+          <h3><i class="pi pi-mobile"></i> Platforms Used</h3>
+          <div class="au-legend-list au-legend-inline">
+            @for (item of d.platform.legend; track item) {
+              <div class="au-legend-row">
+                <span class="au-legend-dot" [style.background]="item.color"></span>
+                <span class="au-legend-label">{{ item.label }}</span>
+                <span class="au-legend-value">{{ plural(item.value, 'session') }}</span>
+              </div>
+            }
+          </div>
+        </section>
+      }
+      <!-- <section class="au-drawer-section au-tech-card">
+      <button
+        type="button"
+        class="au-tech-toggle au-tech-toggle-sm"
+        [attr.aria-expanded]="showDetailTechnical"
+        (click)="showDetailTechnical = !showDetailTechnical"
+        >
+        <i class="pi pi-cog"></i>
+        <span class="au-tech-toggle-text"><strong>Technical Details</strong></span>
+        <i class="pi au-tech-chevron" [ngClass]="showDetailTechnical ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+      </button>
+      <div *ngIf="showDetailTechnical" class="au-tech-inner">
+        <ng-container *ngTemplateOutlet="technicalTpl; context: { $implicit: d.technical, compact: true }"></ng-container>
+      </div>
+    </section> -->
+  }
+</div>
+</p-drawer>
+
+<!-- Shared technical table (main page + drawer) -->
+<ng-template #technicalTpl let-t let-compact="compact">
+  <div class="au-tech-stats">
+    <div class="au-tech-stat">
+      <span>API Calls</span>
+      <strong>{{ t.totalApiCalls ?? '—' }}</strong>
+    </div>
+    <div class="au-tech-stat">
+      <span>Unique Endpoints</span>
+      <strong>{{ t.uniqueEndpoints ?? '—' }}</strong>
+    </div>
+  </div>
+  @if (t.endpoints.length) {
+    <div class="au-table-wrapper">
+      <table class="au-table au-table-compact">
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>API Endpoint</th>
+            <th class="au-th-num">Hit Count</th>
+            @if (!compact) {
+              <th class="au-th-num">Unique Users</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of t.endpoints; track e) {
+            <tr>
+              <td><span class="au-method-pill" [ngClass]="'au-method-' + (e.method || 'na' | lowercase)">{{ e.method || '—' }}</span></td>
+              <td class="au-mono">{{ e.endpoint }}</td>
+              <td class="au-td-num">{{ e.calls }}</td>
+              @if (!compact) {
+                <td class="au-td-num">{{ e.uniqueUsers ?? '—' }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="au-empty-state au-empty-compact"><span>No endpoint data for this period</span></div>
+  }
+</ng-template>

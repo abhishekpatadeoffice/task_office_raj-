@@ -1,0 +1,575 @@
+<p-toast></p-toast>
+<div class="view-all-container">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="title-section">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>Checklist</h2>
+    </div>
+  </div>
+
+  <!-- EVENT BANNER -->
+  <div class="event-banner">
+    <div class="banner-left">
+      <div class="avatar">
+        {{ eventHeader?.event_name?.charAt(0) || "U" }}
+      </div>
+
+      <div class="event-info">
+        <h2>{{ eventHeader?.event_name || "Event" }}</h2>
+
+        <div class="event-meta">
+          <span><i class="pi pi-calendar"></i> {{ eventHeader?.date }}</span>
+          <span><i class="pi pi-clock"></i> {{ eventHeader?.time }}</span>
+          <span><i class="pi pi-map-marker"></i> {{ eventHeader?.venue }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- <span class="status-badge">{{ eventData.status }}</span> -->
+  </div>
+
+  <!-- EVENT DETAILS -->
+  <h3 class="section-title">Event Details</h3>
+
+  <div class="card">
+    <!-- ROW 1 -->
+    <div class="grid row-1">
+      <div class="info">
+        <i class="pi pi-calendar"></i>
+        <div>
+          <p>Event Name</p>
+          <h4>{{ eventDetails?.event_name || "Event" }}</h4>
+        </div>
+      </div>
+
+      <div class="info">
+        <i class="pi pi-calendar"></i>
+        <div>
+          <p>Event Date</p>
+          <h4>{{ eventDetails?.tentative_date }}</h4>
+        </div>
+      </div>
+
+      <div class="info">
+        <i class="pi pi-clock"></i>
+        <div>
+          <p>Time</p>
+          <h4>{{ eventDetails?.start_time }} - {{ eventDetails?.end_time }}</h4>
+        </div>
+      </div>
+
+      <div class="info">
+        <i class="pi pi-clock"></i>
+        <div>
+          <p>Shift</p>
+          <h4>{{ eventDetails?.shift }}</h4>
+        </div>
+      </div>
+
+      <div class="info">
+        <i class="pi pi-map-marker"></i>
+        <div>
+          <p>Venue</p>
+          <h4>{{ eventDetails?.venue }}</h4>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 2 -->
+    <div class="row-2">
+      <div class="info">
+        <i class="pi pi-box"></i>
+        <div>
+          <p>Equipment</p>
+
+          @if (equipmentText) {
+            <h4>
+              {{ equipmentText }}
+            </h4>
+          } @else {
+            <button class="equipment-btn" (click)="goToEquipmentPage()">
+              <i class="pi pi-plus"></i> Add Equipment
+            </button>
+          }
+
+        </div>
+      </div>
+
+      <div class="info">
+        <i class="pi pi-users"></i>
+
+        <div class="content">
+          <div class="header-row">
+            <p>Assigned Members</p>
+          </div>
+
+          <!-- AVATAR STACK -->
+          <div class="avatar-stack">
+            @for (m of visibleMembers; track m) {
+              <div
+                class="avatar2 initials-avatar"
+                pTooltip="{{ m.name }}"
+                tooltipPosition="top"
+                [ngStyle]="{ background: getAvatarColor($safeNavigationMigration(m?.name)) }"
+                >
+                {{ getInitials($safeNavigationMigration(m?.name)) }}
+              </div>
+            }
+
+            <!-- +MORE BUBBLE -->
+            @if (!showAllMembers && remainingCount > 0) {
+              <div
+                class="avatar2 more"
+                (click)="toggleMembers()"
+                pTooltip="View all members"
+                >
+                +{{ remainingCount }}
+              </div>
+            }
+          </div>
+
+          <!-- EXPANDED LIST -->
+          @if (showAllMembers) {
+            <div class="members-list">
+              @for (m of teamMembers; track m) {
+                <div class="member-card">
+                  <!-- INITIAL AVATAR -->
+                  <div
+                    class="avatar2 initials-avatar"
+                    [ngStyle]="{ background: getAvatarColor($safeNavigationMigration(m?.name)) }"
+                    >
+                    {{ getInitials($safeNavigationMigration(m?.name)) }}
+                  </div>
+                  <div>
+                    <h4>{{ m.name }}</h4>
+                    <p>{{ m.status | titlecase }}</p>
+                  </div>
+                </div>
+              }
+              <button class="collapse-btn" (click)="toggleMembers()">
+                Show Less
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+  <h3 class="section-title">Checklist</h3>
+
+  <!-- Timeline Progress Steps -->
+  @if (checklistData.length !== 0) {
+    <div class="timeline-container">
+      @for (step of timelineSteps; track step; let i = $index) {
+        <div
+          class="timeline-step"
+          [ngClass]="{ completed: i < completedStep }"
+          >
+          <div class="circle">{{ i + 1 }}</div>
+          <div class="step-label">{{ step }}</div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- EMPTY STATE CARD (Displayed when checklistData is empty) -->
+  @if (!checklistData || checklistData.length === 0) {
+    <div
+      class="empty-checklist-card"
+      >
+      <div class="empty-state-content">
+        <div class="empty-icon-wrapper">
+          <i class="pi pi-list-check empty-icon"></i>
+        </div>
+        <h3>No Checklists Created Yet</h3>
+        <p>
+          There are no checklists assigned to this event. Create your first
+          checklist to start tracking tasks.
+        </p>
+        <button class="add-checklist-btn" (click)="openNewChecklistForm()">
+          <i class="pi pi-plus"></i> Create Checklist
+        </button>
+      </div>
+    </div>
+  }
+  @if (checklistData && checklistData.length > 0) {
+    <div
+      class="checklist-section"
+      >
+      <!-- Checklist Header Bar -->
+      <div class="checklist-header">
+        <h3 class="section-title">Checklist Details</h3>
+        <button class="add-checklist-btn" (click)="openNewChecklistForm()">
+          <i class="pi pi-plus"></i> Add Checklist
+        </button>
+      </div>
+      <div class="checklist-card">
+        <!-- SHOW CHECKLISTS IF AVAILABLE -->
+        @if (checklistData && checklistData.length > 0) {
+          @for (checklist of checklistData; track checklist) {
+            <div class="checklist-row">
+              <!-- LEFT -->
+              <div class="checklist-left" (click)="toggleAccordion(checklist)">
+                <label class="title-area">
+                  <!-- MAIN CHECKBOX -->
+                  <input
+                    type="checkbox"
+                    [checked]="checklist.is_completed"
+                    [disabled]="!areAllItemsChecked(checklist)"
+                    (change)="onChecklistToggle(checklist)"
+                    />
+                    {{ checklist.name }}
+                  </label>
+                  <i
+                    class="pi"
+                    [ngClass]="checklist.open ? 'pi-chevron-up' : 'pi-chevron-down'"
+                    >
+                  </i>
+                </div>
+                <!-- RIGHT -->
+                <div class="checklist-right">
+                  <button
+                    class="edit-btn"
+                    (click)="editChecklist(checklist.checklist_id)"
+                    >
+                    Edit
+                  </button>
+                </div>
+                <!-- ACCORDION -->
+                <!-- ACCORDION ITEMS IN CHECKLIST VIEW MODE -->
+                @if (checklist.open) {
+                  <div class="accordion-items">
+                    <!-- MAIN CHECKLIST ATTACHMENT -->
+                    @if (checklist.attachments?.length) {
+                      <div
+                        class="main-attachment-link"
+                        style="margin-bottom: 10px"
+                        >
+                        <a
+                          href="javascript:void(0)"
+                          (click)="openFile(checklist.attachments[0].formatted_url)"
+                          style="color: #6d28d9; font-weight: 500"
+                          >
+                          <i class="pi pi-paperclip"></i> View Main Attachment
+                        </a>
+                      </div>
+                    }
+                    @for (item of checklist.items; track item) {
+                      <div class="item-row">
+                        <label>
+                          <input
+                            type="checkbox"
+                            [checked]="item.is_completed"
+                            (change)="onItemToggle(checklist, item)"
+                            />
+                            {{ item.name }}
+                          </label>
+                          <div class="item-desc">
+                            {{ item.description }}
+                          </div>
+                          <!-- SUB-ITEM ATTACHMENT -->
+                          @if (item.attachments?.length) {
+                            <div
+                              class="sub-attachment-link"
+                              style="margin-top: 4px"
+                              >
+                              <a
+                                href="javascript:void(0)"
+                                (click)="openFile(item.attachments[0].formatted_url)"
+                                style="color: #6d28d9; font-size: 0.85rem"
+                                >
+                                <i class="pi pi-file"></i> View Sub Attachment
+                              </a>
+                            </div>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            } @else {
+              <div
+                class="no-data-msg"
+                style="text-align: center; padding: 24px; color: #6b7280"
+                >
+                <i
+                  class="pi pi-inbox"
+                  style="font-size: 2rem; margin-bottom: 8px; display: block"
+                ></i>
+                <p>No checklists created yet.</p>
+              </div>
+            }
+            <!-- EMPTY STATE MESSAGE -->
+          </div>
+        </div>
+      }
+    </div>
+
+    <p-dialog
+      [(visible)]="showCheckListDialogue"
+      [modal]="true"
+      [closable]="true"
+      [draggable]="false"
+      [resizable]="false"
+      styleClass="client-dialog"
+      >
+      <ng-template pTemplate="header"> Checklist Form </ng-template>
+
+      <form [formGroup]="eventForm">
+        <p-tabs
+          [scrollable]="true"
+          class="enquiry-tabs"
+          [ngClass]="'tab-' + activeTab"
+          [value]="activeTab"
+          (valueChange)="activeTab = $any($event)"
+        >
+          <p-tablist>
+            <p-tab [value]="0">Checklist Details</p-tab>
+            <p-tab [value]="1">Attachments</p-tab>
+          </p-tablist>
+          <p-tabpanels>
+          <!-- TAB 1 : CHECKLIST DETAILS -->
+
+          <p-tabpanel [value]="0">
+            <div class="form-grid">
+              <!-- <div class="field">
+              <label>Event Details ID</label>
+              <input pInputText formControlName="event_details_id" />
+            </div> -->
+
+            <div class="field">
+              <label>Checklist Name <span>*</span></label>
+              <input pInputText formControlName="name" />
+              @if (eventForm.get('name')?.invalid && eventForm.get('name')?.touched) {
+                <small
+                  class="error-text"
+                  >Checklist name is required</small
+                  >
+              }
+            </div>
+
+            <div class="field">
+              <label>Is Predefined</label>
+
+              <p-select appendTo="body"
+              [options]="[
+                { label: 'Yes', value: true },
+                { label: 'No', value: false },
+              ]"
+                formControlName="is_predefined"
+                >
+              </p-select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field full-width">
+              <label>Description</label>
+              <textarea
+                rows="3"
+                pTextarea
+                formControlName="description"
+              ></textarea>
+            </div>
+          </div>
+
+          <div formArrayName="items">
+            @for (item of items.controls; track item; let i = $index) {
+              <div
+                [formGroupName]="i"
+                >
+                <div class="form-grid">
+                  <!-- ITEM NAME -->
+                  <div class="field">
+                    <label>Item Name</label>
+                    <input pInputText formControlName="name" />
+                  </div>
+                  <!-- DESCRIPTION -->
+                  <div class="field">
+                    <label>Description</label>
+                    <input pInputText formControlName="description" />
+                  </div>
+                  <!-- ADD / REMOVE -->
+                  <div
+                    class="field"
+                    style="flex-direction: row; justify-content: flex-start"
+                    >
+                    <button
+                      type="button"
+                      class="icon-btn add-btn"
+                      [disabled]="items.at(i).invalid"
+                      (click)="addChecklistItem()"
+                      >
+                      <i class="pi pi-plus"></i>
+                    </button>
+                    @if (items.length > 1) {
+                      <button
+                        type="button"
+                        class="icon-btn remove-btn"
+                        (click)="removeChecklistItem(i)"
+                        >
+                        <i class="pi pi-trash"></i>
+                      </button>
+                    }
+                  </div>
+                </div>
+                <!-- SUB ATTACHMENT (same UI as attachment tab) -->
+                <div class="upload-section">
+                  <label class="upload-label">Sub Attachment</label>
+                  <!-- EXISTING ATTACHMENT FROM API -->
+                  @if (
+                    getAttachments(i).value?.[0]?.preview &&
+                    !getAttachments(i).value?.[0]?.file
+                    ) {
+                    <div class="attachment-card">
+                      <div
+                        class="attachment-info"
+                        (click)="openFile(getAttachments(i).value[0].preview)"
+                        >
+                        <i class="pi pi-file"></i>
+                        <span>View Attachment</span>
+                      </div>
+                      <button
+                        type="button"
+                        class="remove-attachment"
+                        (click)="removeItemAttachment(i, $event)"
+                        >
+                        <i class="pi pi-times"></i>
+                      </button>
+                    </div>
+                  }
+                  <!-- NEW FILE SELECTED -->
+                  @if (getAttachments(i).value?.[0]?.file) {
+                    <div class="attachment-card">
+                      <div class="attachment-info">
+                        <i class="pi pi-file"></i>
+                        <span>{{ getAttachments(i).value[0].file.name }}</span>
+                      </div>
+                      <button
+                        type="button"
+                        class="remove-attachment"
+                        (click)="removeItemAttachment(i, $event)"
+                        >
+                        <i class="pi pi-times"></i>
+                      </button>
+                    </div>
+                  }
+                  <!-- UPLOAD BOX -->
+                  @if (
+                    !getAttachments(i).value?.[0]?.file &&
+                    !getAttachments(i).value?.[0]?.preview
+                    ) {
+                    <div class="upload-box" (click)="itemFileInput.click()">
+                      <input
+                        type="file"
+                        #itemFileInput
+                        hidden
+                        (change)="onItemAttachmentSelect($event, i, 0)"
+                        />
+                        <i class="pi pi-cloud-upload upload-icon"></i>
+                        <p class="upload-text">
+                          Choose a file or drag and drop it here
+                        </p>
+                        <span class="upload-format"> JPEG, PNG and PDF format </span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </p-tabpanel>
+
+          <!-- TAB 2 : ATTACHMENTS -->
+
+          <p-tabpanel [value]="1">
+            <div class="upload-section">
+              <label class="upload-label">Main Attachment</label>
+
+              <!-- EXISTING ATTACHMENT -->
+              @if (attachmentsPreview && !attachmentsFile) {
+                <div class="attachment-card">
+                  <div
+                    class="attachment-info"
+                    (click)="openFile(attachmentsPreview)"
+                    >
+                    <i class="pi pi-file"></i>
+                    <span>View Attachment</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="remove-attachment"
+                    (click)="removeMainAttachment($event)"
+                    >
+                    <i class="pi pi-times"></i>
+                  </button>
+                </div>
+              }
+
+              <!-- NEW FILE -->
+              @if (attachmentsFile) {
+                <div class="attachment-card">
+                  <div class="attachment-info">
+                    <i class="pi pi-file"></i>
+                    <span>{{ attachmentsFile.name }}</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="remove-attachment"
+                    (click)="removeMainAttachment($event)"
+                    >
+                    <i class="pi pi-times"></i>
+                  </button>
+                </div>
+              }
+
+              <!-- UPLOAD BOX -->
+              @if (!attachmentsFile && !attachmentsPreview) {
+                <div class="upload-box" (click)="mainFileInput.click()">
+                  <input
+                    type="file"
+                    #mainFileInput
+                    hidden
+                    (change)="onAttachmentSelect($event)"
+                    />
+                    <i class="pi pi-cloud-upload upload-icon"></i>
+                    <p class="upload-text">Choose a file or drag and drop it here</p>
+                    <span class="upload-format"> JPEG, PNG and PDF format </span>
+                  </div>
+                }
+              </div>
+            </p-tabpanel>
+          </p-tabpanels>
+        </p-tabs>
+        </form>
+
+        <div class="dialog-footer">
+          @if (activeTab === 0) {
+            <button class="create-btn" (click)="activeTab = 1">
+              Next
+            </button>
+          }
+
+          @if (activeTab === 1) {
+            <button
+              class="create-btn"
+              (click)="isEditMode ? updateChecklist() : createChecklist()"
+              [disabled]="eventForm.invalid || isChecklistSubmitting"
+              >
+              <!-- Normal Text -->
+              @if (!isChecklistSubmitting) {
+                <span>
+                  {{ isEditMode ? "Update Checklist" : "Create Checklist" }}
+                </span>
+              }
+              <!-- Loader -->
+              @if (isChecklistSubmitting) {
+                <span class="loader-btn">
+                  <i class="pi pi-spin pi-spinner"></i>
+                  {{ isEditMode ? "Updating..." : "Creating..." }}
+                </span>
+              }
+            </button>
+          }
+        </div>
+      </p-dialog>

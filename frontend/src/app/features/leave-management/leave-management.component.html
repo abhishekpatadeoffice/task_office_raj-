@@ -1,0 +1,198 @@
+<div class="container">
+  <div class="overview-section">
+    <!-- Left Side -->
+    <div class="overview-text">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>Leave Management</h2>
+      <span>Mark employees as available or on leave</span>
+    </div>
+  </div>
+
+  <div class="enquiry-container">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="left-section" style="display: flex; gap: 10px; align-items: center;">
+        <input
+          type="text"
+          placeholder="🔍 Search Employee"
+          class="search-box"
+          [(ngModel)]="searchText"
+          (input)="onSearch()"
+          />
+
+        <p-select
+          [options]="leaveStatusFilterOptions"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="statusFilter"
+          (onChange)="onStatusFilterChange()"
+          placeholder="All Status"
+          appendTo="body"
+          styleClass="custom-dropdown"
+          >
+        </p-select>
+      </div>
+
+      <div class="actions">
+        <button class="new-btn" (click)="openNewLeaveForm()">
+          <i class="pi pi-plus" style="color: white; font-size: 12px"></i>New Leave
+        </button>
+      </div>
+    </div>
+
+    <app-common-table
+      [data]="leaves"
+      [columns]="leaveColumns"
+      [loading]="loadingTable"
+      [statusField]="'leave_status'"
+      [statusClasses]="leaveStatusClasses"
+      [showEdit]="true"
+      [searchText]="searchText"
+      [rows]="pageSize"
+      [totalRecords]="totalRecords"
+      [first]="(currentPage - 1) * pageSize"
+      [lazy]="true"
+      (pageChange)="onPageChange($event)"
+      (edit)="openEditLeaveDialogue($event.user_leave_id)"
+      >
+    </app-common-table>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="showNewLeaveModal"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="client-dialog"
+  appendTo="body"
+  (onHide)="resetForm()"
+  >
+  <!-- Header -->
+  <ng-template pTemplate="header">
+    <div class="dialog-header">
+      {{ isEditMode ? 'Update Leave' : 'Mark Leave' }}
+    </div>
+  </ng-template>
+
+  <form [formGroup]="leaveForm">
+    <div class="form-container">
+      <!-- ROW 1 -->
+      <div class="form-grid">
+        <div class="field">
+          <label>Employee <span>*</span></label>
+          <p-select
+            [options]="users"
+            optionLabel="name"
+            optionValue="id"
+            formControlName="user_id"
+            placeholder="Select Employee"
+            appendTo="body"
+            styleClass="custom-dropdown"
+            [filter]="true"
+            filterBy="name"
+            >
+          </p-select>
+          @if (leaveForm.get('user_id')?.invalid && leaveForm.get('user_id')?.touched) {
+            <small
+              class="error-text"
+              >Employee is required</small
+              >
+            }
+          </div>
+
+          <div class="field">
+            <label>Leave Type</label>
+            <p-select
+              [options]="leaveTypeOptions"
+              optionLabel="label"
+              optionValue="value"
+              formControlName="leave_type"
+              placeholder="Select Leave Type"
+              appendTo="body"
+              styleClass="custom-dropdown"
+              >
+            </p-select>
+          </div>
+
+          <div class="field">
+            <label>From Date <span>*</span></label>
+            <p-datepicker
+              formControlName="start_date"
+              dateFormat="dd-mm-yy"
+              placeholder="dd-mm-yyyy"
+              [appendTo]="'body'"
+              [showButtonBar]="true"
+              >
+            </p-datepicker>
+            @if (leaveForm.get('start_date')?.invalid && leaveForm.get('start_date')?.touched) {
+              <small
+                class="error-text"
+                >From date is required</small
+                >
+              }
+            </div>
+
+            <div class="field">
+              <label>To Date <span>*</span></label>
+              <p-datepicker
+                formControlName="end_date"
+                dateFormat="dd-mm-yy"
+                placeholder="dd-mm-yyyy"
+                [appendTo]="'body'"
+                [showButtonBar]="true"
+                >
+              </p-datepicker>
+              @if (leaveForm.get('end_date')?.invalid && leaveForm.get('end_date')?.touched) {
+                <small
+                  class="error-text"
+                  >To date is required</small
+                  >
+                }
+              </div>
+
+              <div class="field">
+                <label>Status</label>
+                <p-select
+                  [options]="leaveStatusOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  formControlName="leave_status"
+                  placeholder="Select Status"
+                  appendTo="body"
+                  styleClass="custom-dropdown"
+                  >
+                </p-select>
+              </div>
+
+              <div class="field full">
+                <label>Reason</label>
+                <textarea rows="3" pTextarea formControlName="reason" placeholder="Type here..."></textarea>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- Footer -->
+        <div class="dialog-footer">
+          <button
+            class="create-btn"
+            (click)="isEditMode ? updateLeave() : createLeave()"
+            [disabled]="leaveForm.invalid || loading"
+            >
+            @if (!loading) {
+              <span>
+                {{ isEditMode ? 'Update Leave' : 'Mark Leave' }}
+              </span>
+            }
+
+            @if (loading) {
+              <span class="btn-loader">
+                <i class="pi pi-spin pi-spinner"></i>
+                {{ isEditMode ? 'Updating...' : 'Marking...' }}
+              </span>
+            }
+          </button>
+        </div>
+      </p-dialog>

@@ -1,0 +1,64 @@
+<div class="header">
+  <!-- Menu button: only shown on phones / small tablets, where the sidebar slides in -->
+  <button type="button" class="menu-toggle" aria-label="Open menu" (click)="menuToggle.emit()">
+    <i class="pi pi-bars"></i>
+  </button>
+
+  <!-- Search Bar -->
+  <!-- <div class="search-box">
+  <i class="pi pi-search"></i>
+  <input type="text" placeholder="Search anything" />
+</div> -->
+
+<!-- Right Section -->
+<div class="right-section">
+
+  <!-- Notification -->
+  <!-- <div class="notification">
+  <i class="pi pi-bell"></i>
+  <span class="badge">8</span>
+</div> -->
+
+<!-- Profile -->
+<button
+  type="button"
+  class="profile"
+  (click)="menu.toggle($event)"
+  aria-haspopup="menu"
+  [attr.aria-label]="'Account menu for ' + (username || 'user')"
+  >
+  <img src="assets/images/man.png" alt="" />
+
+  <div class="profile-info">
+    <div class="name">{{ username }}</div>
+    <div class="role">{{ rolename }}</div>
+  </div>
+
+  <i class="pi pi-angle-down dropdown-icon"></i>
+</button>
+
+<!-- Dropdown Menu -->
+<p-menu #menu [popup]="true" [model]="profileMenu" appendTo="body"></p-menu>
+
+</div>
+</div>
+
+<!-- Logout confirmation -->
+@if (confirmLogout) {
+  <me-modal
+    title="Log out?"
+    subtitle="You will need to sign in again to continue."
+    [locked]="loggingOut"
+    (closed)="confirmLogout = false"
+    >
+    <div class="me-modal-footer">
+      <button type="button" class="me-btn me-btn-outline" [disabled]="loggingOut" (click)="confirmLogout = false">
+        Cancel
+      </button>
+      <button type="button" class="me-btn me-btn-primary" [disabled]="loggingOut" (click)="logout()">
+        <i class="pi" [ngClass]="loggingOut ? 'pi-spin pi-spinner' : 'pi-sign-out'"></i>
+        Log out
+      </button>
+    </div>
+  </me-modal>
+}

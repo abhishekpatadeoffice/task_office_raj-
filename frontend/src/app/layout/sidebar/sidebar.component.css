@@ -1,0 +1,230 @@
+.sidebar {
+  width: 240px;
+  height: 100%;
+  background: linear-gradient(180deg, #260040, #5d01a0);
+  /* can be used in light version - linear-gradient(180deg, #e7d9f1, rgba(59, 130, 246, 0.24)) */
+  color: white;
+  padding: 12px 8px;
+  transition: all 0.3s ease;
+  position: relative;
+  /* overflow: hidden; */
+}
+
+/* COLLAPSED */
+.sidebar.collapsed {
+  width: 60px;
+}
+
+/* LOGO */
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  justify-content: left;
+  padding-bottom:14px;
+  padding-top: 14px;
+}
+
+.sidebar-logo img {
+  max-width: 100%;
+  height: auto;
+  max-height: 60px;
+}
+
+/* COLLAPSED LOGO - still shown, just scales down with the sidebar */
+.sidebar.collapsed .sidebar-logo {
+  padding: 10px 4px 14px;
+}
+
+/* 🔥 CENTERED ROUND TOGGLE */
+.toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: -15px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  background: #7c3aed;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+  z-index: 10;
+}
+
+/* MENU */
+.menu {
+  list-style: none;
+  padding: 0;
+  /* margin-top: 30px; */
+}
+
+/* MAIN LINK */
+.menu-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+/* ICON */
+.menu-link i {
+  font-size: 16px;
+  min-width: 20px;
+}
+
+/* TEXT */
+.menu-link span {
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+/* COLLAPSE TEXT */
+.sidebar.collapsed .menu-link span {
+  display: none;
+}
+
+/* HOVER */
+.menu-link:hover {
+  background: rgba(124, 58, 237, 0.15);
+  color: #a78bfa;
+}
+
+/* ACTIVE */
+.active {
+  background: linear-gradient(135deg, #7c3aed, #5b21b6);
+  color: white !important;
+}
+
+/* ARROW */
+.arrow {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+/* SUBMENU */
+.submenu {
+  list-style: none;
+  padding-left: 30px;
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+/* OPEN */
+.submenu.open {
+  max-height: 500px;
+  margin-top: 5px;
+  margin-left: 45px;
+}
+
+/* SUBMENU ITEMS */
+.submenu li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 13px;
+  color: #f4eafd;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+/* ICON */
+.submenu li i {
+  font-size: 13px;
+}
+
+/* HOVER */
+.submenu li:hover {
+  color: #f4eafd;
+  transform: translateX(4px);
+}
+
+/* COLLAPSE → HIDE SUBMENU COMPLETELY */
+.sidebar.collapsed .submenu {
+  display: none;
+}
+
+/* GLOW EFFECT */
+.menu-link::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 0%;
+  width: 3px;
+  background: #7c3aed;
+  transition: height 0.3s;
+}
+
+.menu-link:hover::before {
+  height: 60%;
+}
+
+/* 🔥 Sidebar layout fix */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 🔥 Scrollable container */
+.menu-container {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+}
+
+/* Smooth scroll */
+.menu-container {
+  scroll-behavior: smooth;
+}
+
+/* 🔥 Stylish scrollbar */
+.menu-container::-webkit-scrollbar {
+  width: 5px;
+}
+
+.menu-container::-webkit-scrollbar-thumb {
+  background: rgba(124, 58, 237, 0.4);
+  border-radius: 10px;
+}
+
+.menu-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(124, 58, 237, 0.7);
+}
+
+/* ---------- Slide-out drawer on phones / small tablets (see main-layout) ---------- */
+@media (max-width: 768px) {
+  .sidebar,
+  .sidebar.collapsed {
+    width: 100%;
+  }
+
+  /* The collapse toggle makes no sense inside the drawer */
+  .toggle-btn {
+    display: none;
+  }
+
+  .sidebar.collapsed .menu-link span {
+    display: inline;
+  }
+
+  .sidebar.collapsed .submenu {
+    display: block;
+  }
+
+  .menu-link {
+    padding: 13px 14px;
+  }
+
+  .submenu li {
+    padding: 10px 0;
+  }
+}

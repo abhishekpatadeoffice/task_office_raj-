@@ -1,0 +1,310 @@
+<!-- baseZIndex keeps toasts above the My Events dialogs (z-index 1200) -->
+<p-toast position="top-right" [baseZIndex]="5000"></p-toast>
+
+<div class="me-page">
+  <header class="me-page-header">
+    <div class="me-title-block">
+      <button type="button" class="back-arrow" aria-label="Back to Onsite Operation" (click)="backToHub()" [disabled]="busy">
+        <span aria-hidden="true">❮</span>
+      </button>
+      <div>
+        <h1>Check Out</h1>
+        <p>Share your feedback, then check out of this event.</p>
+      </div>
+    </div>
+    @if (userName) {
+      <div class="user-chip">
+        <i class="pi pi-user" aria-hidden="true"></i>
+        <span>
+          <strong>{{ userName }}</strong>
+          @if (userRole) {
+            <small>{{ userRole }}</small>
+          }
+        </span>
+      </div>
+    }
+  </header>
+
+  <me-event-page-states
+    [loading]="eventLoading"
+    [notFound]="eventNotFound"
+    [error]="eventError"
+    (retry)="initEvent()"
+  ></me-event-page-states>
+
+  @if (event) {
+    <div class="layout">
+      <!-- Left: event + timeline -->
+      <div class="me-stack">
+        <me-event-summary-card [event]="event" [compact]="true"></me-event-summary-card>
+        <section class="me-card" aria-labelledby="timeline-heading">
+          <h2 id="timeline-heading" class="me-card-title">Event Timeline</h2>
+          @if (timelineLoading) {
+            <div class="me-state"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i></div>
+          }
+          @if (!timelineLoading && timelineError) {
+            <div class="me-alert error" role="alert">
+              <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+              <div class="me-alert-body">
+                {{ timelineError }}
+                <div class="me-alert-action">
+                  <button type="button" class="me-btn me-btn-outline" (click)="loadTimeline()">Retry</button>
+                </div>
+              </div>
+            </div>
+          }
+          @if (!timelineLoading && !timelineError && !timeline.length) {
+            <p class="me-hint">No stages recorded yet.</p>
+          }
+          @if (!timelineLoading && timeline.length) {
+            <ol class="me-timeline">
+              @for (s of timeline; track s) {
+                <li>
+                  <span class="dot" [ngClass]="statusKey(s.stage_status)" aria-hidden="true"></span>
+                  <div class="t-title">{{ s.stage_name }}</div>
+                  <div class="t-meta">
+                    <span class="me-badge" [ngClass]="statusKey(s.stage_status)">{{ statusLabel(s.stage_status) }}</span>
+                    @if (s.completed_at) {
+                      <span> · Completed {{ formatDateTime(s.completed_at) }}</span>
+                    }
+                    @if (!s.completed_at && s.started_at) {
+                      <span> · Started {{ formatDateTime(s.started_at) }}</span>
+                    }
+                  </div>
+                </li>
+              }
+            </ol>
+          }
+        </section>
+      </div>
+      <!-- Right: feedback -->
+      <section class="me-card feedback" aria-labelledby="feedback-heading" [attr.aria-busy]="loading || busy">
+        <h2 id="feedback-heading" class="me-card-title">Feedback</h2>
+        @if (loading) {
+          <div class="me-state">
+            <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+            <p>Loading feedback…</p>
+          </div>
+        }
+        @if (!loading && loadError) {
+          <div class="me-state error" role="alert">
+            <i class="pi pi-wifi" aria-hidden="true"></i>
+            <p>{{ loadError }}</p>
+            <button type="button" class="me-btn me-btn-primary" (click)="loadFeedback()">Retry</button>
+          </div>
+        }
+        @if (!loading && !loadError) {
+          <!-- Done -->
+          @if (done) {
+            <div class="me-alert success" role="status">
+              <i class="pi pi-check-circle" aria-hidden="true"></i>
+              <div class="me-alert-body">
+                <strong>Feedback submitted and checked out.</strong>
+                <div>Thank you for your feedback. Taking you back to My Events…</div>
+              </div>
+            </div>
+          }
+          <!-- Not checked in -->
+          @if (!checkedIn && !feedbackSubmitted) {
+            <div class="me-alert warning">
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+              <div class="me-alert-body">
+                You need to check in before you can check out.
+                <div class="me-alert-action">
+                  <a class="me-btn me-btn-primary" [routerLink]="['/my-events/event', assignmentId, 'check-in']">Go to Check In</a>
+                </div>
+              </div>
+            </div>
+          }
+          <!-- Checked out -->
+          @if (checkedOut && !done) {
+            <div class="me-alert success checked-out" role="status">
+              <i class="pi pi-check-circle" aria-hidden="true"></i>
+              <div class="me-alert-body">
+                <strong>You have checked out successfully.</strong>
+                @if (attendance?.check_out; as co) {
+                  <div>
+                    Checked out at {{ formatTime(co.attendance_time) }} on {{ formatDate(co.attendance_date) }}@if (co.geo_location || co.city) {
+                    <span> · {{ joinPlace(co.geo_location, co.city) }}</span>
+                    }.
+                  </div>
+                }
+              </div>
+            </div>
+          }
+          <!-- Feedback status -->
+          @if (checkedIn && !done) {
+            <div class="me-alert" [ngClass]="feedbackSubmitted ? 'success' : 'warning'">
+              <i class="pi" [ngClass]="feedbackSubmitted ? 'pi-check-circle' : 'pi-clock'" aria-hidden="true"></i>
+              <div class="me-alert-body">
+                @if (feedbackSubmitted) {
+                  <strong>Feedback already submitted</strong>
+                  <div>
+                    Thank you — your feedback for this event has been received@if (feedbackSubmittedAt) {
+                    <span> on {{ formatDateTime(feedbackSubmittedAt) }}</span>
+                    }.
+                    {{ checkedOut ? 'Nothing more is needed here.' : 'You can check out now.' }}
+                  </div>
+                }
+                @if (!feedbackSubmitted) {
+                  <strong>Feedback pending</strong>
+                  <div>
+                    {{
+                    checkedOut
+                    ? 'We don’t have your feedback for this event yet. Please share it below.'
+                    : 'Please provide your feedback before check out.'
+                    }}
+                  </div>
+                }
+              </div>
+            </div>
+          }
+          <!-- Location problem -->
+          @if (locationError) {
+            <div class="me-alert error" role="alert">
+              <i class="pi pi-map-marker" aria-hidden="true"></i>
+              <div class="me-alert-body">
+                <strong>Location needed to check out</strong>
+                <div>{{ locationError }}</div>
+              </div>
+            </div>
+          }
+          <!-- Check-out failed after feedback was saved -->
+          @if (checkoutError) {
+            <div class="me-alert error" role="alert">
+              <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+              <div class="me-alert-body">
+                <strong>Your feedback was saved, but check-out failed.</strong>
+                <div>{{ checkoutError }}</div>
+              </div>
+            </div>
+          }
+          <!-- Read-only answers -->
+          @if (feedbackSubmitted) {
+            <p class="me-section-label">Your answers</p>
+            <dl class="answers">
+              @for (r of submittedAnswers; track r) {
+                <div class="answer">
+                  <dt>{{ r.question_title }}</dt>
+                  <dd>{{ answerText(r) }}</dd>
+                </div>
+              }
+            </dl>
+            <!-- Feedback saved but not checked out yet (e.g. check-out failed earlier) -->
+            @if (checkedIn && !checkedOut && !done) {
+              <div class="me-sticky-actions">
+                <button type="button" class="me-btn me-btn-primary" (click)="retryCheckOut()" [disabled]="busy">
+                  <i class="pi" [ngClass]="busy ? 'pi-spin pi-spinner' : 'pi-sign-out'" aria-hidden="true"></i>
+                  {{ phase === 'locating' ? 'Getting location…' : busy ? 'Checking out…' : 'Check out now' }}
+                </button>
+              </div>
+            }
+          }
+          <!-- Questions -->
+          @if (!feedbackSubmitted && checkedIn && questions.length) {
+            <form (ngSubmit)="submit()" novalidate>
+              <div id="feedback-questions" role="group" aria-describedby="feedback-rule">
+                <p class="me-alert one-of" id="feedback-rule">
+                  <i class="pi pi-info-circle" aria-hidden="true"></i>
+                  <span>
+                    @if (questions.length > 1) {
+                      Answer <strong>one</strong> of the following — select an option <strong>or</strong> write your
+                      feedback, not both.
+                    }
+                    @if (questions.length === 1) {
+                      Please answer the question below.
+                    }
+                  </span>
+                </p>
+                @for (q of questions; track q; let qi = $index) {
+                  @if (qi > 0) {
+                    <div class="or-divider" aria-hidden="true"><span>OR</span></div>
+                  }
+                  <fieldset
+                    class="question"
+                    [id]="'q-' + q.id"
+                    [class.answered]="isAnswered(q)"
+                    [class.invalid]="showValidation && !!formError"
+                    [disabled]="busy"
+                    >
+                    <legend>{{ q.title }}</legend>
+                    <p class="me-hint answer-hint" [id]="'hint-' + q.id">
+                      {{ q.isText ? 'Type your feedback.' : 'Select one option.' }}
+                    </p>
+                    @if (!q.isText) {
+                      <div class="me-chip-group" role="radiogroup" [attr.aria-label]="q.title">
+                        @for (o of q.options; track o; let oi = $index) {
+                          <button
+                            type="button"
+                            role="radio"
+                            class="me-option"
+                            [id]="'opt-' + q.id + '-' + oi"
+                            [attr.aria-checked]="answers[q.id].option === o.value"
+                            [attr.tabindex]="answers[q.id].option === o.value || (!answers[q.id].option && oi === 0) ? 0 : -1"
+                            (click)="selectOption(q, o.value)"
+                            (keydown)="onOptionKey($event, q, oi)"
+                            >
+                            <i class="pi" [ngClass]="answers[q.id].option === o.value ? 'pi-check-circle' : 'pi-circle'" aria-hidden="true"></i>
+                            {{ o.label }}
+                          </button>
+                        }
+                      </div>
+                    }
+                    @if (q.isText) {
+                      <textarea
+                        class="me-textarea"
+                        [name]="'answer-' + q.id"
+                        [ngModel]="answers[q.id].text"
+                        (ngModelChange)="onTextChange(q, $event)"
+                        placeholder="Enter your answer here"
+                        [attr.aria-label]="q.title"
+                        [attr.aria-describedby]="'hint-' + q.id"
+                        maxlength="1000"
+                      ></textarea>
+                    }
+                  </fieldset>
+                }
+                @if (showValidation && formError) {
+                  <span class="me-error-text form-error" role="alert">{{ formError }}</span>
+                }
+              </div>
+              <div class="me-sticky-actions">
+                <span class="me-hint progress-hint" aria-live="polite">
+                  {{ answeredQuestions.length ? 'Answer given' : 'Select an option or enter feedback' }}
+                </span>
+                <button type="submit" class="me-btn me-btn-primary" [disabled]="busy">
+                  <i class="pi" [ngClass]="busy ? 'pi-spin pi-spinner' : 'pi-send'" aria-hidden="true"></i>
+                  {{
+                  phase === 'locating'
+                  ? 'Getting location…'
+                  : phase === 'feedback'
+                  ? 'Submitting feedback…'
+                  : phase === 'checkout'
+                  ? 'Checking out…'
+                  : checkedOut
+                  ? 'Submit feedback'
+                  : 'Submit & check out'
+                  }}
+                </button>
+              </div>
+            </form>
+          }
+          @if (!feedbackSubmitted && checkedIn && !checkedOut && !questions.length && !done) {
+            <p class="me-hint">
+              There are no feedback questions right now.
+            </p>
+          }
+          <!-- Same sequence as the mobile app: (empty) feedback submit, then check-out -->
+          @if (!feedbackSubmitted && checkedIn && !checkedOut && !questions.length && !done) {
+            <div class="me-sticky-actions">
+              <button type="button" class="me-btn me-btn-primary" (click)="submit()" [disabled]="busy">
+                <i class="pi" [ngClass]="busy ? 'pi-spin pi-spinner' : 'pi-sign-out'" aria-hidden="true"></i>
+                Check out
+              </button>
+            </div>
+          }
+        }
+      </section>
+    </div>
+  }
+</div>

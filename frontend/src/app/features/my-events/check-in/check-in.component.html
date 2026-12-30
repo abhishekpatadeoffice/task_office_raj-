@@ -1,0 +1,202 @@
+<!-- baseZIndex keeps toasts above the My Events dialogs (z-index 1200) -->
+<p-toast position="top-right" [baseZIndex]="5000"></p-toast>
+
+<div class="me-page">
+  <header class="me-page-header">
+    <div class="me-title-block">
+      <button type="button" class="back-arrow" aria-label="Back to Onsite Operation" (click)="backToHub()">
+        <span aria-hidden="true">❮</span>
+      </button>
+      <div>
+        <h1>{{ step === 'details' ? 'Check In Details' : 'Check In' }}</h1>
+        <p>{{ step === 'details' ? 'Your check-in for this event.' : 'Confirm your location and take a selfie as proof.' }}</p>
+      </div>
+    </div>
+  </header>
+
+  <me-event-page-states
+    [loading]="eventLoading"
+    [notFound]="eventNotFound"
+    [error]="eventError"
+    (retry)="initEvent()"
+  ></me-event-page-states>
+
+  @if (event) {
+    <div class="me-two-col">
+      <!-- Left: event -->
+      <me-event-summary-card [event]="event" [compact]="true"></me-event-summary-card>
+      <!-- Right: flow -->
+      <div class="me-stack" aria-live="polite">
+        <!-- Attendance loading / error -->
+        @if (step === 'loading' && !attendanceError) {
+          <div class="me-card me-state">
+            <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+            <p>Checking your attendance…</p>
+          </div>
+        }
+        @if (attendanceError) {
+          <div class="me-card me-state error" role="alert">
+            <i class="pi pi-wifi" aria-hidden="true"></i>
+            <h3>Couldn’t check your attendance</h3>
+            <p>{{ attendanceError }}</p>
+            <button type="button" class="me-btn me-btn-primary" (click)="loadAttendance()">Retry</button>
+          </div>
+        }
+        <!-- Already checked in: details (TC-CHI-08 / 09) -->
+        @if (step === 'details' && checkIn) {
+          <section class="me-card">
+            <div class="done-head">
+              <span class="done-icon" aria-hidden="true"><i class="pi pi-check"></i></span>
+              <div>
+                <h2>Checked in</h2>
+                <p>
+                  Checked in at {{ formatTime(checkIn.attendance_time) }} on {{ formatDate(checkIn.attendance_date) }}
+                </p>
+              </div>
+            </div>
+            @if (checkIn.file_url) {
+              <img
+                class="proof-photo"
+                [src]="photoSrc(checkIn)"
+                [alt]="'Check-in photo of ' + (userName || 'you')"
+                loading="lazy"
+                />
+            }
+            <dl class="me-details">
+              <div>
+                <dt>Event</dt>
+                <dd>{{ event.event_name || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Location</dt>
+                <dd>{{ joinPlace(checkIn.geo_location, checkIn.city) }}</dd>
+              </div>
+              @if (checkIn.latitude || checkIn.lat) {
+                <div>
+                  <dt>Coordinates</dt>
+                  <dd>{{ checkIn.latitude || checkIn.lat }}, {{ checkIn.longitude || checkIn.long }}</dd>
+                </div>
+              }
+            </dl>
+            <div class="me-modal-footer">
+              <button type="button" class="me-btn me-btn-primary" (click)="backToHub()">Back to event</button>
+            </div>
+          </section>
+        }
+        <!-- Step 1: location -->
+        @if (step === 'location') {
+          <section class="me-card">
+            <h2 class="me-card-title">Enable location</h2>
+            @if (locating) {
+              <div class="me-state">
+                <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+                <p>Getting your current location… allow location access if your browser asks.</p>
+              </div>
+            }
+            @if (!locating && locationProblem) {
+              <div class="me-alert warning" role="alert">
+                <i class="pi pi-map-marker" aria-hidden="true"></i>
+                <div class="me-alert-body">
+                  <strong>{{ locationProblem === 'denied' ? 'Location permission required' : 'Location service disabled' }}</strong>
+                  <div>{{ locationHelp }}</div>
+                  <div class="me-alert-action">
+                    <button type="button" class="me-btn me-btn-primary" (click)="locate()">
+                      <i class="pi pi-map-marker" aria-hidden="true"></i> Allow location
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }
+          </section>
+        }
+        <!-- Step 2: venue / date / time -->
+        @if (step === 'ready') {
+          <section class="me-card">
+            <h2 class="me-card-title">Check In</h2>
+            <dl class="me-details">
+              <div>
+                <dt><i class="pi pi-building" aria-hidden="true"></i> Venue</dt>
+                <dd>{{ joinPlace(event.venue, event.city) }}</dd>
+              </div>
+              <div>
+                <dt><i class="pi pi-map-marker" aria-hidden="true"></i> Your location</dt>
+                <dd>{{ location?.label }}</dd>
+              </div>
+              <div>
+                <dt><i class="pi pi-calendar" aria-hidden="true"></i> Date</dt>
+                <dd>{{ formatDate(now) }}</dd>
+              </div>
+              <div>
+                <dt><i class="pi pi-clock" aria-hidden="true"></i> Time</dt>
+                <dd>{{ now | date: 'hh:mm:ss a' }}</dd>
+              </div>
+            </dl>
+            <div class="me-modal-footer">
+              <button type="button" class="me-btn me-btn-outline" (click)="locate()" [disabled]="locating">
+                <i class="pi pi-refresh" [class.pi-spin]="locating" aria-hidden="true"></i> Update location
+              </button>
+              <button type="button" class="me-btn me-btn-primary" (click)="openCamera()" [disabled]="!location || locating">
+                <i class="pi pi-camera" aria-hidden="true"></i> Continue to capture photo
+              </button>
+            </div>
+          </section>
+        }
+        <!-- Step 3: confirm -->
+        @if (step === 'confirm') {
+          <section class="me-card">
+            <h2 class="me-card-title">Confirm check-in</h2>
+            <dl class="me-details confirm-details">
+              <div>
+                <dt>User</dt>
+                <dd>{{ userName || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Event</dt>
+                <dd>{{ event.event_name || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Location</dt>
+                <dd>{{ location?.label }}</dd>
+              </div>
+              <div>
+                <dt>Date &amp; time</dt>
+                <dd>{{ formatDate(now) }}, {{ now | date: 'hh:mm a' }}</dd>
+              </div>
+            </dl>
+            <p class="me-section-label">Photo as proof</p>
+            <img class="proof-photo" [src]="photoUrl" alt="Your check-in selfie" />
+            <div class="me-modal-footer">
+              <button type="button" class="me-btn me-btn-outline" (click)="retake()" [disabled]="submitting">
+                <i class="pi pi-replay" aria-hidden="true"></i> Retake
+              </button>
+              <button type="button" class="me-btn me-btn-primary" (click)="confirm()" [disabled]="submitting || !location">
+                <i class="pi" [ngClass]="submitting ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>
+                {{ submitting ? 'Checking in…' : 'Confirm check in' }}
+              </button>
+            </div>
+          </section>
+        }
+        <!-- Step 4: success -->
+        @if (step === 'success') {
+          <section class="me-card success" role="status">
+            <span class="done-icon big" aria-hidden="true"><i class="pi pi-check"></i></span>
+            <h2>Check In Successfully</h2>
+            <p>Checked in at {{ successTime }}. Taking you back to the event…</p>
+            <button type="button" class="me-btn me-btn-primary" (click)="backToHub()">Back to event now</button>
+          </section>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+@if (cameraOpen) {
+  <me-camera-capture
+    title="Take a check-in selfie"
+    subtitle="Make sure your face is clearly visible."
+    facing="user"
+    filePrefix="checkin"
+    (captured)="onPhoto($event)"
+    (closed)="cameraOpen = false"
+  ></me-camera-capture>
+}

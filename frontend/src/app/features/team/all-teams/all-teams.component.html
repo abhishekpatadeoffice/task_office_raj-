@@ -1,0 +1,173 @@
+<div class="overview-section">
+  <!-- Left Side -->
+  <div class="overview-text">
+    <span class="back-arrow" (click)="goBack()">❮</span>
+    <h2>Team Members</h2>
+    <span>See all team members</span>
+  </div>
+</div>
+
+<div class="enquiry-container">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="left-section">
+      <input
+        type="text"
+        placeholder="🔍 Search Members"
+        class="search-box"
+        [(ngModel)]="searchText"
+        (input)="onSearch()"
+      />
+    </div>
+
+    <div class="actions">
+      <!-- Filters -->
+      <div class="filters">
+        <!-- Status Filter -->
+        <!-- <div class="filter-box">
+          <i class="pi pi-filter"></i>
+          <p-select appendTo="body"
+            [options]="statusOptions"
+            placeholder="All Status"
+            styleClass="filter-dropdown"
+          ></p-select>
+        </div> -->
+
+        <!-- Specialization Filter -->
+        <!-- <div class="filter-box">
+          <i class="pi pi-filter"></i>
+          <p-select appendTo="body"
+            [options]="specializationOptions"
+            placeholder="All Specializations"
+            styleClass="filter-dropdown"
+          ></p-select>
+        </div> -->
+      </div>
+
+      <!-- Buttons -->
+      <!-- <button class="new-btn" (click)="viewTeams()">Assign</button> -->
+
+      <!-- <button class="new-btn" (click)="openAddMembersForm()">
+        + Add Members
+      </button> -->
+    </div>
+  </div>
+
+  <!-- Table -->
+  <app-common-table
+    [data]="allTeams"
+    [columns]="teamColumns"
+    [loading]="loadingTable"
+    [statusField]="'availability_status'"
+    [statusClasses]="eventStatusClasses"
+    [showEdit]="false"
+    [showView]="false"
+    [showAssign]="false"
+    [searchText]="searchText"
+    [rows]="pageSize"
+    [totalRecords]="totalRecords"
+    [first]="(currentPage - 1) * pageSize"
+    [lazy]="true"
+    (pageChange)="onPageChange($event)"
+  >
+  </app-common-table>
+</div>
+
+<p-dialog
+  [(visible)]="showNewEventModal"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="client-dialog"
+  appendTo="body"
+>
+  <!-- Header -->
+  <ng-template pTemplate="header">
+    <div class="dialog-header">Create New Event</div>
+  </ng-template>
+
+  <div class="form-container">
+    <!-- ROW 1 -->
+    <div class="form-grid">
+      <div class="field">
+        <label>Event Name</label>
+        <input pInputText placeholder="Enter event name" />
+      </div>
+
+      <div class="field">
+        <label>Client Name</label>
+        <p-select appendTo="body"
+          [options]="clients"
+          placeholder="Select client"
+          styleClass="custom-dropdown"
+        >
+        </p-select>
+      </div>
+    </div>
+
+    <!-- ROW 2 -->
+    <div class="form-grid">
+      <div class="field">
+        <label>Event Type</label>
+        <p-select appendTo="body"
+          [options]="eventTypes"
+          placeholder="Select event type"
+          styleClass="custom-dropdown"
+        >
+        </p-select>
+      </div>
+
+      <div class="field">
+        <label>Category</label>
+        <p-select appendTo="body"
+          [options]="categories"
+          placeholder="Select category"
+          styleClass="custom-dropdown"
+        >
+        </p-select>
+      </div>
+
+      <div class="field">
+        <label>Estimated Value</label>
+        <input pInputText placeholder="Enter amount" />
+      </div>
+    </div>
+
+    <!-- ROW 3 -->
+    <div class="form-grid">
+      <div class="field">
+        <label>Tentative Date</label>
+
+        <p-datepicker
+          [(ngModel)]="tentativeDate"
+          dateFormat="dd-mm-yy"
+          placeholder="Select date"
+          [showIcon]="true"
+          appendTo="body"
+          styleClass="calendar-field"
+        >
+        </p-datepicker>
+      </div>
+
+      <div class="field">
+        <label>Location</label>
+        <input pInputText placeholder="Enter location" />
+      </div>
+    </div>
+
+    <!-- ROW 4 -->
+    <div class="form-grid">
+      <div class="field full-width">
+        <label>Venue</label>
+        <textarea rows="3" pTextarea placeholder="Enter venue details">
+        </textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="dialog-footer">
+    <button class="create-btn">Create Event</button>
+  </div>
+</p-dialog>

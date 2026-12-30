@@ -1,0 +1,16 @@
+<div class="app-container" [class.nav-open]="mobileNavOpen">
+  <app-sidebar (collapsedChange)="onSidebarToggle($event)"></app-sidebar>
+
+  <!-- Dims the page behind the slide-out sidebar on phones / small tablets -->
+  @if (mobileNavOpen) {
+    <div class="nav-backdrop" (click)="mobileNavOpen = false" aria-hidden="true"></div>
+  }
+
+  <div class="main-area">
+    <app-header (menuToggle)="mobileNavOpen = !mobileNavOpen"></app-header>
+
+    <div class="content" [class.expanded]="isCollapsed">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>

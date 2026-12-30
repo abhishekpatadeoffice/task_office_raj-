@@ -1,0 +1,72 @@
+<div class="me-page">
+  <header class="me-page-header">
+    <div class="me-title-block">
+      <a class="back-arrow" routerLink="/my-events" aria-label="Back to My Events">
+        <span aria-hidden="true">❮</span>
+      </a>
+      <div>
+        <h1>Onsite Operation</h1>
+        <p>Everything you need at the venue for this event.</p>
+      </div>
+    </div>
+  </header>
+
+  <me-event-page-states
+    [loading]="eventLoading"
+    [notFound]="eventNotFound"
+    [error]="eventError"
+    (retry)="initEvent()"
+  ></me-event-page-states>
+
+  @if (event) {
+    <me-event-summary-card [event]="event"></me-event-summary-card>
+    <section class="progress" aria-labelledby="progress-heading">
+      <div class="progress-head">
+        <div>
+          <h2 id="progress-heading">Today’s Progress</h2>
+          <p class="me-hint" role="status">{{ progressText }}</p>
+        </div>
+        <button
+          type="button"
+          class="me-btn me-btn-outline"
+          (click)="loadAttendance()"
+          [disabled]="attendanceLoading"
+          aria-label="Refresh attendance status"
+          >
+          <i class="pi pi-refresh" [class.pi-spin]="attendanceLoading" aria-hidden="true"></i>
+          <span class="hide-xs">Refresh</span>
+        </button>
+      </div>
+      @if (attendanceError) {
+        <div class="me-alert error" role="alert">
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+          <div class="me-alert-body">
+            {{ attendanceError }}
+            <div class="me-alert-action">
+              <button type="button" class="me-btn me-btn-outline" (click)="loadAttendance()">Retry</button>
+            </div>
+          </div>
+        </div>
+      }
+      <div class="tiles" [attr.aria-busy]="attendanceLoading">
+        @for (t of tiles; track trackTile($index, t)) {
+          <a
+            class="me-card me-card-button tile"
+            [ngClass]="'tile-' + t.state"
+            [routerLink]="t.route"
+            [attr.aria-label]="t.title + (t.state === 'done' ? ', completed' : '') + '. ' + t.subtitle"
+            >
+            <span class="tile-icon" aria-hidden="true">
+              <i class="pi" [ngClass]="t.state === 'done' ? 'pi-check' : t.icon"></i>
+            </span>
+            <span class="tile-text">
+              <span class="tile-title">{{ t.title }}</span>
+              <span class="tile-sub">{{ t.subtitle }}</span>
+            </span>
+            <i class="pi pi-chevron-right tile-arrow" aria-hidden="true"></i>
+          </a>
+        }
+      </div>
+    </section>
+  }
+</div>

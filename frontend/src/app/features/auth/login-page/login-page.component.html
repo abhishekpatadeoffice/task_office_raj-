@@ -1,0 +1,48 @@
+<p-toast></p-toast>
+<div class="page-bg">
+  <div class="login-wrapper">
+    <div class="login-card">
+      <div class="login-logo-wrap">
+        <img src="assets/images/Rajpal_logo.png" alt="Rajpal Productions Logo" class="login-logo" />
+      </div>
+
+      <h2>Welcome Back!</h2>
+      <p class="subtitle">
+        Please log in first to start using the application and access all features.
+      </p>
+
+      <form [formGroup]="loginForm">
+        <label>Username</label>
+        <input type="text" pInputText placeholder="Enter username" formControlName="username" />
+
+        <label>Password</label>
+        <div class="password-box">
+          <input
+            pInputText
+            [type]="showPassword ? 'text' : 'password'"
+            placeholder="Enter password"
+            formControlName="password"
+            />
+
+            <i
+              class="pi"
+              [ngClass]="showPassword ? 'pi-eye-slash' : 'pi-eye'"
+              (click)="togglePassword()"
+            ></i>
+          </div>
+
+          <div class="forgot" (click)="goToForgotPassword()">Forgot Password?</div>
+
+          <button class="login-btn" (click)="login()" [disabled]="isLoggingIn">
+            @if (!isLoggingIn) {
+              <span>Log In</span>
+            }
+
+            @if (isLoggingIn) {
+              <span> <span class="loader"></span> Logging in... </span>
+            }
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>

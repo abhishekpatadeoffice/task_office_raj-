@@ -1,0 +1,653 @@
+<p-toast position="top-right"></p-toast>
+
+<!-- ✅ Delete confirmation -->
+<p-dialog
+  [visible]="showDeleteDialog"
+  (visibleChange)="!$event && closeDeleteDialog()"
+  [modal]="true"
+  [showHeader]="false"
+  [closeOnEscape]="!deleting"
+  [dismissableMask]="!deleting"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '460px', maxWidth: 'calc(100vw - 32px)' }"
+  styleClass="cd-dialog"
+  appendTo="body"
+  >
+  <div class="cd" role="alertdialog" aria-labelledby="cd-title" aria-describedby="cd-text">
+    <button
+      type="button"
+      class="cd-close"
+      (click)="closeDeleteDialog()"
+      [disabled]="deleting"
+      aria-label="Close"
+      >
+      <i class="pi pi-times"></i>
+    </button>
+
+    <div class="cd-body">
+      <span class="cd-icon" aria-hidden="true"><i class="pi pi-trash"></i></span>
+
+      <div class="cd-copy">
+        <h2 class="cd-title" id="cd-title">Delete this customer?</h2>
+        <p class="cd-text" id="cd-text">
+          It will be removed from the client list. Make sure this is the right customer before you continue.
+        </p>
+
+        <dl class="cd-summary">
+          <div class="cd-row">
+            <dt>Customer</dt>
+            <dd>{{ rowToDelete?.customer_name || '—' }}</dd>
+          </div>
+          <div class="cd-row">
+            <dt>Mobile</dt>
+            <dd>{{ rowToDelete?.phone_number || '—' }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="cd-actions">
+      <button type="button" class="cd-btn cd-btn-cancel" (click)="closeDeleteDialog()" [disabled]="deleting">
+        Cancel
+      </button>
+      <button type="button" class="cd-btn cd-btn-danger" (click)="deleteCustomer()" [disabled]="deleting">
+        <i class="pi" [ngClass]="deleting ? 'pi-spin pi-spinner' : 'pi-trash'" aria-hidden="true"></i>
+        {{ deleting ? 'Deleting…' : 'Delete customer' }}
+      </button>
+    </div>
+  </div>
+</p-dialog>
+
+<div class="container">
+  <div class="overview-section">
+    <!-- Left Side -->
+    <div class="overview-text">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>Customers</h2>
+      <span>Manage your customers database</span>
+    </div>
+
+    <!-- Right Side -->
+    <div class="overview-actions">
+      <!-- Filter Tabs -->
+      <!-- <div class="filter-tabs">
+      <button
+        *ngFor="let tab of tabs"
+        [class.active]="selectedTab === tab"
+        (click)="selectedTab = tab"
+        >
+        {{ tab }}
+      </button>
+    </div> -->
+
+    <!-- Calendar Button -->
+    <div class="calendar-wrapper">
+      <button class="calendar-btn" (click)="calendar.toggle()" aria-label="Select date range">
+        <i class="pi pi-calendar"></i>
+      </button>
+
+      <p-datepicker
+        #calendar
+        [(ngModel)]="selectedDate"
+        selectionMode="range"
+        placeholder="Select date range"
+        [showIcon]="false"
+        [appendTo]="'body'"
+        inputStyleClass="hidden-input"
+        [showClear]="true"
+        (onSelect)="onDateRangeSelect()"
+        (onClear)="clearDateRange()"
+      ></p-datepicker>
+    </div>
+
+
+    <!-- Refresh Button -->
+    <button class="refresh-btn" (click)="refreshData()">
+      <i class="pi pi-sync"></i>
+      Reset
+    </button>
+
+    <!-- Download Excel Button -->
+    <button class="download-btn" (click)="downloadExcel()">
+      <i class="pi pi-download"></i>
+      Download Excel
+    </button>
+  </div>
+</div>
+
+<div class="stats-container">
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Total Customers</span>
+    </div>
+
+    <div class="stat-value">
+      {{ kpis.total_customers || 0 }}
+    </div>
+
+    <!-- <div class="stat-growth">
+    <i class="pi pi-chart-line"></i>
+    +12%
+  </div> -->
+
+  <!-- Triangles -->
+  <div class="triangle t1"></div>
+  <div class="triangle t2"></div>
+</div>
+
+<div class="stat-card">
+  <div class="stat-header">
+    <span class="dot"></span>
+    <span class="title">Active</span>
+  </div>
+
+  <div class="stat-value">
+    {{ kpis.active_customers || 0 }}
+  </div>
+
+  <!-- <div class="stat-growth">
+  <i class="pi pi-chart-line"></i>
+  +8%
+</div> -->
+<!-- Triangles -->
+<div class="triangle t1"></div>
+<div class="triangle t2"></div>
+</div>
+
+<div class="stat-card">
+  <div class="stat-header">
+    <span class="dot"></span>
+    <span class="title">New this month</span>
+  </div>
+
+  <div class="stat-value">
+    {{ kpis.new_this_month || 0 }}
+  </div>
+
+  <!-- <div class="stat-growth">
+  <i class="pi pi-chart-line"></i>
+  +34%
+</div> -->
+<!-- Triangles -->
+<div class="triangle t1"></div>
+<div class="triangle t2"></div>
+</div>
+
+<div class="stat-card">
+  <div class="stat-header">
+    <span class="dot"></span>
+    <span class="title">Total Revenue</span>
+  </div>
+
+  <div class="stat-value">
+    {{ kpis.total_revenue || 0 }}
+  </div>
+
+  <!-- <div class="stat-growth">
+  <i class="pi pi-chart-line"></i>
+  +18%
+</div> -->
+<!-- Triangles -->
+<div class="triangle t1"></div>
+<div class="triangle t2"></div>
+</div>
+</div>
+
+<div class="enquiry-container">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <input
+      type="text"
+      placeholder="🔍 Search Customers"
+      class="search-box"
+      [(ngModel)]="searchText"
+      (input)="onSearch()"
+      />
+
+      <div class="actions">
+        <!-- <button class="filter-btn" (click)="toggleFilter()">
+        <i class="pi pi-filter"></i> Apply filter
+      </button> -->
+
+      <button class="new-btn" (click)="openNewClientForm()">
+        <i class="pi pi-plus" style="color: white; font-size: 12px"></i>New
+        Customer
+      </button>
+
+      <!-- <button class="new-btn" (click)="openBulkUploadForm()">
+      <i class="pi pi-upload" style="color: white; font-size: 12px"></i>Bulk Upload
+    </button> -->
+  </div>
+</div>
+
+<!-- Filter Dropdown -->
+<!-- <div class="filter-panel" *ngIf="showFilter">
+<div class="filter-title">Select Option</div>
+
+<div class="filter-item"><input type="checkbox" /> Event Type</div>
+
+<div class="filter-item"><input type="checkbox" /> Category</div>
+
+<div class="filter-item"><input type="checkbox" /> Source</div>
+
+<div class="filter-item"><input type="checkbox" checked /> Status</div>
+
+<div class="sub-options">
+  <label><input type="checkbox" checked /> New</label>
+  <label><input type="checkbox" /> In negotiation</label>
+  <label><input type="checkbox" /> Confirmed</label>
+</div>
+</div> -->
+
+<app-common-table
+  [data]="clients"
+  [columns]="clientColumns"
+  [loading]="loadingTable"
+  [showEdit]="true"
+  [showDelete]="canDeleteCustomers"
+  [searchText]="searchText"
+  [rows]="pageSize"
+  [totalRecords]="totalRecords"
+  [first]="(currentPage - 1) * pageSize"
+  [lazy]="true"
+  (pageChange)="onPageChange($event)"
+  (edit)="openEditClient($event.customer_id)"
+  (delete)="confirmDelete($event)"
+  >
+</app-common-table>
+</div>
+</div>
+
+<p-dialog
+  [(visible)]="showNewClientModal"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="client-dialog"
+  appendTo="body"
+  >
+  <ng-template pTemplate="header">
+    <div class="dialog-header">
+      {{ isEditMode ? "Edit Customer" : "Add New Customer" }}
+    </div>
+  </ng-template>
+
+  <form [formGroup]="clientForm">
+    <div class="form-container">
+      <!-- Row 1 -->
+      <div class="form-grid-4">
+        <div class="field">
+          <label>Title</label>
+          <p-select appendTo="body"
+            [options]="[
+              { label: 'Mr', value: 'Mr' },
+              { label: 'Mrs', value: 'Mrs' },
+              { label: 'Miss', value: 'Miss' },
+            ]"
+            formControlName="title"
+            placeholder="Select Title"
+            styleClass="custom-dropdown"
+          ></p-select>
+        </div>
+
+        <div class="field">
+          <label>Customer Name <span>*</span></label>
+          <input
+            pInputText
+            formControlName="name"
+            placeholder="Customer Name"
+            />
+            @if (
+              clientForm.get('name')?.touched && clientForm.get('name')?.invalid
+              ) {
+              <small
+                class="error"
+                >
+                Name is required
+              </small>
+            }
+          </div>
+
+          <div class="field">
+            <label>Phone Number <span>*</span></label>
+            <input
+              pInputText
+              formControlName="phone_number"
+              placeholder="Enter phone no. with country code"
+              />
+              @if (
+                clientForm.get('phone_number')?.touched &&
+                clientForm.get('phone_number')?.hasError('required')
+                ) {
+                <small
+                  class="error"
+                  >
+                  Phone number is required
+                </small>
+              }
+              @if (
+                clientForm.get('phone_number')?.touched &&
+                clientForm.get('phone_number')?.hasError('intlPhone')
+                ) {
+                <small
+                  class="error"
+                  >
+                  Include country code, e.g. +919876543210
+                </small>
+              }
+            </div>
+
+            <div class="field">
+              <label>Email</label>
+              <input pInputText formControlName="email" placeholder="Email ID" />
+              @if (
+                clientForm.get('email')?.touched &&
+                clientForm.get('email')?.invalid
+                ) {
+                <small
+                  class="error"
+                  >
+                  Invalid email format
+                </small>
+              }
+            </div>
+          </div>
+
+          <!-- Row 2 -->
+          <div class="form-grid-4">
+            <div class="field">
+              <label>EA’s Contact Name</label>
+              <input
+                pInputText
+                formControlName="ea_contact_name"
+                placeholder="Enter number"
+                />
+              </div>
+              <div class="field">
+                <label>EA’s Contact No.</label>
+                <input
+                  pInputText
+                  formControlName="ea_contact_phone"
+                  placeholder="Enter number"
+                  />
+                  @if (
+                    clientForm.get('ea_contact_phone')?.touched &&
+                    clientForm.get('ea_contact_phone')?.invalid
+                    ) {
+                    <small
+                      class="error"
+                      >
+                      Invalid number
+                    </small>
+                  }
+                </div>
+
+                <div class="field">
+                  <label>Designation</label>
+                  <input
+                    pInputText
+                    formControlName="designation"
+                    placeholder="Enter designation"
+                    />
+                  </div>
+
+                  <div class="field">
+                    <label>Company Name</label>
+                    <input
+                      pInputText
+                      formControlName="company_name"
+                      placeholder="Enter company name"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="form-grid">
+                    <div class="field">
+                      <label>DOB</label>
+                      <p-datepicker
+                        formControlName="dob"
+                        dateFormat="dd-mm-yy"
+                        appendTo="body"
+                        placeholder="dd-mm-yyyy"
+                        [showIcon]="true"
+                        styleClass="calendar-field"
+                      ></p-datepicker>
+                    </div>
+
+                    <div class="field">
+                      <label>Age</label>
+                      <input pInputText formControlName="age" placeholder="Enter age" />
+                    </div>
+                    <div class="field">
+                      <label>Anniversary Date</label>
+                      <p-datepicker
+                        formControlName="anniversary"
+                        dateFormat="dd-mm-yy"
+                        appendTo="body"
+                        placeholder="dd-mm-yyyy"
+                        [showIcon]="true"
+                        styleClass="calendar-field"
+                      ></p-datepicker>
+                    </div>
+                  </div>
+
+                  <!-- Addresses -->
+                  <div formArrayName="addresses">
+                    @for (addr of addresses.controls; track addr; let i = $index) {
+                      <div
+                        class="form-grid"
+                        [formGroupName]="i"
+                        >
+                        <div class="field">
+                          @if (i === 0) {
+                            <label>Address</label>
+                          }
+                          <input
+                            pInputText
+                            formControlName="address"
+                            placeholder="Enter address"
+                            />
+                          </div>
+                          <div class="radio-field">
+                            <div class="radio-group">
+                              <label>
+                                <input
+                                  type="radio"
+                                  value="home"
+                                  formControlName="address_type"
+                                  />
+                                  Home
+                                </label>
+                                <label>
+                                  <input
+                                    type="radio"
+                                    value="office"
+                                    formControlName="address_type"
+                                    />
+                                    Office
+                                  </label>
+                                  <label>
+                                    <input
+                                      type="radio"
+                                      value="billing"
+                                      formControlName="address_type"
+                                      />
+                                      Billing
+                                    </label>
+                                    <label>
+                                      <input
+                                        type="radio"
+                                        value="other"
+                                        formControlName="address_type"
+                                        />
+                                        Other
+                                      </label>
+                                    </div>
+                                    @if (
+                                      addr.get('address_type')?.touched &&
+                                      addr.get('address_type')?.invalid
+                                      ) {
+                                      <small
+                                        class="error"
+                                        >
+                                        Select address type
+                                      </small>
+                                    }
+                                  </div>
+                                  <div class="action-buttons">
+                                    @if (i === addresses.length - 1) {
+                                      <button
+                                        type="button"
+                                        class="add-btn"
+                                        (click)="addAddress()"
+                                        [disabled]="!isAddressValid(i)"
+                                        >
+                                        <i class="pi pi-plus"></i>
+                                      </button>
+                                    }
+                                    @if (addresses.length > 1) {
+                                      <button
+                                        type="button"
+                                        class="delete-btn"
+                                        (click)="removeAddress(i)"
+                                        >
+                                        <i class="pi pi-trash"></i>
+                                      </button>
+                                    }
+                                  </div>
+                                </div>
+                              }
+                            </div>
+                            <!-- Family -->
+                            <div class="form-grid" [formGroup]="familyForm">
+                              <div class="field">
+                                <label>Name *</label>
+                                <input pInputText formControlName="name" placeholder="Enter name" />
+                              </div>
+
+                              <div class="field">
+                                <label>DOB</label>
+                                <p-datepicker
+                                  formControlName="dob"
+                                  dateFormat="dd-mm-yy"
+                                  appendTo="body"
+                                  [showIcon]="true"
+                                ></p-datepicker>
+                              </div>
+
+                              <div class="field relation-field">
+                                <label>Blood Relation</label>
+
+                                <div class="relation-wrapper">
+                                  <input
+                                    pInputText
+                                    formControlName="blood_relation"
+                                    placeholder="Enter blood relation"
+                                    />
+
+                                    <button
+                                      type="button"
+                                      class="add-btn"
+                                      (click)="addFamily()"
+                                      [disabled]="!isBasicDetailsValid()"
+                                      >
+                                      <i class="pi pi-plus"></i>
+                                    </button>
+                                  </div>
+                                </div>
+
+                                @if (familyForm.get('name')?.touched && !isBasicDetailsValid()) {
+                                  <small class="error">
+                                    Name is required to add a family member
+                                  </small>
+                                }
+                              </div>
+
+                              <!-- Table -->
+                              @if (familyDetails.length) {
+                                <div class="family-table" #familyTable>
+                                  <h4>Family Details</h4>
+                                  <div class="table-wrapper">
+                                    <table>
+                                      <thead>
+                                        <tr>
+                                          <th>Name</th>
+                                          <th>Blood Relation</th>
+                                          <th>DOB</th>
+                                          <th>Action</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        @for (f of familyDetails.controls; track f; let i = $index) {
+                                          <tr>
+                                            <td>{{ f.value.name }}</td>
+                                            <td>{{ f.value.blood_relation }}</td>
+                                            <td>{{ f.value.dob | date }}</td>
+                                            <td class="actions">
+                                              <i class="pi pi-trash" (click)="deleteFamily(i)"></i>
+                                            </td>
+                                          </tr>
+                                        }
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                </div>
+                              }
+                            </div>
+                          </form>
+
+                          <!-- Footer -->
+                          <div class="dialog-footer">
+                            <button
+                              class="create-btn"
+                              (click)="submitClient()"
+                              [disabled]="clientForm.invalid || isSubmitting"
+                              >
+                              @if (!isSubmitting) {
+                                <span>
+                                  {{ isEditMode ? "Update Customer" : "Create Customer" }}
+                                </span>
+                              }
+
+                              @if (isSubmitting) {
+                                <span class="loader-btn">
+                                  <i class="pi pi-spin pi-spinner"></i>
+                                  {{ isEditMode ? "Updating..." : "Creating..." }}
+                                </span>
+                              }
+                            </button>
+                          </div>
+                        </p-dialog>
+
+                        <p-dialog
+                          [(visible)]="showBulkUploadForm"
+                          [modal]="true"
+                          [closable]="true"
+                          [draggable]="false"
+                          [resizable]="false"
+                          styleClass="upload-dialog"
+                          appendTo="body"
+                          >
+                          <ng-template pTemplate="header">
+                            <div class="dialog-title">Upload File</div>
+                          </ng-template>
+
+                          <div class="upload-container">
+                            <!-- Upload Box -->
+                            <div class="upload-box">
+                              <i class="pi pi-cloud-upload upload-icon"></i>
+
+                              <div class="upload-text">Choose a file or drag and drop it here</div>
+
+                              <div class="upload-subtext">JPEG, PNG and PDF format</div>
+
+                              <input type="file" hidden #fileInput />
+                            </div>
+
+                            <!-- Upload Button -->
+                            <button class="upload-btn">Upload</button>
+                          </div>
+                        </p-dialog>

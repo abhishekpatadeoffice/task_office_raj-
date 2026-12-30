@@ -1,0 +1,371 @@
+/* You can add global styles to this file, and also import other style files */
+body {
+  font-family: 'Poppins' !important;
+  margin: 0 !important;
+}
+
+/* =====================================================================
+   Date picker: keep selected days readable on hover.
+   Component styles give every hovered day a pale background
+   (td span:hover); for the selected day(s) that hid the white number.
+   ===================================================================== */
+.p-datepicker-panel .p-datepicker-day-view td > span.p-datepicker-day-selected,
+.p-datepicker-panel .p-datepicker-day-view td > span.p-datepicker-day-selected:hover {
+  background: #5d01a0 !important;
+  color: #ffffff !important;
+}
+
+/* Days inside a selected range: slightly darker light purple on hover */
+.p-datepicker-panel .p-datepicker-day-view td > span.p-datepicker-day-selected-range:hover {
+  background: #e6d4f3 !important;
+  color: #460178 !important;
+}
+
+/* =====================================================================
+   PrimeNG form controls — one consistent look across the app
+   Matches the app's text inputs: light grey field, no visible border,
+   6px corners, Poppins. "body" prefix outranks older component rules.
+   ===================================================================== */
+body .p-component,
+body .p-inputtext,
+body .p-select-label,
+body .p-multiselect-label,
+body .p-select-option,
+body .p-multiselect-option,
+body .p-datepicker-panel {
+  font-family: 'Poppins', 'Segoe UI', Roboto, Arial, sans-serif !important;
+}
+
+/* ---- Closed field (Select + MultiSelect) ---- */
+body .p-select,
+body .p-multiselect {
+  display: inline-flex !important;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  background: #f7f7f7 !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+body .p-select:not(.p-disabled):hover,
+body .p-multiselect:not(.p-disabled):hover {
+  border-color: #e4d4f4 !important;
+}
+
+body .p-select.p-focus,
+body .p-multiselect.p-focus {
+  background: #ffffff !important;
+  border-color: #5d01a0 !important;
+  box-shadow: 0 0 0 3px rgba(93, 1, 160, 0.12) !important;
+}
+
+body .p-select.p-invalid.ng-touched,
+body .p-multiselect.p-invalid.ng-touched {
+  border-color: #ef4444 !important;
+}
+
+body .p-select-label,
+body .p-multiselect-label {
+  padding: 10px 12px !important;
+  font-size: 13px !important;
+  line-height: 1.4;
+  color: #374151 !important;
+  background: transparent !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body .p-select-label.p-placeholder,
+body .p-multiselect-label.p-placeholder {
+  color: #a6a6a6 !important;
+}
+
+body .p-select-dropdown,
+body .p-multiselect-dropdown {
+  width: 2.5rem;
+  background: transparent !important;
+  color: #6b7280 !important;
+  border: none !important;
+}
+
+body .p-select-clear-icon {
+  color: #9ca3af;
+}
+
+/* ---- Open list (overlay) ---- */
+body .p-select-overlay,
+body .p-multiselect-overlay {
+  margin-top: 4px;
+  background: #ffffff !important;
+  border: 1px solid #ececec !important;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 25px rgba(17, 24, 39, 0.08) !important;
+}
+
+body .p-select-header,
+body .p-multiselect-header {
+  padding: 8px 10px !important;
+  border-bottom: 1px solid #f0f0f0;
+  background: #ffffff !important;
+}
+
+body .p-select-filter,
+body .p-multiselect-filter {
+  font-size: 13px !important;
+  padding: 8px 10px !important;
+  color: #374151 !important;
+}
+
+body .p-select-list,
+body .p-multiselect-list {
+  padding: 6px !important;
+  margin: 0 !important;
+}
+
+body .p-select-list-container,
+body .p-multiselect-list-container {
+  background: #ffffff !important;
+  padding: 0 !important;
+}
+
+body .p-select-option,
+body .p-multiselect-option {
+  padding: 9px 12px !important;
+  margin: 0 0 2px !important;
+  border-radius: 6px !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: #374151 !important;
+  background: transparent !important;
+  transform: none !important;
+}
+
+body .p-select-option:not(.p-select-option-selected):not(.p-disabled):hover,
+body .p-select-option.p-focus:not(.p-select-option-selected),
+body .p-multiselect-option:not(.p-disabled):hover {
+  background: #f5f0fb !important;
+  color: #5d01a0 !important;
+}
+
+body .p-select-option.p-select-option-selected,
+body .p-multiselect-option.p-multiselect-option-selected {
+  background: #ede4f7 !important;
+  color: #5d01a0 !important;
+  font-weight: 500 !important;
+}
+
+body .p-select-empty-message,
+body .p-multiselect-empty-message {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+/* =====================================================================
+   Row action buttons ("+ Add Followup", "+ Add Note", remove)
+   Soft tinted pill for "add", quiet icon button for "remove".
+   ===================================================================== */
+body button.rp-add-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px !important;
+  border-radius: 8px !important;
+  border: 1px solid #e4d4f4 !important;
+  border-image: none !important;
+  background: #f7f2fc !important;
+  color: #5d01a0 !important;
+  font-family: 'Poppins', 'Segoe UI', Roboto, Arial, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body button.rp-add-btn .p-button-icon,
+body button.rp-add-btn .pi {
+  font-size: 12px !important;
+  margin: 0 !important;
+}
+
+body button.rp-add-btn span,
+body button.rp-add-btn .p-button-label {
+  font-weight: 500 !important;
+  flex: none;
+}
+
+body button.rp-add-btn:hover {
+  background: #ede4f7 !important;
+  border-color: #cfaae8 !important;
+}
+
+body button.rp-add-btn:active {
+  background: #e6d4f3 !important;
+}
+
+body button.rp-add-btn:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(93, 1, 160, 0.2) !important;
+}
+
+body button.rp-remove-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: #dc2626 !important;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+body button.rp-remove-btn .pi {
+  font-size: 14px !important;
+  margin: 0 !important;
+}
+
+body button.rp-remove-btn:hover {
+  background: #fef2f2 !important;
+  border-color: #fecaca !important;
+}
+
+body button.rp-remove-btn:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2) !important;
+}
+
+/* =====================================================================
+   Tabs (PrimeNG 21 p-tabs [scrollable]) — make the tab row a real
+   horizontal scroll area: tabs stay on one line at their natural width,
+   the row scrolls (arrows, trackpad, touch) instead of clipping.
+   ===================================================================== */
+body .p-tabs .p-tablist {
+  display: flex !important;
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+
+body .p-tabs .p-tablist-content {
+  flex: 1 1 auto;
+  min-width: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+body .p-tabs .p-tablist-content::-webkit-scrollbar {
+  display: none;
+}
+
+body .p-tabs .p-tablist-tab-list {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  width: max-content !important;
+  min-width: 100%;
+}
+
+body .p-tabs .p-tab {
+  flex: 0 0 auto !important;
+  white-space: nowrap;
+}
+
+/* Arrow buttons: solid, compact, no glow — they never wash over a tab */
+body .p-tabs .p-tablist-nav-button {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  background: #ffffff !important;
+  box-shadow: none !important;
+  color: #5d01a0;
+  cursor: pointer;
+}
+
+body .p-tabs .p-tablist-prev-button {
+  left: 0;
+}
+
+body .p-tabs .p-tablist-next-button {
+  right: 0;
+}
+
+/* Room after the last tab so it can scroll fully clear of the arrow */
+body .p-tabs .p-tablist-tab-list {
+  padding-right: 2.5rem;
+  box-sizing: content-box;
+}
+
+body .p-tabs .p-tablist-nav-button:hover {
+  color: #460178;
+}
+
+/* ---- Table paginator: compact "rows per page" select on the right ---- */
+body .p-paginator {
+  position: relative;
+}
+
+body .p-paginator .p-select.p-paginator-rpp-dropdown {
+  width: auto !important;
+  min-width: 84px;
+  min-height: 36px;
+  height: 36px;
+  margin: 0 0 0 12px;
+  background: #ffffff !important;
+  border: 1px solid #e4d4f4 !important;
+  border-radius: 8px !important;
+  flex: 0 0 auto;
+}
+
+body .p-paginator .p-paginator-rpp-dropdown .p-select-label {
+  padding: 0 4px 0 12px;
+  font-size: 14px;
+}
+
+body .p-paginator .p-paginator-rpp-dropdown .p-select-dropdown {
+  width: 32px;
+}
+
+body .p-paginator .p-select.p-paginator-rpp-dropdown:not(.p-disabled):hover {
+  border-color: #b17bd9 !important;
+}
+
+body .p-paginator .p-select.p-paginator-rpp-dropdown.p-focus {
+  border-color: #5d01a0 !important;
+  box-shadow: 0 0 0 3px rgba(93, 1, 160, 0.12) !important;
+}
+
+/* Wide screens: page numbers stay centred, the select sits at the right edge */
+@media (min-width: 768px) {
+  body .p-paginator .p-select.p-paginator-rpp-dropdown {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+  }
+}
+

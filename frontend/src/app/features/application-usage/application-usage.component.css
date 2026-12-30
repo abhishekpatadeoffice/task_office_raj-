@@ -1,0 +1,2023 @@
+/* ================================================================
+   Application Usage Dashboard — Admin role only.
+   Self-contained styling (this app's convention: each feature page owns
+   its own CSS rather than sharing global classes — see dashboard.component
+   and the other features/* components). Purple theme tokens per spec.
+   ================================================================ */
+
+:host {
+  --au-purple: #6d4aff;
+  --au-purple-deep: #24135f;
+  --au-purple-light: #f1edff;
+  --au-success: #16a34a;
+  --au-warning: #f59e0b;
+  --au-danger: #ef4444;
+  --au-info: #3b82f6;
+  --au-neutral: #64748b;
+  --au-bg: #f7f7fb;
+  --au-card-bg: #ffffff;
+  --au-border: #eceaf5;
+  --au-text: #1f2333;
+  --au-text-muted: #6b7280;
+
+  display: block;
+  font-family: 'Poppins', sans-serif;
+  color: var(--au-text);
+}
+
+.au-page {
+  background: var(--au-bg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.au-page * {
+  box-sizing: border-box;
+}
+
+/* ================================================================
+   Header + Filters
+   ================================================================ */
+.au-header-card {
+  background: var(--au-card-bg);
+  border: 1px solid var(--au-border);
+  border-radius: 16px;
+  padding: 20px 24px;
+  box-shadow: 0 2px 6px rgba(36, 19, 95, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.au-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.au-header-title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.au-header-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--au-purple), #5b21b6);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 4px 12px rgba(109, 74, 255, 0.25);
+}
+
+.au-header-text h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--au-purple-deep);
+}
+
+.au-header-text p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--au-text-muted);
+}
+
+.au-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.au-last-updated {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 11px;
+  color: #9ca3af;
+  white-space: nowrap;
+}
+
+.au-last-updated strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--au-text);
+}
+
+.au-refresh-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, var(--au-purple), #5b21b6);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+  box-shadow: 0 4px 12px rgba(109, 74, 255, 0.25);
+}
+
+.au-refresh-btn:hover:not(:disabled) {
+  box-shadow: 0 6px 16px rgba(109, 74, 255, 0.35);
+  transform: translateY(-1px);
+}
+
+.au-refresh-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.au-mobile-filter-toggle {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  background: var(--au-purple-light);
+  color: var(--au-purple-deep);
+  border: 1px solid #e4d9ff;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.au-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.au-filter-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--au-card-bg);
+  border: 1px solid var(--au-border);
+  border-radius: 12px;
+  padding: 9px 14px;
+  min-width: 170px;
+  flex: 1 1 170px;
+  transition: border-color 0.15s ease;
+}
+
+.au-filter-chip:focus-within {
+  border-color: var(--au-purple);
+  box-shadow: 0 0 0 2px rgba(109, 74, 255, 0.12);
+}
+
+.au-filter-chip-icon {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 9px;
+  background: var(--au-purple-light);
+  color: var(--au-purple);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex: none;
+}
+
+.au-filter-chip-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.au-filter-chip-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--au-text-muted);
+}
+
+.au-filter-chip-chevron {
+  font-size: 10px;
+  color: #b3aed6;
+  flex: none;
+}
+
+.au-filter-chip ::ng-deep .p-datepicker,
+.au-filter-chip ::ng-deep .p-select {
+  width: 100%;
+  border: none;
+  background: transparent;
+}
+
+.au-filter-chip ::ng-deep .p-inputtext {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--au-text);
+  height: auto;
+  cursor: pointer;
+}
+
+.au-filter-chip ::ng-deep .p-select-label {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--au-text);
+}
+
+.au-filter-chip ::ng-deep .p-select-label.p-placeholder {
+  color: var(--au-text-muted);
+  font-weight: 600;
+}
+
+.au-filter-chip ::ng-deep .p-select-dropdown {
+  width: 18px;
+  color: #b3aed6;
+}
+
+.au-filter-chip ::ng-deep .p-select-clear-icon {
+  color: #b3aed6;
+  margin-right: 6px;
+}
+
+.au-filter-chip ::ng-deep .p-focus {
+  box-shadow: none !important;
+}
+
+/* ================================================================
+   KPI Cards
+   ================================================================ */
+.au-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.au-kpi-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--au-card-bg);
+  border: 1px solid var(--au-border);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  box-shadow: 0 2px 6px rgba(36, 19, 95, 0.04);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+/* Decorative low-opacity watermark of the card's own icon, bottom-right —
+   purely visual, sits behind the KPI content (which has its own z-index
+   via normal flex stacking order below). */
+.au-kpi-graphic {
+  position: absolute;
+  right: -10px;
+  bottom: -16px;
+  font-size: 72px;
+  line-height: 1;
+  opacity: 0.07;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.au-kpi-graphic.au-kpi-purple {
+  color: var(--au-purple);
+}
+
+.au-kpi-graphic.au-kpi-blue {
+  color: var(--au-info);
+}
+
+.au-kpi-graphic.au-kpi-green {
+  color: var(--au-success);
+}
+
+.au-kpi-graphic.au-kpi-amber {
+  color: var(--au-warning);
+}
+
+.au-kpi-icon,
+.au-kpi-body {
+  position: relative;
+  z-index: 1;
+}
+
+.au-kpi-card:hover {
+  box-shadow: 0 10px 24px rgba(109, 74, 255, 0.12);
+  border-color: #e4d9ff;
+  transform: translateY(-2px);
+}
+
+.au-kpi-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.au-kpi-icon.au-kpi-purple {
+  background: var(--au-purple-light);
+  color: var(--au-purple);
+}
+
+.au-kpi-icon.au-kpi-blue {
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--au-info);
+}
+
+.au-kpi-icon.au-kpi-green {
+  background: rgba(22, 163, 74, 0.12);
+  color: var(--au-success);
+}
+
+.au-kpi-icon.au-kpi-amber {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--au-warning);
+}
+
+.au-kpi-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.au-kpi-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--au-text-muted);
+}
+
+.au-kpi-value {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--au-text);
+  line-height: 1.2;
+}
+
+.au-kpi-subtitle {
+  font-size: 11.5px;
+  color: #9ca3af;
+}
+
+/* Skeleton loaders */
+.au-skeleton {
+  background: linear-gradient(90deg, #eef0f5 25%, #f6f5fb 37%, #eef0f5 63%);
+  background-size: 400% 100%;
+  animation: au-shimmer 1.4s ease infinite;
+  border-radius: 8px;
+}
+
+@keyframes au-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+.au-skeleton-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 12px;
+}
+
+.au-skeleton-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.au-skeleton-line {
+  height: 10px;
+}
+
+.au-skeleton-value {
+  height: 18px;
+}
+
+/* ================================================================
+   Inline error banners
+   ================================================================ */
+.au-inline-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 13px;
+  margin: 0 0 4px;
+}
+
+.au-inline-error i {
+  font-size: 15px;
+}
+
+.au-inline-error-block {
+  align-items: flex-start;
+  padding: 16px;
+  gap: 14px;
+}
+
+.au-inline-error-text strong {
+  display: block;
+  font-size: 13.5px;
+  margin-bottom: 2px;
+}
+
+.au-inline-error-text p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #b91c1c;
+  opacity: 0.85;
+}
+
+.au-retry-btn {
+  margin-left: auto;
+  background: #fff;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.au-retry-btn:hover {
+  background: #fee2e2;
+}
+
+/* ================================================================
+   Row / Card shell
+   ================================================================ */
+.au-row {
+  display: grid;
+  gap: 20px;
+}
+
+.au-row-2col {
+  grid-template-columns: 2fr 1fr;
+  align-items: stretch;
+}
+
+/* Vertical spacing between consecutive .au-row blocks INSIDE a card body
+   (User Usage Details' Activity Trend/Platform Usage row followed by its
+   Top Endpoints/Session History row) — those two rows are plain sibling
+   divs with no shared flex/grid gap of their own, unlike the top-level
+   .au-row blocks which already get spacing from .au-page's flex `gap`.
+   Scoped to .au-card-body so it never doubles up with that page-level gap. */
+.au-card-body .au-row + .au-row {
+  margin-top: 20px;
+}
+
+.au-card {
+  background: var(--au-card-bg);
+  border: 1px solid var(--au-border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: 0 2px 6px rgba(36, 19, 95, 0.04);
+  display: flex;
+  flex-direction: column;
+  height: 380px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.au-card:hover {
+  box-shadow: 0 10px 24px rgba(109, 74, 255, 0.1);
+  border-color: #e4d9ff;
+}
+
+.au-card-hero {
+  height: 380px;
+}
+
+.au-card-full {
+  height: auto;
+}
+
+.au-card-nested {
+  height: 340px;
+}
+
+.au-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.au-card-header h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--au-text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.au-card-header h3 i {
+  color: var(--au-purple);
+  font-size: 14px;
+}
+
+/* Newer card-header layout — an icon badge + title/subtitle block on the
+   left, an optional "..." menu button or "View All" link on the right.
+   Used by the top-level Daily Usage Trend / Platform Usage / Top API
+   Endpoints / Session Overview / Active Sessions / User Usage Details
+   cards; nested cards inside an expanded User Usage Details keep the
+   simpler .au-card-header h3 (icon + title) pattern above. */
+.au-card-header-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.au-card-icon-badge {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 10px;
+  background: var(--au-purple-light);
+  color: var(--au-purple);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex: none;
+}
+
+.au-card-header-titles {
+  min-width: 0;
+}
+
+.au-card-header-titles h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--au-text);
+}
+
+.au-card-subtitle {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--au-text-muted);
+}
+
+.au-card-menu-btn {
+  background: none;
+  border: none;
+  color: #b3aed6;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  border-radius: 8px;
+  cursor: default;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.au-card-menu-btn:hover {
+  background: var(--au-purple-light);
+  color: var(--au-purple);
+}
+
+.au-card-view-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--au-purple);
+  white-space: nowrap;
+  flex: none;
+}
+
+.au-card-view-all i {
+  font-size: 10.5px;
+}
+
+.au-card-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+  overflow: hidden;
+}
+
+.au-card-body-centered {
+  justify-content: center;
+}
+
+/* ================================================================
+   Empty states
+   ================================================================ */
+.au-empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #9ca3af;
+  font-size: 13px;
+  text-align: center;
+  padding: 20px;
+}
+
+.au-empty-state i {
+  font-size: 26px;
+  color: #d6d3f0;
+}
+
+/* Richer empty state — decorative icon tile + a two-line message, used by
+   Daily Usage Trend and Top API Endpoints (the two hero widgets most
+   likely to be empty before any usage data exists). */
+.au-empty-state-rich {
+  gap: 4px;
+}
+
+.au-empty-illustration {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--au-purple-light), #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.au-empty-illustration i {
+  font-size: 30px;
+  color: var(--au-purple);
+  opacity: 0.55;
+}
+
+.au-empty-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--au-text-muted);
+}
+
+.au-empty-subtitle {
+  font-size: 11.5px;
+  color: #b7b4c9;
+  max-width: 260px;
+}
+
+/* ================================================================
+   Charts
+   ================================================================ */
+.au-chart-area {
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.au-chart-area-sm {
+  min-height: 220px;
+}
+
+.au-donut-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.au-donut-chart {
+  width: 140px;
+  height: 140px;
+  min-width: 140px;
+}
+
+.au-donut-chart-sm {
+  width: 110px;
+  height: 110px;
+  min-width: 110px;
+}
+
+.au-legend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.au-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.au-legend-dot {
+  width: 9px;
+  height: 9px;
+  min-width: 9px;
+  border-radius: 50%;
+}
+
+.au-legend-label {
+  color: var(--au-text-muted);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.au-legend-value {
+  font-weight: 700;
+  color: var(--au-text);
+}
+
+/* ================================================================
+   Top Endpoints — ranked list with proportional bars
+   ================================================================ */
+.au-endpoint-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.au-endpoint-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.au-endpoint-rank {
+  font-size: 12px;
+  font-weight: 700;
+  color: #b3a6f7;
+  min-width: 20px;
+}
+
+.au-endpoint-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.au-endpoint-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.au-endpoint-path {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--au-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.au-endpoint-count {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--au-purple);
+  white-space: nowrap;
+}
+
+.au-endpoint-bar-track {
+  height: 7px;
+  border-radius: 6px;
+  background: var(--au-purple-light);
+  overflow: hidden;
+}
+
+.au-endpoint-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--au-purple), #9b7dff);
+  transition: width 0.4s ease;
+}
+
+/* ================================================================
+   Session Overview — mini-stats inside one card
+   ================================================================ */
+.au-session-ministat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+}
+
+.au-ministat-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 6px;
+  border-radius: 12px;
+  background: #fafafe;
+}
+
+.au-ministat-icon {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+
+.au-mi-purple {
+  background: var(--au-purple-light);
+  color: var(--au-purple);
+}
+
+.au-mi-green {
+  background: rgba(22, 163, 74, 0.12);
+  color: var(--au-success);
+}
+
+.au-mi-blue {
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--au-info);
+}
+
+.au-ministat-value {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.au-mv-purple {
+  color: var(--au-purple);
+}
+
+.au-mv-green {
+  color: var(--au-success);
+}
+
+.au-mv-blue {
+  color: var(--au-info);
+}
+
+.au-ministat-label {
+  font-size: 11.5px;
+  color: var(--au-text-muted);
+  text-align: center;
+}
+
+.au-session-extra-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--au-border);
+}
+
+.au-session-extra-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--au-text-muted);
+}
+
+.au-session-extra-label i {
+  color: var(--au-purple);
+  margin-right: 6px;
+}
+
+.au-session-extra-value {
+  font-weight: 700;
+  color: var(--au-text);
+}
+
+.au-session-validity-note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: #9ca3af;
+  text-align: center;
+}
+
+/* ================================================================
+   Tables (Active Sessions + Session History)
+   ================================================================ */
+.au-table-wrapper {
+  overflow-x: auto;
+  flex: 1;
+}
+
+.au-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.au-table thead th {
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--au-text-muted);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--au-border);
+  white-space: nowrap;
+}
+
+.au-table tbody td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #f4f3fa;
+  color: var(--au-text);
+  white-space: nowrap;
+}
+
+.au-table tbody tr:hover {
+  background: #faf8ff;
+}
+
+.au-table-compact thead th,
+.au-table-compact tbody td {
+  padding: 9px 12px;
+  font-size: 12.5px;
+}
+
+.au-user-cell {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.au-user-avatar-sm {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--au-purple), #5b21b6);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.au-user-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--au-purple-deep);
+}
+
+.au-user-cell:hover .au-user-name {
+  color: var(--au-purple);
+  text-decoration: underline;
+}
+
+.au-table tbody td.au-table-muted {
+  color: var(--au-text-muted);
+  font-size: 12.5px;
+}
+
+.au-platform-pill {
+  display: inline-block;
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--au-info);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.au-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.au-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.au-status-active {
+  background: rgba(22, 163, 74, 0.12);
+  color: var(--au-success);
+}
+
+.au-status-active .au-status-dot {
+  background: var(--au-success);
+}
+
+.au-status-inactive {
+  background: rgba(100, 116, 139, 0.12);
+  color: var(--au-neutral);
+}
+
+.au-status-inactive .au-status-dot {
+  background: var(--au-neutral);
+}
+
+/* ================================================================
+   User Usage Details
+   ================================================================ */
+.au-user-profile {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--au-border);
+}
+
+.au-user-avatar {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--au-purple), #5b21b6);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.au-user-profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.au-user-profile-info h4 {
+  margin: 0 0 2px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--au-text);
+}
+
+.au-user-profile-info p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--au-text-muted);
+}
+
+.au-user-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.au-user-meta-chip {
+  background: var(--au-purple-light);
+  color: var(--au-purple-deep);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.au-user-clear-btn {
+  background: #f5f4fb;
+  border: none;
+  color: var(--au-text-muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.au-user-clear-btn:hover {
+  background: #ecebf7;
+  color: var(--au-text);
+}
+
+.au-user-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.au-kpi-card-sm {
+  height: auto;
+  padding: 16px;
+}
+
+.au-kpi-card-sm .au-kpi-value {
+  font-size: 21px;
+}
+
+.au-user-seen-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 12.5px;
+  color: var(--au-text-muted);
+  margin-bottom: 18px;
+}
+
+.au-user-seen-row i {
+  color: var(--au-purple);
+  margin-right: 6px;
+}
+
+.au-user-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* "No user selected" split panel — a centered empty state on the left,
+   a "what you'll get" preview panel on the right. */
+.au-user-empty-split {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 24px;
+  align-items: stretch;
+  min-height: 200px;
+}
+
+.au-user-empty-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 20px;
+}
+
+.au-empty-icon-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--au-purple-light);
+  color: var(--au-purple);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.au-user-empty-left h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--au-text);
+}
+
+.au-user-empty-left p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--au-text-muted);
+  max-width: 260px;
+}
+
+.au-user-empty-right {
+  position: relative;
+  background: var(--au-purple-light);
+  border-radius: 16px;
+  padding: 22px 24px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.au-user-empty-right-title {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--au-purple-deep);
+}
+
+.au-user-empty-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(4, auto);
+  gap: 10px 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.au-user-empty-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--au-purple-deep);
+}
+
+.au-user-empty-checklist li i {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--au-purple);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+}
+
+.au-user-empty-illustration {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(109, 74, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.7;
+}
+
+.au-user-empty-illustration > i {
+  font-size: 24px;
+  color: var(--au-purple);
+}
+
+.au-user-empty-illustration-badge {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--au-purple), #5b21b6);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  border: 2px solid #fff;
+}
+
+/* ================================================================
+   Responsive — Tablet (<=1024px): 2 KPI cards per row, charts stack
+   ================================================================ */
+@media (max-width: 1024px) {
+  .au-kpi-grid,
+  .au-user-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .au-row-2col {
+    grid-template-columns: 1fr;
+  }
+
+  .au-card-hero,
+  .au-card-nested {
+    height: auto;
+    min-height: 320px;
+  }
+
+  .au-card {
+    height: auto;
+    min-height: 320px;
+  }
+}
+
+/* ================================================================
+   Responsive — Mobile (<=768px): filters collapse, charts full width
+   ================================================================ */
+@media (max-width: 768px) {
+  .au-page {
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .au-header-card {
+    padding: 16px;
+  }
+
+  .au-mobile-filter-toggle {
+    display: flex;
+  }
+
+  .au-filters {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .au-filters.au-filters-open {
+    display: flex;
+  }
+
+  .au-filter-chip {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .au-kpi-grid,
+  .au-user-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .au-user-empty-split {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .au-user-empty-illustration {
+    display: none;
+  }
+
+  .au-kpi-card {
+    padding: 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .au-kpi-value {
+    font-size: 21px;
+  }
+
+  .au-session-ministat-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .au-ministat-value {
+    font-size: 19px;
+  }
+
+  .au-user-profile {
+    flex-wrap: wrap;
+  }
+
+  .au-donut-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .au-donut-chart,
+  .au-donut-chart-sm {
+    align-self: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .au-header-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .au-header-actions {
+    justify-content: space-between;
+  }
+
+  .au-last-updated {
+    align-items: flex-start;
+  }
+
+  .au-session-ministat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .au-user-empty-checklist {
+    grid-template-columns: 1fr;
+    grid-auto-flow: row;
+    grid-template-rows: none;
+  }
+}
+
+/* ================================================================
+   Business-facing redesign additions (Application Usage v2)
+   Reuses the tokens / card shell above; only new pieces live here.
+   ================================================================ */
+
+/* Header: "View <user>'s usage" shortcut beside the filters */
+.au-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  background: var(--au-purple-light);
+  color: var(--au-purple);
+  border: 1px solid #e4d9ff;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.au-link-btn:hover {
+  background: #e7dfff;
+}
+
+/* Right-hand column holding two stacked small cards */
+.au-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.au-stack .au-card {
+  height: auto;
+  flex: 1;
+}
+
+.au-row-2col > .au-card-hero {
+  min-height: 380px;
+  height: auto;
+}
+
+.au-chart-bars {
+  flex: none;
+  min-height: 120px;
+}
+
+.au-badge-amber {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--au-warning);
+}
+
+.au-badge-slate {
+  background: rgba(100, 116, 139, 0.12);
+  color: var(--au-neutral);
+}
+
+.au-count-pill {
+  background: var(--au-purple-light);
+  color: var(--au-purple);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Loading skeletons for charts */
+.au-skeleton-chart {
+  flex: 1;
+  min-height: 200px;
+  border-radius: 12px;
+}
+
+.au-skeleton-donut {
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  margin: 0 auto;
+}
+
+.au-table-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.au-empty-compact {
+  flex: none;
+  padding: 14px;
+  font-size: 12.5px;
+}
+
+/* ---------- User Activity Status ---------- */
+.au-status-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #f1f5f9;
+  margin-bottom: 14px;
+}
+
+.au-seg {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.au-seg-active,
+.au-dot-active {
+  background: var(--au-success);
+}
+
+.au-seg-recent,
+.au-dot-recent {
+  background: var(--au-warning);
+}
+
+.au-seg-inactive,
+.au-dot-inactive {
+  background: #cbd5e1;
+}
+
+.au-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.au-status-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.au-status-dot-lg {
+  width: 10px;
+  height: 10px;
+  min-width: 10px;
+  border-radius: 50%;
+}
+
+.au-dot-active {
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+}
+
+.au-status-item-label {
+  flex: 1;
+  color: var(--au-text);
+}
+
+.au-status-item-value {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--au-text);
+}
+
+/* Recently Active badge (Active / Inactive already defined above) */
+.au-status-recent {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+}
+
+.au-status-recent .au-status-dot {
+  background: var(--au-warning);
+}
+
+/* ---------- Areas With Low Usage ---------- */
+.au-low-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.au-low-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #f4f3fa;
+  font-size: 13px;
+}
+
+.au-low-list li:last-child {
+  border-bottom: none;
+}
+
+.au-low-name {
+  color: var(--au-text);
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.au-low-value {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.1);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ---------- User Activity table ---------- */
+.au-sort-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.au-sort-btn i {
+  font-size: 10px;
+  opacity: 0.6;
+}
+
+.au-sort-btn:hover {
+  color: var(--au-purple);
+}
+
+.au-th-num,
+.au-td-num {
+  text-align: right !important;
+}
+
+.au-th-num .au-sort-btn {
+  flex-direction: row;
+}
+
+.au-table-clickable tbody tr {
+  cursor: pointer;
+}
+
+.au-table-clickable tbody tr:focus-visible {
+  outline: 2px solid var(--au-purple);
+  outline-offset: -2px;
+}
+
+.au-table-clickable tbody tr:hover .au-user-name {
+  color: var(--au-purple);
+}
+
+.au-user-cell-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.au-user-email {
+  font-size: 11.5px;
+  color: var(--au-text-muted);
+}
+
+.au-retry-inline {
+  margin-left: auto;
+}
+
+/* ---------- Technical Details (collapsed by default) ---------- */
+.au-tech-card {
+  padding: 0;
+}
+
+.au-tech-card > .au-card-body {
+  padding: 0 22px 20px;
+  margin-top: 0;
+  gap: 14px;
+}
+
+.au-tech-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: none;
+  border: none;
+  padding: 16px 22px;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: var(--au-text);
+}
+
+.au-tech-toggle-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.au-tech-toggle-text strong {
+  font-size: 14px;
+}
+
+.au-tech-toggle-text small {
+  font-size: 11.5px;
+  color: var(--au-text-muted);
+}
+
+.au-tech-chevron {
+  color: var(--au-text-muted);
+  font-size: 12px;
+}
+
+.au-tech-stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.au-tech-stat {
+  display: flex;
+  flex-direction: column;
+  background: #f8fafc;
+  border: 1px solid #eef2f7;
+  border-radius: 10px;
+  padding: 8px 14px;
+  min-width: 130px;
+}
+
+.au-tech-stat span {
+  font-size: 11px;
+  color: var(--au-text-muted);
+}
+
+.au-tech-stat strong {
+  font-size: 16px;
+}
+
+.au-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px !important;
+}
+
+.au-method-pill {
+  display: inline-block;
+  min-width: 52px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(100, 116, 139, 0.12);
+  color: var(--au-neutral);
+}
+
+.au-method-get {
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--au-info);
+}
+
+.au-method-post {
+  background: rgba(22, 163, 74, 0.12);
+  color: var(--au-success);
+}
+
+.au-method-put,
+.au-method-patch {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+}
+
+.au-method-delete {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--au-danger);
+}
+
+/* ---------- User Usage Detail drawer ---------- */
+:host ::ng-deep .au-detail-drawer {
+  width: 560px;
+  max-width: 100vw;
+  font-family: 'Poppins', sans-serif;
+  background: var(--au-bg);
+}
+
+:host ::ng-deep .au-detail-drawer .p-drawer-header {
+  background: var(--au-card-bg);
+  border-bottom: 1px solid var(--au-border);
+  padding: 16px 20px;
+  justify-content: space-between;
+}
+
+:host ::ng-deep .au-detail-drawer .p-drawer-content {
+  padding: 0;
+}
+
+.au-drawer-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--au-text);
+}
+
+.au-drawer-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.au-drawer-body .au-user-profile {
+  background: var(--au-card-bg);
+  border: 1px solid var(--au-border);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 0;
+  align-items: center;
+}
+
+.au-drawer-body .au-user-profile-info .au-status-badge {
+  margin-top: 6px;
+}
+
+.au-detail-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--au-border);
+  border: 1px solid var(--au-border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.au-detail-grid > div {
+  background: var(--au-card-bg);
+  padding: 12px 16px;
+  min-width: 0;
+}
+
+.au-detail-grid dt {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--au-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.au-detail-grid dd {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--au-text);
+  overflow-wrap: anywhere;
+}
+
+.au-dd-strong {
+  font-size: 18px !important;
+  font-weight: 700;
+}
+
+.au-drawer-section {
+  background: var(--au-card-bg);
+  border: 1px solid var(--au-border);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.au-drawer-section h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.au-drawer-section h3 i {
+  color: var(--au-purple);
+  font-size: 13px;
+}
+
+.au-drawer-section .au-chart-area-sm {
+  height: 220px;
+}
+
+.au-area-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.au-area-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.au-area-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.au-area-name {
+  font-weight: 600;
+  color: var(--au-text);
+}
+
+.au-area-count {
+  color: var(--au-text-muted);
+  white-space: nowrap;
+}
+
+.au-legend-inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.au-drawer-section.au-tech-card {
+  padding: 0;
+  gap: 0;
+}
+
+.au-tech-toggle-sm {
+  padding: 12px 16px;
+}
+
+.au-tech-inner {
+  padding: 0 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (max-width: 1024px) {
+  .au-row-2col > .au-card-hero {
+    min-height: 340px;
+  }
+
+  .au-stack .au-card,
+  .au-tech-card {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .au-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .au-drawer-body {
+    padding: 14px;
+  }
+
+  .au-link-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

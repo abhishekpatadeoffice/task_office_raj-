@@ -1,0 +1,181 @@
+<!-- baseZIndex keeps toasts above the My Events dialogs (z-index 1200) -->
+<p-toast position="top-right" [baseZIndex]="5000"></p-toast>
+
+<div class="me-page">
+  <header class="me-page-header">
+    <div class="me-title-block">
+      <button type="button" class="back-arrow" aria-label="Back to Onsite Operation" (click)="backToHub()" [disabled]="uploading">
+        <span aria-hidden="true">❮</span>
+      </button>
+      <div>
+        <h1>Upload Photo</h1>
+        <p>Add event / group photos taken at the venue.</p>
+      </div>
+    </div>
+  </header>
+
+  <me-event-page-states
+    [loading]="eventLoading"
+    [notFound]="eventNotFound"
+    [error]="eventError"
+    (retry)="initEvent()"
+  ></me-event-page-states>
+
+  @if (event) {
+    <me-event-summary-card [event]="event" [compact]="true"></me-event-summary-card>
+    <!-- Not a group-photo event -->
+    @if (!allowed) {
+      <div class="me-card me-state section">
+        <i class="pi pi-images" aria-hidden="true"></i>
+        <h3>Photo upload isn’t enabled for this event</h3>
+        <p>Group photos are only collected for events marked for group photos.</p>
+        <button type="button" class="me-btn me-btn-primary" (click)="backToHub()">Back to event</button>
+      </div>
+    }
+    @if (allowed) {
+      <!-- Ready to upload -->
+      <section class="me-card section" aria-labelledby="ready-heading">
+        <div class="me-card-title">
+          <span id="ready-heading">Ready to upload</span>
+          <small aria-live="polite">{{ selectedPhotos.length }} selected@if (selectedPhotos.length) {
+            <span> · {{ selectedBytes }}</span>
+          }</small>
+        </div>
+        <div class="pick-actions">
+          <button type="button" class="me-btn me-btn-outline" (click)="cameraOpen = true" [disabled]="uploading">
+            <i class="pi pi-camera" aria-hidden="true"></i> Capture
+          </button>
+          <label class="me-btn me-btn-outline" [class.disabled]="uploading">
+            <i class="pi pi-images" aria-hidden="true"></i> Choose photos
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              class="me-sr-only"
+              (change)="onFiles($event)"
+              [disabled]="uploading"
+              />
+            </label>
+            <span class="me-spacer"></span>
+            @if (picked.length > 1) {
+              <button type="button" class="link-btn" (click)="setAll(true)" [disabled]="uploading">Select all</button>
+              <button type="button" class="link-btn" (click)="setAll(false)" [disabled]="uploading">Clear</button>
+            }
+          </div>
+          @if (!picked.length) {
+            <div class="me-state empty-pick">
+              <i class="pi pi-image" aria-hidden="true"></i>
+              <p>No photos yet. Capture one or choose photos from this device.</p>
+            </div>
+          }
+          @if (picked.length) {
+            <ul class="pick-grid" aria-label="Photos ready to upload">
+              @for (p of picked; track trackPicked(i, p); let i = $index) {
+                <li class="pick" [class.off]="!p.selected">
+                  <button
+                    type="button"
+                    class="pick-toggle"
+                    (click)="toggle(p)"
+                    [attr.aria-pressed]="p.selected"
+                    [attr.aria-label]="'Photo ' + (i + 1) + ', ' + (p.selected ? 'selected for upload' : 'not selected')"
+                    [disabled]="uploading"
+                    >
+                    <img [src]="p.url" alt="" />
+                    <span class="check" aria-hidden="true"><i class="pi" [ngClass]="p.selected ? 'pi-check' : ''"></i></span>
+                  </button>
+                  <button
+                    type="button"
+                    class="pick-remove"
+                    (click)="remove(p)"
+                    [attr.aria-label]="'Remove photo ' + (i + 1)"
+                    [disabled]="uploading"
+                    >
+                    <i class="pi pi-times" aria-hidden="true"></i>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          @if (uploading) {
+            <div class="upload-progress" role="status">
+              <div class="bar" role="progressbar" [attr.aria-valuenow]="progress" aria-valuemin="0" aria-valuemax="100" aria-label="Upload progress">
+                <span [style.width.%]="progress"></span>
+              </div>
+              <span class="me-hint">{{ progress < 100 ? 'Uploading… ' + progress + '%' : 'Processing…' }}</span>
+            </div>
+          }
+          <div class="me-modal-footer">
+            @if (uploading) {
+              <button type="button" class="me-btn me-btn-outline" (click)="cancelUpload()">Cancel upload</button>
+            }
+            <button type="button" class="me-btn me-btn-primary" (click)="upload()" [disabled]="uploading || !selectedPhotos.length">
+              <i class="pi" [ngClass]="uploading ? 'pi-spin pi-spinner' : 'pi-cloud-upload'" aria-hidden="true"></i>
+              Upload {{ selectedPhotos.length || '' }} to event
+            </button>
+          </div>
+        </section>
+        <!-- Previously uploaded -->
+        <section class="me-card section" aria-labelledby="prev-heading" [attr.aria-busy]="mediaLoading">
+          <div class="me-card-title">
+            <span id="prev-heading">Previously uploaded</span>
+            @if (!mediaLoading) {
+              <small>{{ media.length }} photo{{ media.length === 1 ? '' : 's' }}</small>
+            }
+          </div>
+          @if (mediaLoading) {
+            <div class="gallery" aria-hidden="true">
+              <div class="me-skeleton thumb-skel"></div>
+              <div class="me-skeleton thumb-skel"></div>
+              <div class="me-skeleton thumb-skel"></div>
+            </div>
+          }
+          @if (!mediaLoading && mediaError) {
+            <div class="me-alert error" role="alert">
+              <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+              <div class="me-alert-body">
+                {{ mediaError }}
+                <div class="me-alert-action"><button type="button" class="me-btn me-btn-outline" (click)="loadMedia()">Retry</button></div>
+              </div>
+            </div>
+          }
+          @if (!mediaLoading && !mediaError && !media.length) {
+            <p class="me-hint">No photos have been uploaded for this event yet.</p>
+          }
+          @if (!mediaLoading && media.length) {
+            <ul class="gallery">
+              @for (m of media; track trackMedia($index, m)) {
+                <li>
+                  <button type="button" class="thumb" (click)="preview = m" [attr.aria-label]="'View ' + (m.file_name || 'photo')">
+                    <img [src]="src(m)" [alt]="m.file_name || 'Event photo'" loading="lazy" />
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    }
+  </div>
+
+  @if (cameraOpen) {
+    <me-camera-capture
+      title="Capture event photo"
+      facing="environment"
+      filePrefix="IMG"
+      (captured)="onCaptured($event)"
+      (closed)="cameraOpen = false"
+    ></me-camera-capture>
+  }
+
+  @if (preview) {
+    <me-modal [title]="preview.file_name || 'Photo'" [wide]="true" (closed)="preview = null">
+      <img class="preview-img" [src]="src(preview)" [alt]="preview.file_name || 'Event photo'" />
+      <dl class="me-details">
+        <div><dt>Location</dt><dd>{{ joinPlace(preview.geo_location) }}</dd></div>
+        <div><dt>Captured at</dt><dd>{{ formatDateTime(preview.captured_at) }}</dd></div>
+        @if (preview.latitude) {
+          <div><dt>Coordinates</dt><dd>{{ preview.latitude }}, {{ preview.longitude }}</dd></div>
+        }
+      </dl>
+    </me-modal>
+  }

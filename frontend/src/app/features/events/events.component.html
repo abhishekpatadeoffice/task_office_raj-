@@ -1,0 +1,969 @@
+<p-toast></p-toast>
+<div class="container">
+  <div class="overview-section">
+    <!-- Left Side -->
+    <div class="overview-text">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>Events</h2>
+      <span>Manage all your events</span>
+    </div>
+
+    <!-- Right Side -->
+    <div class="overview-actions">
+      <!-- Filter Tabs -->
+      <!-- <div class="filter-tabs">
+      <button
+        *ngFor="let tab of tabs"
+        [class.active]="selectedTab === tab"
+        (click)="selectedTab = tab"
+        >
+        {{ tab }}
+      </button>
+    </div> -->
+
+    <!-- Calendar Button -->
+    <div class="calendar-wrapper">
+      <button class="calendar-btn" (click)="calendar.toggle()">
+        <i class="pi pi-calendar"></i>
+      </button>
+
+      <p-datepicker
+        #calendar
+        [(ngModel)]="selectedDate"
+        [showIcon]="false"
+        [appendTo]="'body'"
+        inputStyleClass="hidden-input"
+        selectionMode="range"
+        placeholder="Select date range"
+        [showClear]="true"
+        (onSelect)="onDateRangeSelect()"
+        (onClear)="clearDateRange()"
+      ></p-datepicker>
+    </div>
+
+    <!-- Refresh Button -->
+    <button class="refresh-btn" (click)="refreshData()">
+      <i class="pi pi-sync"></i>
+      Reset
+    </button>
+
+    <!-- Download Excel Button -->
+    @if (isFullAccess) {
+      <button class="download-btn" (click)="downloadExcel()">
+        <i class="pi pi-download"></i>
+        Download Excel
+      </button>
+    }
+  </div>
+</div>
+
+<div class="stats-container">
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Total Events</span>
+    </div>
+    <div class="stat-value">{{ kpis.total_events }}</div>
+
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">In Progress</span>
+    </div>
+    <div class="stat-value">{{ kpis.in_progress_events }}</div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Completed</span>
+    </div>
+    <div class="stat-value">{{ kpis.completed_events }}</div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Cancelled</span>
+    </div>
+    <div class="stat-value">{{ kpis.cancelled_events }}</div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+</div>
+
+<div class="enquiry-container">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="left-section">
+      <input
+        type="text"
+        placeholder="🔍 Search Events"
+        class="search-box"
+        [(ngModel)]="searchText"
+        (input)="onSearch()"
+        />
+
+        <div class="event-tabs">
+          <button
+            class="tab"
+            [class.active]="activeTabs === 'All'"
+            (click)="changeTab('All')"
+            >
+            All
+          </button>
+
+          <button
+            class="tab"
+            [class.active]="activeTabs === 'Upcoming'"
+            (click)="changeTab('Upcoming')"
+            >
+            Upcoming
+          </button>
+
+          <button
+            class="tab"
+            [class.active]="activeTabs === 'In Progress'"
+            (click)="changeTab('In Progress')"
+            >
+            In Progress
+          </button>
+
+          <button
+            class="tab"
+            [class.active]="activeTabs === 'Completed'"
+            (click)="changeTab('Completed')"
+            >
+            Completed
+          </button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <!-- <button class="filter-btn" (click)="toggleFilter()">
+        <i class="pi pi-filter"></i> Apply filter
+      </button> -->
+
+      @if (canCreateEditEvents) {
+        <button class="new-btn" (click)="openNewEventForm()">
+          <i class="pi pi-plus" style="color: white; font-size: 12px"></i>New
+          Event
+        </button>
+      }
+
+      <!-- <button class="cal-btn" (click)="goToViewAll()">
+      <i class="pi pi-calendar" style="color: white; font-size: 12px"></i>Calendar View
+    </button> -->
+  </div>
+</div>
+
+<!-- Filter Dropdown -->
+<!-- <div class="filter-panel" *ngIf="showFilter">
+<div class="filter-title">Select Option</div>
+
+<div class="filter-item"><input type="checkbox" /> Event Type</div>
+
+<div class="filter-item"><input type="checkbox" /> Category</div>
+
+<div class="filter-item"><input type="checkbox" /> Source</div>
+
+<div class="filter-item"><input type="checkbox" checked /> Status</div>
+
+<div class="sub-options">
+  <label><input type="checkbox" checked /> New</label>
+  <label><input type="checkbox" /> In negotiation</label>
+  <label><input type="checkbox" /> Confirmed</label>
+</div>
+</div> -->
+<app-common-table
+  [data]="eventList"
+  [columns]="visibleEventColumns"
+  [loading]="loadingTable"
+  [statusField]="'event_status'"
+  [statusClasses]="eventStatusClasses"
+  [showEdit]="canCreateEditEvents"
+  [showDelete]="canDeleteEvents"
+  [showView]="true"
+  [searchText]="searchText"
+  [rows]="pageSize"
+  [totalRecords]="totalRecords"
+  [first]="(currentPage - 1) * pageSize"
+  [lazy]="true"
+  (pageChange)="onPageChange($event)"
+  (edit)="editEvent($event.event_id)"
+  (delete)="confirmDeleteEvent($event)"
+  (view)="goToEventDetails($event)"
+  >
+</app-common-table>
+</div>
+</div>
+
+<!-- ✅ Confirm before removing saved schedule dates / deliverables (edit mode) -->
+<p-dialog
+  [visible]="confirmBox.visible"
+  (visibleChange)="!$event && confirmBoxClose()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '440px', maxWidth: '92vw' }"
+  [header]="confirmBox.title"
+  appendTo="body"
+  >
+  <div class="delete-confirm">
+    <div class="delete-confirm-icon" aria-hidden="true">
+      <i class="pi pi-exclamation-triangle"></i>
+    </div>
+    <p class="delete-confirm-text">{{ confirmBox.message }}</p>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="delete-confirm-actions">
+      <button type="button" class="delete-cancel-btn" (click)="confirmBoxClose()">Cancel</button>
+      <button type="button" class="delete-confirm-btn" (click)="confirmBoxYes()">
+        <i class="pi pi-trash"></i> Remove
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- ✅ Delete event confirmation -->
+<p-dialog
+  [visible]="showDeleteDialog"
+  (visibleChange)="!$event && closeDeleteDialog()"
+  [modal]="true"
+  [closable]="!deletingEvent"
+  [closeOnEscape]="!deletingEvent"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '440px', maxWidth: '92vw' }"
+  header="Delete event?"
+  appendTo="body"
+  >
+  <div class="delete-confirm">
+    <div class="delete-confirm-icon" aria-hidden="true">
+      <i class="pi pi-trash"></i>
+    </div>
+    <p class="delete-confirm-text">
+      Are you sure you want to delete
+      <strong>{{ eventToDelete?.event_name || 'this event' }}</strong>?
+    </p>
+    @if (eventToDelete?.customer_name) {
+      <p class="delete-confirm-sub">
+        Customer: {{ eventToDelete?.customer_name }}
+      </p>
+    }
+    <p class="delete-confirm-sub">It will be removed from the events list.</p>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="delete-confirm-actions">
+      <button
+        type="button"
+        class="delete-cancel-btn"
+        (click)="closeDeleteDialog()"
+        [disabled]="deletingEvent"
+        >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="delete-confirm-btn"
+        (click)="deleteEvent()"
+        [disabled]="deletingEvent"
+        >
+        <i class="pi" [ngClass]="deletingEvent ? 'pi-spin pi-spinner' : 'pi-trash'"></i>
+        {{ deletingEvent ? 'Deleting…' : 'Delete' }}
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [(visible)]="showNewEventModal"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="client-dialog"
+  appendTo="body"
+  >
+  <!-- Header -->
+  <ng-template pTemplate="header">
+    <div class="dialog-header">
+      {{ isEditMode ? "Update Event" : "Create New Event" }}
+    </div>
+  </ng-template>
+
+  <form [formGroup]="eventForm">
+    <p-tabs
+      [scrollable]="true"
+      class="enquiry-tabs"
+      [ngClass]="'tab-' + activeTab"
+      [value]="activeTab"
+      (valueChange)="activeTab = $any($event)"
+    >
+      <p-tablist>
+        <p-tab [value]="0">Event Details</p-tab>
+        <p-tab [value]="1">Event Schedule</p-tab>
+        <p-tab [value]="2">Deliverables</p-tab>
+        <p-tab [value]="3">Payment Terms</p-tab>
+      </p-tablist>
+      <p-tabpanels>
+      <!-- TAB 1 : EVENT DETAILS -->
+
+      <p-tabpanel [value]="0">
+        <div class="form-container">
+          <div class="form-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr))">
+            <div class="field">
+              <label>Event Name <span>*</span></label>
+              <input
+                pInputText
+                formControlName="event_name"
+                placeholder="Enter event name"
+                />
+                @if (eventForm.get('event_name')?.invalid && eventForm.get('event_name')?.touched) {
+                  <small class="error-text"
+                    >Event name is required</small
+                    >
+                }
+              </div>
+
+              <div class="field">
+                <label>Client Name <span>*</span></label>
+                <p-select appendTo="body"
+                  [options]="clients"
+                  optionLabel="label"
+                  optionValue="value"
+                  formControlName="customer_id"
+                  styleClass="custom-dropdown"
+                  placeholder="Select client"
+                  [filter]="true"
+                  filterBy="label"
+                  >
+                </p-select>
+                @if (eventForm.get('customer_id')?.invalid && eventForm.get('customer_id')?.touched) {
+                  <small class="error-text"
+                    >Client name is required</small
+                    >
+                  }
+                </div>
+
+                <div class="field">
+                  <label>Event Type <span>*</span></label>
+                  <p-select
+                    [options]="eventTypes"
+                    formControlName="event_type"
+                    optionLabel="label"
+                    optionValue="value"
+                    [filter]="true"
+                    filterBy="label"
+                    filterPlaceholder="Search event type"
+                    emptyFilterMessage="No matching event type"
+                    styleClass="custom-dropdown"
+                    placeholder="Select event type"
+                    appendTo="body"
+                    >
+                  </p-select>
+                  @if (eventForm.get('event_type')?.invalid && eventForm.get('event_type')?.touched) {
+                    <small class="error-text"
+                      >Event type is required</small
+                      >
+                    }
+                  </div>
+
+                  <div class="field">
+                    <label for="occasion">Occasion</label>
+                    <input
+                      id="occasion"
+                      type="text"
+                      pInputText
+                      formControlName="occasion"
+                      placeholder="Enter Occasion"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="form-grid">
+                    <div class="field">
+                      <label>Category <span>*</span></label>
+                      <p-select appendTo="body"
+                        [options]="categories"
+                        formControlName="category"
+                        styleClass="custom-dropdown"
+                        placeholder="Select category"
+                        >
+                      </p-select>
+                      @if (eventForm.get('category')?.invalid && eventForm.get('category')?.touched) {
+                        <small class="error-text"
+                          >Category is required</small
+                          >
+                      }
+                    </div>
+
+                    <div class="field">
+                      <label>Estimated Value</label>
+                      <input pInputText formControlName="event_budget" />
+                    </div>
+
+                    <div class="field">
+                      <label>Status</label>
+                      <p-select appendTo="body"
+                [options]="[
+                  { label: 'In Progress', value: 'In Progress' },
+                  { label: 'Confirmed', value: 'Confirmed' },
+                  { label: 'Completed', value: 'Completed' },
+                  { label: 'Cancelled', value: 'Cancelled' },
+                ]"
+                        formControlName="event_status"
+                        styleClass="custom-dropdown"
+                        >
+                      </p-select>
+                    </div>
+                  </div>
+
+                  <div class="form-grid">
+                    <div class="field">
+                      <label>Source</label>
+                      <p-select appendTo="body"
+                        [options]="sources"
+                        formControlName="source"
+                        placeholder="Select source"
+                        styleClass="custom-dropdown"
+                        >
+                      </p-select>
+                    </div>
+
+                    <!-- Source Email -->
+                    <div class="field">
+                      <label>Source Email</label>
+                      <input
+                        pInputText
+                        formControlName="source_email"
+                        placeholder="Enter Source Email"
+                        />
+                      </div>
+
+                      <!-- Source Mobile No -->
+                      <div class="field">
+                        <label>Source Mobile No</label>
+                        <input
+                          pInputText
+                          formControlName="source_mobileno"
+                          placeholder="Enter Source Mobile No"
+                          />
+                        </div>
+                      </div>
+
+                      <!-- UPLOAD QUOTATION -->
+                      <div class="upload-section">
+                        <label class="upload-label">Upload Quotation</label>
+
+                        <!-- EXISTING FILE (from API) -->
+                        @if (quotation?.preview && !quotation?.file) {
+                          <div class="attachment-card">
+                            <div
+                              class="attachment-info"
+                              (click)="openFile(quotation.preview)"
+                              >
+                              <i class="pi pi-file attachment-icon"></i>
+                              <span>{{ quotation.name || "View Quotation" }}</span>
+                            </div>
+                            <button
+                              type="button"
+                              class="remove-attachment"
+                              (click)="removeQuotation($event)"
+                              >
+                              <i class="pi pi-times"></i>
+                            </button>
+                          </div>
+                        }
+
+                        <!-- NEW FILE SELECTED -->
+                        @if (quotation?.file) {
+                          <div class="attachment-card">
+                            <div class="attachment-info">
+                              <i class="pi pi-file attachment-icon"></i>
+                              <span>{{ quotation.file.name }}</span>
+                            </div>
+                            <button
+                              type="button"
+                              class="remove-attachment"
+                              (click)="removeQuotation($event)"
+                              >
+                              <i class="pi pi-times"></i>
+                            </button>
+                          </div>
+                        }
+
+                        <!-- UPLOAD BOX -->
+                        @if (!quotation?.file && !quotation?.preview) {
+                          <div class="upload-box" (click)="quotationInput.click()">
+                            <input
+                              type="file"
+                              #quotationInput
+                              hidden
+                              accept=".jpg,.jpeg,.png,.pdf"
+                              (change)="onQuotationSelect($event)"
+                              />
+                              <i class="pi pi-cloud-upload upload-icon"></i>
+                              <p class="upload-text">Upload quotation file</p>
+                              <span class="upload-format"> JPEG, PNG or PDF </span>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    </p-tabpanel>
+
+                    <!-- TAB 2 : EVENT SCHEDULE -->
+
+                    <p-tabpanel [value]="1">
+                      <div formArrayName="event_schedules">
+                        @for (schedule of getSchedules().controls; track schedule; let i = $index) {
+                          <div
+                            [formGroupName]="i"
+                            class="schedule-card"
+                            >
+                            <!-- 🔹 HEADER ROW (Occasion + Add/Delete Schedule) -->
+                            <div class="form-grid align-end">
+                              <!-- <div class="field">
+                              <label *ngIf="i === 0">Occasion</label>
+                              <input
+                                pInputText
+                                formControlName="occasion"
+                                placeholder="Enter Occasion"
+                                />
+                              </div> -->
+                              <!-- ACTION -->
+                              <!-- <div class="action-buttons">
+                              <button type="button" class="add-btn" (click)="addSchedule()">
+                                <i class="pi pi-plus"></i>
+                              </button>
+                              <button
+                                type="button"
+                                class="delete-btn"
+                                (click)="removeSchedule(i)"
+                                *ngIf="getSchedules().length > 1"
+                                >
+                                <i class="pi pi-trash"></i>
+                              </button>
+                            </div> -->
+                          </div>
+                          <!-- 🔥 SKILLSETS (MULTIPLE) -->
+                          <div formArrayName="skillsets" class="skillset-section">
+                            @for (s of getSkillsets(i).controls; track s; let j = $index) {
+                              <div
+                                [formGroupName]="j"
+                                class="form-grid align-end"
+                                >
+                                <!-- Skill -->
+                                <div class="field">
+                                  <label>Skill</label>
+                                  <p-select appendTo="body"
+                                    [options]="skills"
+                                    optionLabel="label"
+                                    optionValue="value"
+                                    formControlName="skillset_id"
+                                    placeholder="Select skill"
+                                    styleClass="custom-dropdown"
+                                    [filter]="true"
+                                    filterBy="label"
+                                    >
+                                  </p-select>
+                                </div>
+                                <!-- Required Count -->
+                                <div class="field">
+                                  <label>Required Count</label>
+                                  <input
+                                    type="number"
+                                    pInputText
+                                    formControlName="required_count"
+                                    min="1"
+                                    />
+                                  </div>
+                                  <!-- Skill Buttons -->
+                                  <div class="action-buttons">
+                                    <button
+                                      type="button"
+                                      class="add-btn"
+                                      (click)="addSkillset(i)"
+                                      [disabled]="!isSkillsetValid(i, j)"
+                    [pTooltip]="
+                      !isSkillsetValid(i, j)
+                        ? 'Fill all fields first'
+                        : 'Add more skill sets'
+                    "
+                                      tooltipPosition="top"
+                                      >
+                                      <i class="pi pi-plus"></i>
+                                    </button>
+                                    @if (getSkillsets(i).length > 1) {
+                                      <button
+                                        type="button"
+                                        class="delete-btn"
+                                        (click)="removeSkillset(i, j)"
+                                        pTooltip="Remove skill set"
+                                        tooltipPosition="top"
+                                        >
+                                        <i class="pi pi-trash"></i>
+                                      </button>
+                                    }
+                                  </div>
+                                </div>
+                              }
+                            </div>
+                            <!-- 🔥 DATES / SCHEDULE (MULTIPLE) -->
+                            <div formArrayName="dates">
+                              @for (d of getDates(i).controls; track d; let k = $index) {
+                                <div
+                                  [formGroupName]="k"
+                                  >
+                                  <!-- ROW 1 -->
+                                  <div
+                                    class="form-grid"
+                                    style="grid-template-columns: repeat(4, 1fr)"
+                                    >
+                                    <div class="field">
+                                      <label>Tentative Date</label>
+                                      <p-datepicker
+                                        formControlName="tentative_date"
+                                        dateFormat="dd-mm-yy"
+                                        appendTo="body"
+                                        [showIcon]="true"
+                                      ></p-datepicker>
+                                    </div>
+                                    <div class="field">
+                                      <label>Shift</label>
+                                      <p-select appendTo="body"
+                      [options]="[
+                        { label: 'Morning', value: 'Morning' },
+                        { label: 'Afternoon', value: 'Afternoon' },
+                        { label: 'Evening', value: 'Evening' },
+                        { label: 'Night', value: 'Night' },
+                      ]"
+                                        formControlName="shift"
+                                        styleClass="custom-dropdown"
+                                      ></p-select>
+                                    </div>
+                                    <div class="field">
+                                      <label>Start Time</label>
+                                      <p-datepicker
+                                        formControlName="start_time"
+                                        [timeOnly]="true"
+                                        hourFormat="12"
+                                        appendTo="body"
+                                        (onBlur)="onTimeTyped($event, d.get('start_time'))"
+                                      ></p-datepicker>
+                                    </div>
+                                    <div class="field">
+                                      <label>End Time</label>
+                                      <p-datepicker
+                                        formControlName="end_time"
+                                        [timeOnly]="true"
+                                        hourFormat="12"
+                                        appendTo="body"
+                                        (onBlur)="onTimeTyped($event, d.get('end_time'))"
+                                      ></p-datepicker>
+                                    </div>
+                                  </div>
+                                  <!-- ROW 2 -->
+                                  <div
+                                    class="form-grid align-end"
+                                    style="grid-template-columns: repeat(4, 1fr)"
+                                    >
+                                    <div class="field">
+                                      <label>Venue</label>
+                                      <input pInputText formControlName="venue" />
+                                    </div>
+                                    <!-- <div class="field">
+                                    <label>City *</label>
+                                    <input pInputText formControlName="city" />
+                                  </div> -->
+                                  <div class="field">
+                                    <label>Dress Code</label>
+                                    <input pInputText formControlName="dress_code" />
+                                  </div>
+                                  <!-- DATE ROW BUTTONS -->
+                                  <div class="action-buttons">
+                                    <button
+                                      type="button"
+                                      class="add-btn"
+                                      (click)="addDateRow(i)"
+                                      [disabled]="!isDateRowValid(i, k)"
+                      [pTooltip]="
+                        !isDateRowValid(i, k)
+                          ? 'Fill all fields first'
+                          : 'Add more schedules'
+                      "
+                                      tooltipPosition="top"
+                                      >
+                                      <i class="pi pi-plus"></i>
+                                    </button>
+                                    @if (getDates(i).length > 1) {
+                                      <button
+                                        type="button"
+                                        class="delete-btn"
+                                        (click)="removeDateRow(i, k)"
+                                        pTooltip="Remove schedules"
+                                        tooltipPosition="top"
+                                        >
+                                        <i class="pi pi-trash"></i>
+                                      </button>
+                                    }
+                                  </div>
+                                </div>
+                              </div>
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  </p-tabpanel>
+
+                  <p-tabpanel [value]="2">
+                    <div formArrayName="deliverables">
+                      @for (item of deliverables.controls; track item; let i = $index) {
+                        <div
+                          [formGroupName]="i"
+                          class="form-grid"
+      style="
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 1rem;
+      "
+                          >
+                          <!-- Deliverable Name -->
+                          <div class="field">
+                            <label>Deliverable Name <span>*</span></label>
+                            <input
+                              pInputText
+                              formControlName="deliverable_name"
+                              class="w-full"
+                              />
+                              @if (item.get('deliverable_name')?.invalid && item.get('deliverable_name')?.touched) {
+                                <small class="error-text"
+                                  >Deliverable name is required</small
+                                  >
+                              }
+                            </div>
+                            <!-- Deliverable Category -->
+                            <div class="field">
+                              <label>Deliverable Category</label>
+                              <p-select appendTo="body"
+          [options]="[
+            { label: 'Google Drive Link', value: 'Google Drive Link' },
+            { label: 'Face Detection Link', value: 'Face Detection Link' },
+            { label: 'Edited Photos Link', value: 'Edited Photos Link' },
+            { label: 'Pen-Drive', value: 'Pen-Drive' },
+            { label: 'HDD', value: 'HDD' },
+            { label: 'Teaser', value: 'Teaser' },
+            { label: 'Short Video', value: 'Short Video' },
+            { label: 'Long Video', value: 'Long Video' },
+            { label: 'Highlight', value: 'Highlight' },
+            { label: 'Film', value: 'Film' },
+            { label: 'Reel', value: 'Reel' },
+            { label: 'Album', value: 'Album' },
+            { label: 'Frame', value: 'Frame' },
+            { label: 'Magazine', value: 'Magazine' },
+            { label: 'Raw Data', value: 'Raw Data' }
+          ]"
+                                formControlName="deliverable_category"
+                                styleClass="custom-dropdown w-full"
+                                placeholder="Select Category"
+                              ></p-select>
+                            </div>
+                            <!-- Deliverable Type -->
+                            <div class="field">
+                              <label>Deliverable Type</label>
+                              <p-select appendTo="body"
+          [options]="[
+            { label: 'Onsite', value: 'Onsite' },
+            { label: 'Project', value: 'Project' }
+          ]"
+                                formControlName="deliverable_type"
+                                styleClass="custom-dropdown w-full"
+                                placeholder="Select Type"
+                              ></p-select>
+                            </div>
+                            <!-- Duration Unit -->
+                            <div class="field">
+                              <label>Duration Unit</label>
+                              <p-select appendTo="body"
+          [options]="[
+            { label: 'Hours', value: 'Hours' },
+            { label: 'Days', value: 'Days' }
+          ]"
+                                formControlName="duration_unit"
+                                styleClass="custom-dropdown w-full"
+                                placeholder="Select Unit"
+                              ></p-select>
+                            </div>
+                            <!-- Duration (Conditional View) -->
+                            <div class="field">
+                              <label>Duration</label>
+                              <!-- Standard Input Field when 'Days' or anything else is selected -->
+                              <input
+                                pInputText
+                                type="number"
+                                formControlName="duration"
+                                placeholder="Enter number"
+                                class="w-full"
+                                />
+                              </div>
+                              <!-- Remark -->
+                              <div class="field">
+                                <label>Remark</label>
+                                <input pInputText formControlName="remark" class="w-full" />
+                              </div>
+                              <!-- Action Buttons -->
+                              <div
+                                class="action-buttons"
+        style="
+          grid-column: 1 / -1;
+          display: flex;
+          gap: 0.5rem;
+          justify-content: flex-end;
+        "
+                                >
+                                <button
+                                  type="button"
+                                  class="add-btn"
+                                  (click)="addDeliverable()"
+                                  pTooltip="Add more deliverables"
+                                  tooltipPosition="top"
+                                  >
+                                  <i class="pi pi-plus"></i>
+                                </button>
+                                @if (deliverables.length > 1) {
+                                  <button
+                                    type="button"
+                                    class="delete-btn"
+                                    (click)="removeDeliverable(i)"
+                                    pTooltip="Remove deliverables"
+                                    tooltipPosition="top"
+                                    >
+                                    <i class="pi pi-trash"></i>
+                                  </button>
+                                }
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      </p-tabpanel>
+
+                      <!-- TAB 3 : PAYMENT TERMS -->
+
+                      <p-tabpanel [value]="3">
+                        <div formArrayName="payment_terms">
+                          @for (term of paymentTerms.controls; track term; let i = $index) {
+                            <div
+                              [formGroupName]="i"
+                              class="form-grid align-end"
+                              style="grid-template-columns: repeat(4, 1fr)"
+                              >
+                              <!-- Percentage -->
+                              <div class="field">
+                                @if (i === 0) {
+                                  <label>Percentage (%)</label>
+                                }
+                                <input type="number" pInputText formControlName="percentage" />
+                              </div>
+                              <!-- Description -->
+                              <div class="field">
+                                @if (i === 0) {
+                                  <label>Description</label>
+                                }
+                                <input pInputText formControlName="description" />
+                              </div>
+                              <!-- Date -->
+                              <div class="field">
+                                @if (i === 0) {
+                                  <label>Tentative Date</label>
+                                }
+                                <p-datepicker
+                                  formControlName="tentative_date"
+                                  dateFormat="dd-mm-yy"
+                                  appendTo="body"
+                                  [showIcon]="true"
+                                ></p-datepicker>
+                              </div>
+                              <!-- Buttons -->
+                              <div class="action-buttons">
+                                <button
+                                  type="button"
+                                  class="add-btn"
+                                  (click)="addPaymentTerm()"
+                                  pTooltip="Add more payments"
+                                  tooltipPosition="top"
+                                  >
+                                  <i class="pi pi-plus"></i>
+                                </button>
+                                @if (paymentTerms.length > 1) {
+                                  <button
+                                    type="button"
+                                    class="delete-btn"
+                                    pTooltip="Remove payments"
+                                    tooltipPosition="top"
+                                    (click)="removePaymentTerm(i)"
+                                    >
+                                    <i class="pi pi-trash"></i>
+                                  </button>
+                                }
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      </p-tabpanel>
+                    </p-tabpanels>
+    </p-tabs>
+                  </form>
+
+                  <!-- Footer -->
+                  <div class="dialog-footer">
+                    @if (activeTab < 3) {
+                      <button
+                        class="create-btn"
+                        type="button"
+                        (click)="nextTab()"
+                        >
+                        Next
+                      </button>
+                    }
+
+                    @if (activeTab === 3) {
+                      <button
+                        class="create-btn"
+                        type="button"
+                        (click)="createEvent()"
+                        [disabled]="eventForm.invalid || isSubmitting"
+                        >
+                        <!-- NORMAL -->
+                        @if (!isSubmitting) {
+                          <span>
+                            {{ isEditMode ? "Update Event" : "Create Event" }}
+                          </span>
+                        }
+                        <!-- LOADING -->
+                        @if (isSubmitting) {
+                          <span class="loader-btn">
+                            <i class="pi pi-spin pi-spinner"></i>
+                            {{ isEditMode ? "Updating..." : "Creating..." }}
+                          </span>
+                        }
+                      </button>
+                    }
+                    <!-- <button class="create-btn" (click)="createEvent()">Create Event</button> -->
+                  </div>
+                </p-dialog>

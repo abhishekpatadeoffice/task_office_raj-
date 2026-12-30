@@ -1,0 +1,105 @@
+<!-- baseZIndex keeps toasts above the My Events dialogs (z-index 1200) -->
+<p-toast position="top-right" [baseZIndex]="5000"></p-toast>
+
+<div class="me-page">
+  <header class="me-page-header">
+    <div class="me-title-block">
+      <button type="button" class="back-arrow" aria-label="Back to Onsite Operation" (click)="backToHub()" [disabled]="submitting">
+        <span aria-hidden="true">❮</span>
+      </button>
+      <div>
+        <h1>Onsite Deliverables</h1>
+        <p>Mark deliverables as completed.</p>
+      </div>
+    </div>
+    <button type="button" class="me-btn me-btn-outline" (click)="load()" [disabled]="loading || submitting || !event">
+      <i class="pi pi-refresh" [class.pi-spin]="loading && !!event" aria-hidden="true"></i> Refresh
+    </button>
+  </header>
+
+  <me-event-page-states
+    [loading]="eventLoading"
+    [notFound]="eventNotFound"
+    [error]="eventError"
+    (retry)="initEvent()"
+  ></me-event-page-states>
+
+  @if (event) {
+    <me-event-summary-card [event]="event" [compact]="true"></me-event-summary-card>
+    <section class="me-card section" aria-labelledby="dl-heading" [attr.aria-busy]="loading">
+      <div class="me-card-title">
+        <span id="dl-heading">Mark deliverables as completed</span>
+        @if (items.length) {
+          <small>{{ doneCount }} of {{ items.length }} done</small>
+        }
+      </div>
+      @if (loading && !items.length) {
+        <div class="me-state"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i><p>Loading…</p></div>
+      }
+      @if (!loading && error) {
+        <div class="me-state error" role="alert">
+          <i class="pi pi-wifi" aria-hidden="true"></i>
+          <p>{{ error }}</p>
+          <button type="button" class="me-btn me-btn-primary" (click)="load()">Retry</button>
+        </div>
+      }
+      @if (!loading && !error && !items.length) {
+        <div class="me-state">
+          <i class="pi pi-inbox" aria-hidden="true"></i>
+          <h3>No data found</h3>
+          <p>There are no onsite deliverables for this event.</p>
+        </div>
+      }
+      @if (items.length) {
+        <ul class="dl-list">
+          @for (d of items; track trackItem($index, d)) {
+            <li>
+              <button
+                type="button"
+                role="checkbox"
+                class="dl-row"
+                [class.done]="isDone(d)"
+                [class.checked]="selected.has(d.event_deliverable_id)"
+                [attr.aria-checked]="isDone(d) || selected.has(d.event_deliverable_id)"
+                [attr.aria-disabled]="isDone(d) || submitting"
+                (click)="toggle(d)"
+                >
+                <span class="dl-text">
+                  <span class="dl-name">{{ d.deliverable_name || 'Deliverable' }}</span>
+                  <span class="dl-meta">
+                    <span>{{ category(d) }}</span>
+                    @if (duration(d)) {
+                      <span> · {{ duration(d) }}</span>
+                    }
+                  </span>
+                  @if (isDone(d) && d.completed_at) {
+                    <span class="dl-meta">
+                      Done: {{ formatDateTime(d.completed_at) }}@if (d.completed_by_name) {
+                      <span> · by {{ d.completed_by_name }}</span>
+                    }
+                  </span>
+                }
+              </span>
+              <span class="me-badge" [ngClass]="isDone(d) ? 'completed' : 'pending'">
+                {{ isDone(d) ? 'Completed' : statusLabel(d.deliverable_status, 'Pending') }}
+              </span>
+              <span class="tick" aria-hidden="true">
+                <i class="pi" [ngClass]="isDone(d) ? 'pi-lock' : selected.has(d.event_deliverable_id) ? 'pi-check' : ''"></i>
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+    @if (pendingCount) {
+      <div class="me-sticky-actions">
+        <span class="me-hint selected-hint" aria-live="polite">{{ selected.size }} selected</span>
+        <button type="button" class="me-btn me-btn-primary" (click)="submit()" [disabled]="submitting">
+          <i class="pi" [ngClass]="submitting ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>
+          {{ submitting ? submitProgress : 'Submit' }}
+        </button>
+      </div>
+    }
+  </section>
+}
+</div>

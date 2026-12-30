@@ -1,0 +1,1190 @@
+<div class="view-all-container">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="title-section">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>Event details</h2>
+    </div>
+  </div>
+
+  <!-- EVENT BANNER -->
+  <div class="event-banner">
+    <div class="banner-left">
+      <div class="avatar">{{ getInitials(eventData.title) }}</div>
+
+      <div class="event-info">
+        <h2>{{ eventData.title }}</h2>
+
+        <div class="event-meta">
+          <span
+            ><i class="pi pi-calendar"></i>
+            {{ eventData.date | date: "dd MMM yyyy" }}</span
+          >
+          <span><i class="pi pi-clock"></i> {{ eventData.time }}</span>
+          <span><i class="pi pi-map-marker"></i> {{ eventData.location }}</span>
+        </div>
+      </div>
+    </div>
+
+    <span
+      class="status-badge"
+      [ngClass]="{
+        completed: eventData.status === 'Completed',
+        pending: eventData.status === 'In Progress',
+      }"
+    >
+      {{ eventData.status }}
+    </span>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button
+      *ngFor="let tab of visibleTabs"
+      (click)="activeTab = tab"
+      [class.active]="activeTab === tab"
+    >
+      {{ tab }}
+    </button>
+  </div>
+
+  <!-- OVERALL VIEW -->
+  <div *ngIf="activeTab === 'Overall View'">
+    <h3 class="section-title">Timeline Status</h3>
+
+    <div class="timeline-container">
+      <div
+        class="timeline-step"
+        *ngFor="let step of checklist"
+        [ngClass]="{ completed: step.status === 'completed' }"
+      >
+        <div class="circle">{{ step.sequence_no }}</div>
+
+        <div class="step-label">
+          {{ step.stage_name }}
+        </div>
+      </div>
+    </div>
+    <!-- CLIENT DETAILS -->
+    <ng-container *ngIf="isFullAccess">
+      <h3 class="section-title">Client Details</h3>
+
+      <div class="card">
+        <div class="grid">
+          <!-- <div class="info">
+            <i class="pi pi-id-card"></i>
+            <div>
+              <p>Client Id</p>
+              <h4>{{ client.id }}</h4>
+            </div>
+          </div> -->
+
+          <div class="info">
+            <i class="pi pi-user"></i>
+            <div>
+              <p>Client Name</p>
+              <h4>{{ client.name }}</h4>
+            </div>
+          </div>
+
+          <div class="info">
+            <i class="pi pi-phone"></i>
+            <div>
+              <p>Mobile Number</p>
+              <h4>{{ client.phone }}</h4>
+            </div>
+          </div>
+
+          <div class="info">
+            <i class="pi pi-envelope"></i>
+            <div>
+              <p>Email</p>
+              <h4>{{ client.email }}</h4>
+            </div>
+          </div>
+
+          <div class="info">
+            <i class="pi pi-calendar-plus"></i>
+            <div>
+              <p>Total Events</p>
+              <h4>{{ client.totalEvents }}</h4>
+            </div>
+          </div>
+
+          <div class="info">
+            <i class="pi pi-calendar"></i>
+            <div>
+              <p>Recent Event Category</p>
+              <h4>{{ client.category }}</h4>
+            </div>
+          </div>
+
+          <div class="info">
+            <i class="pi pi-wallet"></i>
+            <div>
+              <p>Pending Amount</p>
+
+              <div class="amount-row">
+                <h4>{{ client.pending }}</h4>
+                <span
+                  class="badge-incomplete"
+                  [ngClass]="
+                    client.pending > 0 ? 'badge-incomplete' : 'badge-complete'
+                  "
+                >
+                  {{ client.pending > 0 ? "Incomplete" : "Paid" }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="info">
+            <i class="pi pi-money-bill"></i>
+            <div>
+              <p>Total Amount</p>
+              <h4>{{ client.totalAmount }}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- EVENT DETAILS -->
+    <h3 class="section-title">Event Details</h3>
+
+    <div class="card">
+      <!-- ROW 1 -->
+      <div class="grid">
+        <div class="info">
+          <i class="pi pi-calendar"></i>
+          <div>
+            <p>Event Name</p>
+            <h4>{{ eventDetails.name }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-th-large"></i>
+          <div>
+            <p>Category</p>
+            <h4>{{ eventDetails.category }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-briefcase"></i>
+          <div>
+            <p>Event Type</p>
+            <h4>{{ eventDetails.event_type }}</h4>
+          </div>
+        </div>
+
+        <div class="info" *ngIf="isFullAccess">
+          <i class="pi pi-wallet"></i>
+          <div>
+            <p>Budget</p>
+            <h4>{{ eventDetails.budget ? ("₹" + (eventDetails.budget | number)) : "N/A" }}</h4>
+          </div>
+        </div>
+        <div class="info">
+          <i class="pi pi-star"></i>
+          <div>
+            <p>Occasion</p>
+            <h4>{{ eventDetails.occasion }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-share-alt"></i>
+          <div>
+            <p>Source</p>
+            <h4>{{ eventDetails.source }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-envelope"></i>
+          <div>
+            <p>Source Email</p>
+            <h4>{{ eventDetails.source_email }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-phone"></i>
+          <div>
+            <p>Source Mobile No</p>
+            <h4>{{ eventDetails.source_mobileno }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-box"></i>
+          <div>
+            <p>Equipment</p>
+
+            <h4 *ngIf="equipmentList.length > 0; else addEquipment">
+              {{ equipmentList.join(", ") }}
+            </h4>
+
+            <ng-template #addEquipment>
+              <button class="equipment-btn" (click)="goToEquipments()">
+                <i class="pi pi-plus"></i> Equipment
+              </button>
+            </ng-template>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-users"></i>
+
+          <div class="content">
+            <div class="header-row">
+              <p>Assigned Members</p>
+            </div>
+
+            <!-- ✅ IF MEMBERS EXIST -->
+            <ng-container
+              *ngIf="(teamMembers?.length || 0) > 0; else addMembers"
+            >
+              <!-- AVATAR STACK -->
+              <div class="avatar-stack">
+                <div
+                  class="avatar2 initials-avatar"
+                  *ngFor="let m of visibleMembers"
+                  pTooltip="{{ m.name }} ({{ m.role }})"
+                  tooltipPosition="top"
+                  [ngStyle]="{ background: getAvatarColor($safeNavigationMigration(m?.name)) }"
+                >
+                  {{ getInitials($safeNavigationMigration(m?.name)) }}
+                </div>
+
+                <!-- +MORE -->
+                <div
+                  class="avatar2 more"
+                  *ngIf="!showAllMembers && remainingCount > 0"
+                  (click)="toggleMembers()"
+                  pTooltip="View all members"
+                >
+                  +{{ remainingCount }}
+                </div>
+              </div>
+
+              <!-- EXPANDED LIST -->
+              <div class="members-list" *ngIf="showAllMembers">
+                <div class="member-card" *ngFor="let m of teamMembers">
+                  <span
+                    [ngStyle]="{ background: getAvatarColor($safeNavigationMigration(m?.name)) }"
+                    class="avatar2 initials-avatar"
+                    >{{ getInitials($safeNavigationMigration(m?.name)) }}</span
+                  >
+
+                  <div>
+                    <h4>{{ m.name }}</h4>
+                    <p>{{ m.role }}</p>
+                  </div>
+                </div>
+
+                <button class="collapse-btn" (click)="toggleMembers()">
+                  Show Less
+                </button>
+              </div>
+            </ng-container>
+
+            <!-- ❌ NO MEMBERS -->
+            <ng-template #addMembers>
+              <button class="equipment-btn" (click)="goToMembers()">
+                <i class="pi pi-plus"></i> Add Members
+              </button>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+
+     
+    </div>
+
+    <div class="section-header">
+      <h3 class="section-title">Schedule Details</h3>
+
+      <div class="schedule-filter">
+        <span class="label" style="margin-bottom: 0"
+          >Select Schedule Date :</span
+        >
+
+        <p-select
+          [options]="dateOptions"
+          [(ngModel)]="selectedDate"
+          (onChange)="onDateChange($event.value)"
+          optionLabel="label"
+          optionValue="value"
+          appendTo="body"
+          [style]="{ width: '200px' }"
+          [filter]="true"
+          filterBy="label"
+        >
+        </p-select>
+      </div>
+    </div>
+
+    <div class="card" *ngIf="selectedSchedule; else noSchedule">
+      <div class="schedule-grid">
+        <!-- NO LOOP NOW -->
+        <div class="schedule-card">
+          <div class="info">
+            <i class="pi pi-map-marker"></i>
+            <div>
+              <p>Venue</p>
+              <h4>{{ selectedSchedule.venue }}</h4>
+            </div>
+          </div>
+
+          <div class="info">
+            <i class="pi pi-calendar-plus"></i>
+            <div>
+              <p>Date</p>
+              <h4>
+                {{ selectedSchedule.tentative_date | date: "dd MMM yyyy" }}
+              </h4>
+            </div>
+          </div>
+
+          <div class="info">
+            <i class="pi pi-clock"></i>
+            <div>
+              <p>Time</p>
+              <h4>
+                {{ selectedSchedule.start_time }} -
+                {{ selectedSchedule.end_time }}
+              </h4>
+            </div>
+          </div>
+
+          <div class="info">
+            <i class="pi pi-palette"></i>
+            <div>
+              <p>Dress Code</p>
+              <h4>{{ selectedSchedule.dress_code || "N/A" }}</h4>
+            </div>
+          </div>
+
+          <!-- SKILLSETS & COUNTS (Inline with Show More/Less) -->
+          <div class="info">
+            <i class="pi pi-briefcase"></i>
+            <div>
+              <p>Skillsets & Crew</p>
+
+              <div
+                *ngIf="selectedSchedule.skillsets?.length; else noSkillsets"
+                class="skills-inline-container"
+              >
+                <!-- DISPLAY SKILLS (Sliced to 2 if not expanded) -->
+                <span
+                  *ngFor="
+                    let skill of isSkillsExpanded
+                      ? selectedSchedule.skillsets
+                      : (selectedSchedule.skillsets | slice: 0 : 2)
+                  "
+                  class="skill-chip"
+                >
+                  <span class="skill-name">
+                    {{ skill.skillset_name || skill.name || skill.skill_name }}
+                  </span>
+                  <span class="skill-count">
+                    {{ skill.count || skill.quantity || 1 }}
+                  </span>
+                </span>
+
+                <!-- TOGGLE BUTTON -->
+                <button
+                  *ngIf="selectedSchedule.skillsets.length > 2"
+                  class="show-more-btn"
+                  (click)="toggleSkills()"
+                >
+                  {{
+                    isSkillsExpanded
+                      ? "Show Less"
+                      : "+" + (selectedSchedule.skillsets.length - 2) + " More"
+                  }}
+                </button>
+              </div>
+
+              <ng-template #noSkillsets>
+                <h4>N/A</h4>
+              </ng-template>
+            </div>
+          </div>
+
+          <!-- TEAM INFO -->
+          <div class="info full-width" *ngIf="selectedSchedule.team?.length">
+            <i class="pi pi-users"></i>
+
+            <div>
+              <p>Teams</p>
+
+              <div class="team-box" *ngFor="let t of selectedSchedule.team">
+                <h4>{{ t.team_name }}</h4>
+
+                <div class="member-list">
+                  <span class="member" *ngFor="let m of t.team_members">
+                    {{ m.name }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noSchedule>
+      <div class="empty-timeline">
+        <div class="empty-icon">📅</div>
+        <p>No Schedule Added</p>
+        <span>No event schedules available</span>
+      </div>
+    </ng-template>
+
+    <h3 class="section-title">Deliverables</h3>
+
+    <app-common-table
+      [data]="deliverableTableData"
+      [columns]="deliverableColumns"
+      [loading]="loadingTable"
+      [statusField]="'timeline_status'"
+      [statusClasses]="deliverableStatusClasses"
+      [searchText]="searchText"
+      [showEdit]="true"
+      (edit)="openEditDialogue($event)"
+    >
+    </app-common-table>
+
+    <!-- ATTACHMENTS SECTION -->
+    <h3 class="section-title">Attachments</h3>
+
+    <div class="card" *ngIf="uploadedFiles?.length; else noAttachments">
+      <div class="attachments-grid">
+        <div class="attachment-card" *ngFor="let file of uploadedFiles">
+          <div class="attachment-info">
+            <div class="file-icon">
+              <i [class]="getFileIcon(file.file_name)"></i>
+            </div>
+            <div class="file-details">
+              <h4 pTooltip="{{ file.file_name }}" tooltipPosition="top">
+                {{ file.file_name }}
+              </h4>
+              <div class="file-meta">
+                <span class="attachment-type-badge">{{
+                  file.attachment_type
+                }}</span>
+                <span>• {{ file.uploaded_at | date: "dd MMM yyyy" }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="attachment-actions">
+            <button
+              class="action-btn view-btn"
+              (click)="viewFile(file)"
+              pTooltip="View Attachment"
+              tooltipPosition="top"
+            >
+              <i class="pi pi-eye"></i>
+            </button>
+            <button
+              class="action-btn download-btn"
+              (click)="downloadFile(file)"
+              pTooltip="Download Attachment"
+              tooltipPosition="top"
+            >
+              <i class="pi pi-download"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noAttachments>
+      <div class="empty-timeline">
+        <div class="empty-icon">📁</div>
+        <p>No Attachments Uploaded</p>
+        <span
+          >There are no documents or attachments associated with this
+          event.</span
+        >
+      </div>
+    </ng-template>
+
+    <h3 class="section-title">Photo Timeline</h3>
+
+    <div
+      class="timeline-container"
+      *ngIf="deliverableTimeline?.photo?.length > 0; else noPhoto"
+    >
+      <div
+        class="timeline-step"
+        *ngFor="let item of deliverableTimeline?.photo"
+      >
+        <div class="circle">📷</div>
+        <div class="step-label">
+          {{ item.stage_name || "Photo Step" }}
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noPhoto>
+      <div class="empty-timeline">
+        <div class="empty-icon">📷</div>
+        <p>No Photo Timeline</p>
+        <span>No photo activities added yet</span>
+      </div>
+    </ng-template>
+
+    <h3 class="section-title">Video Timeline</h3>
+
+    <div
+      class="timeline-container"
+      *ngIf="deliverableTimeline?.video?.length > 0; else noVideo"
+    >
+      <div
+        class="timeline-step"
+        *ngFor="let item of deliverableTimeline?.video"
+      >
+        <div class="circle">🎥</div>
+        <div class="step-label">
+          {{ item.stage_name || "Video Step" }}
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noVideo>
+      <div class="empty-timeline">
+        <div class="empty-icon">🎥</div>
+        <p>No Video Timeline</p>
+        <span>No video activities added yet</span>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- EVENT DETAILS TAB -->
+  <div *ngIf="activeTab === 'Event Details'">
+    <h3 class="section-title">Timeline Status</h3>
+
+    <div class="timeline-container">
+      <div
+        class="timeline-step"
+        *ngFor="let step of checklist"
+        [ngClass]="{ completed: step.status === 'completed' }"
+      >
+        <div class="circle">{{ step.sequence_no }}</div>
+
+        <div class="step-label">
+          {{ step.stage_name }}
+        </div>
+      </div>
+    </div>
+    <div class="section-header">
+      <h3 class="section-title">Event Details</h3>
+
+      <!-- <button class="edit-btn" (click)="openNewEventForm()">
+        <i class="pi pi-pencil"></i> Edit
+      </button> -->
+    </div>
+    <div class="card">
+       <div class="grid">
+        <div class="info">
+          <i class="pi pi-calendar"></i>
+          <div>
+            <p>Event Name</p>
+            <h4>{{ eventDetails.name }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-th-large"></i>
+          <div>
+            <p>Category</p>
+            <h4>{{ eventDetails.category }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-briefcase"></i>
+          <div>
+            <p>Event Type</p>
+            <h4>{{ eventDetails.event_type }}</h4>
+          </div>
+        </div>
+
+        <div class="info" *ngIf="isFullAccess">
+          <i class="pi pi-wallet"></i>
+          <div>
+            <p>Budget</p>
+            <h4>{{ eventDetails.budget ? ("₹" + (eventDetails.budget | number)) : "N/A" }}</h4>
+          </div>
+        </div>
+        <div class="info">
+          <i class="pi pi-star"></i>
+          <div>
+            <p>Occasion</p>
+            <h4>{{ eventDetails.occasion }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-share-alt"></i>
+          <div>
+            <p>Source</p>
+            <h4>{{ eventDetails.source }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-envelope"></i>
+          <div>
+            <p>Source Email</p>
+            <h4>{{ eventDetails.source_email }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-phone"></i>
+          <div>
+            <p>Source Mobile No</p>
+            <h4>{{ eventDetails.source_mobileno }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-box"></i>
+          <div>
+            <p>Equipment</p>
+
+            <h4 *ngIf="equipmentList.length > 0; else addEquipment">
+              {{ equipmentList.join(", ") }}
+            </h4>
+
+            <ng-template #addEquipment>
+              <button class="equipment-btn" (click)="goToEquipments()">
+                <i class="pi pi-plus"></i> Equipment
+              </button>
+            </ng-template>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-users"></i>
+
+          <div class="content">
+            <div class="header-row">
+              <p>Assigned Members</p>
+            </div>
+
+            <!-- ✅ IF MEMBERS EXIST -->
+            <ng-container
+              *ngIf="(teamMembers?.length || 0) > 0; else addMembers"
+            >
+              <!-- AVATAR STACK -->
+              <div class="avatar-stack">
+                <div
+                  class="avatar2 initials-avatar"
+                  *ngFor="let m of visibleMembers"
+                  pTooltip="{{ m.name }} ({{ m.role }})"
+                  tooltipPosition="top"
+                  [ngStyle]="{ background: getAvatarColor($safeNavigationMigration(m?.name)) }"
+                >
+                  {{ getInitials($safeNavigationMigration(m?.name)) }}
+                </div>
+
+                <!-- +MORE -->
+                <div
+                  class="avatar2 more"
+                  *ngIf="!showAllMembers && remainingCount > 0"
+                  (click)="toggleMembers()"
+                  pTooltip="View all members"
+                >
+                  +{{ remainingCount }}
+                </div>
+              </div>
+
+              <!-- EXPANDED LIST -->
+              <div class="members-list" *ngIf="showAllMembers">
+                <div class="member-card" *ngFor="let m of teamMembers">
+                  <span
+                    [ngStyle]="{ background: getAvatarColor($safeNavigationMigration(m?.name)) }"
+                    class="avatar2 initials-avatar"
+                    >{{ getInitials($safeNavigationMigration(m?.name)) }}</span
+                  >
+
+                  <div>
+                    <h4>{{ m.name }}</h4>
+                    <p>{{ m.role }}</p>
+                  </div>
+                </div>
+
+                <button class="collapse-btn" (click)="toggleMembers()">
+                  Show Less
+                </button>
+              </div>
+            </ng-container>
+
+            <!-- ❌ NO MEMBERS -->
+            <ng-template #addMembers>
+              <button class="equipment-btn" (click)="goToMembers()">
+                <i class="pi pi-plus"></i> Add Members
+              </button>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section-header">
+      <h3 class="section-title">Schedule Details</h3>
+
+      <div class="schedule-filter">
+        <span class="label" style="margin-bottom: 0"
+          >Select Schedule Date :</span
+        >
+
+        <p-select
+          [options]="dateOptions"
+          [(ngModel)]="selectedDate"
+          (onChange)="onDateChange($event.value)"
+          optionLabel="label"
+          optionValue="value"
+          appendTo="body"
+          [style]="{ width: '200px' }"
+          [filter]="true"
+          filterBy="label"
+        >
+        </p-select>
+      </div>
+    </div>
+
+    <div class="card" *ngIf="selectedSchedule; else noSchedule">
+      <div class="schedule-grid">
+        <!-- NO LOOP NOW -->
+        <div class="schedule-card">
+          <div class="info">
+            <i class="pi pi-map-marker"></i>
+            <div>
+              <p>Venue</p>
+              <h4>{{ selectedSchedule.venue }}</h4>
+            </div>
+          </div>
+
+          <div class="info">
+            <i class="pi pi-calendar-plus"></i>
+            <div>
+              <p>Date</p>
+              <h4>
+                {{ selectedSchedule.tentative_date | date: "dd MMM yyyy" }}
+              </h4>
+            </div>
+          </div>
+
+          <div class="info">
+            <i class="pi pi-clock"></i>
+            <div>
+              <p>Time</p>
+              <h4>
+                {{ selectedSchedule.start_time }} -
+                {{ selectedSchedule.end_time }}
+              </h4>
+            </div>
+          </div>
+
+          <div class="info">
+            <i class="pi pi-palette"></i>
+            <div>
+              <p>Dress Code</p>
+              <h4>{{ selectedSchedule.dress_code || "N/A" }}</h4>
+            </div>
+          </div>
+
+          <!-- SKILLSETS & COUNTS (Inline with Show More/Less) -->
+          <div class="info">
+            <i class="pi pi-briefcase"></i>
+            <div>
+              <p>Skillsets & Crew</p>
+
+              <div
+                *ngIf="selectedSchedule.skillsets?.length; else noSkillsets"
+                class="skills-inline-container"
+              >
+                <!-- DISPLAY SKILLS (Sliced to 2 if not expanded) -->
+                <span
+                  *ngFor="
+                    let skill of isSkillsExpanded
+                      ? selectedSchedule.skillsets
+                      : (selectedSchedule.skillsets | slice: 0 : 2)
+                  "
+                  class="skill-chip"
+                >
+                  <span class="skill-name">
+                    {{ skill.skillset_name || skill.name || skill.skill_name }}
+                  </span>
+                  <span class="skill-count">
+                    {{ skill.count || skill.quantity || 1 }}
+                  </span>
+                </span>
+
+                <!-- TOGGLE BUTTON -->
+                <button
+                  *ngIf="selectedSchedule.skillsets.length > 2"
+                  class="show-more-btn"
+                  (click)="toggleSkills()"
+                >
+                  {{
+                    isSkillsExpanded
+                      ? "Show Less"
+                      : "+" + (selectedSchedule.skillsets.length - 2) + " More"
+                  }}
+                </button>
+              </div>
+
+              <ng-template #noSkillsets>
+                <h4>N/A</h4>
+              </ng-template>
+            </div>
+          </div>
+
+          <!-- TEAM INFO -->
+          <div class="info full-width" *ngIf="selectedSchedule.team?.length">
+            <i class="pi pi-users"></i>
+
+            <div>
+              <p>Teams</p>
+
+              <div class="team-box" *ngFor="let t of selectedSchedule.team">
+                <h4>{{ t.team_name }}</h4>
+
+                <div class="member-list">
+                  <span class="member" *ngFor="let m of t.team_members">
+                    {{ m.name }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noSchedule>
+      <div class="empty-timeline">
+        <div class="empty-icon">📅</div>
+        <p>No Schedule Added</p>
+        <span>No event schedules available</span>
+      </div>
+    </ng-template>
+
+    <h3 class="section-title">Attachments</h3>
+
+    <div class="card" *ngIf="uploadedFiles?.length; else noAttachments">
+      <div class="attachments-grid">
+        <div class="attachment-card" *ngFor="let file of uploadedFiles">
+          <div class="attachment-info">
+            <div class="file-icon">
+              <i [class]="getFileIcon(file.file_name)"></i>
+            </div>
+            <div class="file-details">
+              <h4 pTooltip="{{ file.file_name }}" tooltipPosition="top">
+                {{ file.file_name }}
+              </h4>
+              <div class="file-meta">
+                <span class="attachment-type-badge">{{
+                  file.attachment_type
+                }}</span>
+                <span>• {{ file.uploaded_at | date: "dd MMM yyyy" }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="attachment-actions">
+            <button
+              class="action-btn view-btn"
+              (click)="viewFile(file)"
+              pTooltip="View Attachment"
+              tooltipPosition="top"
+            >
+              <i class="pi pi-eye"></i>
+            </button>
+            <button
+              class="action-btn download-btn"
+              (click)="downloadFile(file)"
+              pTooltip="Download Attachment"
+              tooltipPosition="top"
+            >
+              <i class="pi pi-download"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noAttachments>
+      <div class="empty-timeline">
+        <div class="empty-icon">📁</div>
+        <p>No Attachments Uploaded</p>
+        <span
+          >There are no documents or attachments associated with this
+          event.</span
+        >
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- CLIENT PERSONAL DETAILS -->
+  <div *ngIf="activeTab === 'Client Personal Details'">
+    <h3 class="section-title">Timeline Status</h3>
+
+    <div class="timeline-container">
+      <div
+        class="timeline-step"
+        *ngFor="let step of checklist"
+        [ngClass]="{ completed: step.status === 'completed' }"
+      >
+        <div class="circle">{{ step.sequence_no }}</div>
+
+        <div class="step-label">
+          {{ step.stage_name }}
+        </div>
+      </div>
+    </div>
+    <div class="section-header">
+      <h3 class="section-title">Client Details</h3>
+
+      <!-- <button class="edit-btn" (click)="openNewEventForm()">
+        <i class="pi pi-pencil"></i> Edit
+      </button> -->
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <!-- <div class="info">
+          <i class="pi pi-id-card"></i>
+          <div>
+            <p>Client Id</p>
+            <h4>{{ client.id }}</h4>
+          </div>
+        </div> -->
+
+        <div class="info">
+          <i class="pi pi-user"></i>
+          <div>
+            <p>Client Name</p>
+            <h4>{{ client.name }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-phone"></i>
+          <div>
+            <p>Mobile Number</p>
+            <h4>{{ client.phone }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-envelope"></i>
+          <div>
+            <p>Email</p>
+            <h4>{{ client.email }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-calendar-plus"></i>
+          <div>
+            <p>Total Events</p>
+            <h4>{{ client.totalEvents }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-calendar"></i>
+          <div>
+            <p>Recent Event Category</p>
+            <h4>{{ client.category }}</h4>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-wallet"></i>
+          <div>
+            <p>Pending Amount</p>
+
+            <div class="amount-row">
+              <h4>{{ client.pending }}</h4>
+              <span
+                class="badge-incomplete"
+                [ngClass]="
+                  client.pending > 0 ? 'badge-incomplete' : 'badge-complete'
+                "
+              >
+                {{ client.pending > 0 ? "Incomplete" : "Paid" }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info">
+          <i class="pi pi-money-bill"></i>
+          <div>
+            <p>Total Amount</p>
+            <h4>{{ client.totalAmount }}</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAMILY DETAILS -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Blood relation</th>
+            <th>DOB</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let f of family">
+            <td>{{ f.name }}</td>
+            <td>{{ f.relation }}</td>
+
+            <!-- ✅ DATE FORMAT -->
+            <td>{{ f.dob | date: "dd MMM yyyy" }}</td>
+          </tr>
+
+          <!-- ✅ EMPTY STATE -->
+          <tr *ngIf="!family?.length">
+            <td colspan="5" class="no-data">No family members found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div *ngIf="activeTab === 'Deliverables'">
+    <div class="section-header">
+      <h3 class="section-title">Deliverables</h3>
+    </div>
+
+    <app-common-table
+      [data]="deliverableTableData"
+      [columns]="deliverableColumns"
+      [loading]="loadingTable"
+      [statusField]="'timeline_status'"
+      [statusClasses]="deliverableStatusClasses"
+      [searchText]="searchText"
+    >
+    </app-common-table>
+
+    <h3 class="section-title">Photo Timeline</h3>
+
+    <div
+      class="timeline-container"
+      *ngIf="deliverableTimeline.photo.length > 0; else noPhoto"
+    >
+      <div class="timeline-step" *ngFor="let item of deliverableTimeline.photo">
+        <div class="circle">📷</div>
+        <div class="step-label">
+          {{ item.stage_name || "Photo Step" }}
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noPhoto>
+      <div class="empty-timeline">
+        <div class="empty-icon">📷</div>
+        <p>No Photo Timeline</p>
+        <span>No photo activities added yet</span>
+      </div>
+    </ng-template>
+
+    <h3 class="section-title">Video Timeline</h3>
+
+    <div
+      class="timeline-container"
+      *ngIf="deliverableTimeline.video.length > 0; else noVideo"
+    >
+      <div class="timeline-step" *ngFor="let item of deliverableTimeline.video">
+        <div class="circle">🎥</div>
+        <div class="step-label">
+          {{ item.stage_name || "Video Step" }}
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noVideo>
+      <div class="empty-timeline">
+        <div class="empty-icon">🎥</div>
+        <p>No Video Timeline</p>
+        <span>No video activities added yet</span>
+      </div>
+    </ng-template>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="showUpdateModal"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="client-dialog"
+  appendTo="body"
+>
+  <!-- Header -->
+  <ng-template pTemplate="header">
+    <div class="dialog-header">Update</div>
+  </ng-template>
+
+  <form [formGroup]="editForm">
+    <div class="form-container">
+      <!-- ROW 3 -->
+      <div class="form-grid">
+        <div class="field">
+          <label>Sent To Client Date</label>
+
+          <p-datepicker
+            formControlName="sent_to_client_date"
+            dateFormat="dd-mm-yy"
+            placeholder="Select date"
+            [showIcon]="true"
+            appendTo="body"
+            styleClass="calendar-field"
+          >
+          </p-datepicker>
+        </div>
+
+        <div class="field">
+          <label>Client Approval Date</label>
+
+          <p-datepicker
+            formControlName="client_approval_date"
+            dateFormat="dd-mm-yy"
+            placeholder="Select date"
+            [showIcon]="true"
+            appendTo="body"
+            styleClass="calendar-field"
+          >
+          </p-datepicker>
+        </div>
+      </div>
+    </div>
+  </form>
+  <!-- Footer -->
+  <div class="dialog-footer">
+    <button
+      class="create-btn"
+      [disabled]="isUpdating"
+      (click)="updateDeliverable()"
+    >
+      {{ isUpdating ? "Updating..." : "Update" }}
+    </button>
+  </div>
+</p-dialog>

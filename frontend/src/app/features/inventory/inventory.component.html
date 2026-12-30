@@ -1,0 +1,446 @@
+<p-toast></p-toast>
+<div class="container">
+  <div class="overview-section">
+    <!-- Left Side -->
+    <div class="overview-text">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>Inventory</h2>
+      <span>Manage your inventory</span>
+    </div>
+
+    <!-- Right Side -->
+    <div class="overview-actions">
+      <!-- Filter Tabs -->
+      <!-- <div class="filter-tabs">
+      <button
+        *ngFor="let tab of tabs"
+        [class.active]="selectedTab === tab"
+        (click)="selectedTab = tab"
+        >
+        {{ tab }}
+      </button>
+    </div> -->
+
+    <!-- Calendar Button -->
+    <!-- <div class="calendar-wrapper">
+    <button class="calendar-btn" (click)="calendar.toggle()">
+      <i class="pi pi-calendar"></i>
+    </button>
+
+    <p-datepicker
+      #calendar
+      [(ngModel)]="selectedDate"
+      selectionMode="range"
+      [showIcon]="false"
+      [appendTo]="'body'"
+      inputStyleClass="hidden-input"
+      (onSelect)="onDateRangeSelect()"
+    ></p-datepicker>
+  </div> -->
+
+  <!-- Refresh Button -->
+  <!-- <button class="refresh-btn" (click)="refreshData()">
+  <i class="pi pi-sync"></i>
+  Refresh Data
+</button> -->
+<button class="new-btn" (click)="goToAllInventories()">
+  <i class="pi pi-eye" style="color: white; font-size: 12px"></i> View Inventory
+</button>
+</div>
+</div>
+
+<div class="stats-container">
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Total Equipment </span>
+    </div>
+
+    <div class="stat-value">{{ summary.total_quantity || 0 }}</div>
+
+    <div class="stat-growth">
+      <!-- <i class="pi pi-chart-line"></i> -->
+      System Inventory
+    </div>
+
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Available</span>
+    </div>
+
+    <div class="stat-value">{{ summary.available || 0 }}</div>
+
+    <div class="stat-growth">
+      <!-- <i class="pi pi-chart-line"></i> -->
+      Ready to use
+    </div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">In use</span>
+    </div>
+
+    <div class="stat-value">{{ summary.in_use || 0 }}</div>
+
+    <div class="stat-growth">
+      <!-- <i class="pi pi-chart-line"></i> -->
+      Currently deployed
+    </div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Maintenance</span>
+    </div>
+
+    <div class="stat-value">{{ summary.maintenance || 0 }}</div>
+
+    <div class="stat-growth">
+      <!-- <i class="pi pi-chart-line"></i> -->
+      Under repair
+    </div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Rental Equipment</span>
+    </div>
+
+    <div class="stat-value">{{ summary.rental || 0 }}</div>
+
+    <div class="stat-growth">
+      <!-- <i class="pi pi-chart-line"></i> -->
+      Vendor items
+    </div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Owned Equipment</span>
+    </div>
+
+    <div class="stat-value">{{ summary.owned || 0 }}</div>
+
+    <div class="stat-growth">
+      <!-- <i class="pi pi-chart-line"></i> -->
+      Company owned
+    </div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Total Quantity</span>
+    </div>
+
+    <div class="stat-value">{{ summary.total_quantity || 0 }}</div>
+
+    <div class="stat-growth">
+      <!-- <i class="pi pi-chart-line"></i> -->
+      Total units in inventory
+    </div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="dot"></span>
+      <span class="title">Overdue</span>
+    </div>
+
+    <div class="stat-value">{{ dashboardData.overdue || 0 }}</div>
+
+    <div class="stat-growth">
+      <!-- <i class="pi pi-chart-line"></i> -->
+      Not returned
+    </div>
+    <!-- Triangles -->
+    <div class="triangle t1"></div>
+    <div class="triangle t2"></div>
+  </div>
+</div>
+
+<div class="enquiry-container">
+  <!-- Top Bar -->
+  <!-- <div class="top-bar">
+  <input type="text" placeholder="🔍 Search Client" class="search-box" />
+
+  <div class="actions" style="align-items: end; width: 100%; justify-content: end">
+    <button class="filter-btn" (click)="toggleLocationFilter()">
+      <i class="pi pi-filter"></i> Location
+    </button>
+
+    <button class="filter-btn" (click)="toggleFilter()">
+      <i class="pi pi-filter"></i> Apply filter
+    </button>
+
+    <button class="new-btn" (click)="goToAllInventories()">
+      <i class="pi pi-eye" style="color: white; font-size: 12px"></i>View Inventory
+    </button>
+  </div>
+</div> -->
+
+<!-- Filter Dropdown -->
+<!-- <div class="filter-panel" *ngIf="showFilter">
+<div class="filter-title">Select Option</div>
+
+<div class="filter-item"><input type="checkbox" /> Event Type</div>
+
+<div class="filter-item"><input type="checkbox" /> Category</div>
+
+<div class="filter-item"><input type="checkbox" /> Source</div>
+
+<div class="filter-item"><input type="checkbox" checked /> Status</div>
+
+<div class="sub-options">
+  <label><input type="checkbox" checked /> New</label>
+  <label><input type="checkbox" /> In negotiation</label>
+  <label><input type="checkbox" /> Confirmed</label>
+</div>
+</div>
+
+<div class="filter-panel" *ngIf="showLocationFilter">
+  <div class="filter-title">Select Option</div>
+
+  <div class="filter-item"><input type="checkbox" /> Pune</div>
+
+  <div class="filter-item"><input type="checkbox" /> Mumbai</div>
+
+  <div class="filter-item"><input type="checkbox" /> Nashik</div>
+
+  <div class="filter-item"><input type="checkbox" checked /> Mumbai East</div>
+</div> -->
+
+<div class="status-section">
+  <h3 class="section-title"><i class="pi pi-map-marker"></i> Equipments Categories</h3>
+
+  @if (categoryWise.length) {
+    <div class="category-chart-card">
+      <div class="category-chart-wrap">
+        <div echarts [options]="categoryChartOption" class="category-donut-chart"></div>
+      </div>
+      <div class="category-legend">
+        @for (item of categoryWise; track item; let i = $index) {
+          <div class="category-legend-item">
+            <span
+              class="legend-dot"
+              [ngStyle]="{ background: categoryChartColors[i % categoryChartColors.length] }"
+            ></span>
+            <span class="legend-name">{{ item.category }}</span>
+            <span class="legend-stat">
+              <span class="legend-count">{{ item.available }}</span>
+              <span class="legend-label">Available</span>
+            </span>
+            <span class="legend-stat">
+              <span class="legend-count legend-in-use">{{ item.in_use }}</span>
+              <span class="legend-label">In use</span>
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="empty-state">No category data available</div>
+  }
+
+</div>
+
+<!-- Table -->
+<h3 class="section-title"><i class="pi pi-clock"></i> Today’s Usage</h3>
+<table class="enquiry-table">
+  <thead>
+    <tr>
+      <th>Event Name</th>
+      <th>Items</th>
+      <th>Quantity</th>
+      <th>Out Time</th>
+      <th>Expected Return</th>
+      <!-- <th>View Details</th> -->
+    </tr>
+  </thead>
+
+  <tbody>
+    <!-- DATA ROWS -->
+    @for (e of todaysUsage; track e) {
+      <tr>
+        <td>{{ e.event_name || '-' }}</td>
+        <td>{{ e.equipment_count ?? '-' }}</td>
+        <td>{{ e.equipment_quantity ?? '-' }}</td>
+        <td>{{ e.out_time ? (e.out_time | date: 'dd MMM yyyy, hh:mm a') : '-' }}</td>
+        <td>{{ e.expected_return ? (e.expected_return | date: 'dd MMM yyyy, hh:mm a') : '-' }}</td>
+        <!-- <td class="view-btn" style="color: #6a0dad">View <i class="pi pi-eye"></i></td> -->
+      </tr>
+    }
+
+    <!-- EMPTY STATE -->
+    @if (!todaysUsage || todaysUsage.length === 0) {
+      <tr>
+        <td colspan="5" class="empty-state">
+          <div class="empty-box">
+            <i class="pi pi-inbox empty-icon"></i>
+            <p>No equipment usage today</p>
+          </div>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+</div>
+</div>
+
+<p-dialog
+  [(visible)]="showAddEquipmentModal"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="client-dialog"
+  appendTo="body"
+  >
+  <ng-template pTemplate="header">
+    <div class="dialog-header">Add Equipment</div>
+  </ng-template>
+
+  <form [formGroup]="equipmentForm" class="form-container">
+    <!-- Row 1 -->
+    <div class="form-grid">
+      <div class="field">
+        <label>Equipment Name <span>*</span></label>
+        <input pInputText formControlName="name" placeholder="Enter equipment name" />
+        @if (equipmentForm.get('name')?.invalid && equipmentForm.get('name')?.touched) {
+          <small
+            class="error-text"
+            >Equipment name is required</small
+            >
+          }
+        </div>
+
+        <div class="field">
+          <label>Category</label>
+          <input pInputText formControlName="category" placeholder="Enter category" />
+        </div>
+
+        <div class="field">
+          <label>Brand</label>
+          <input pInputText formControlName="brand" placeholder="Enter brand name" />
+        </div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="form-grid">
+        <div class="field">
+          <label>Model</label>
+          <input pInputText formControlName="model" placeholder="Enter model" />
+        </div>
+
+        <div class="field">
+          <label>Serial No</label>
+          <input pInputText formControlName="serial_no" placeholder="Enter serial number" />
+        </div>
+
+        <div class="field">
+          <label>Ownership Type <span>*</span></label>
+          <p-select appendTo="body"
+            [options]="ownershipTypes"
+            formControlName="ownership_type"
+            placeholder="Select ownership"
+          ></p-select>
+          @if (equipmentForm.get('ownership_type')?.invalid && equipmentForm.get('ownership_type')?.touched) {
+            <small
+              class="error-text"
+              >Ownership type is required</small
+              >
+            }
+          </div>
+        </div>
+
+        <!-- Row 3 (Vendor fields only if rental) -->
+        @if (equipmentForm.value.ownership_type === 'rental') {
+          <div class="form-grid">
+            <div class="field">
+              <label>Vendor Name <span>*</span></label>
+              <input pInputText formControlName="vendor_name" placeholder="Enter vendor name" />
+              @if (equipmentForm.get('vendor_name')?.invalid && equipmentForm.get('vendor_name')?.touched) {
+                <small
+                  class="error-text"
+                  >Vendor name is required</small
+                  >
+                }
+              </div>
+              <div class="field">
+                <label>Vendor Contact</label>
+                <input pInputText formControlName="vendor_contact" placeholder="Enter vendor contact" />
+              </div>
+              <div class="field">
+                <label>Per Day Price</label>
+                <input pInputText type="number" formControlName="per_day_price" placeholder="Enter price" />
+              </div>
+            </div>
+          }
+
+          <!-- Row 4 -->
+          <div class="form-grid">
+            <div class="field">
+              <label>Total Quantity</label>
+              <input
+                pInputText
+                type="number"
+                formControlName="total_quantity"
+                placeholder="Enter quantity"
+                />
+              </div>
+              <div class="field full-width">
+                <label>Description</label>
+                <textarea
+                  pTextarea
+                  formControlName="description"
+                  rows="3"
+                  placeholder="Enter description"
+                ></textarea>
+              </div>
+            </div>
+          </form>
+
+          <!-- Footer -->
+          <div class="dialog-footer">
+            <button
+              class="create-btn"
+              (click)="createEquipment()"
+              [disabled]="equipmentForm.invalid || isCreatingEquipment"
+              >
+              @if (!isCreatingEquipment) {
+                <span>Add</span>
+              }
+
+              @if (isCreatingEquipment) {
+                <span class="btn-loader">
+                  <i class="pi pi-spin pi-spinner"></i> Adding...
+                </span>
+              }
+            </button>
+          </div>
+        </p-dialog>

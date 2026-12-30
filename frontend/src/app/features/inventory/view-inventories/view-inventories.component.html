@@ -1,0 +1,868 @@
+<!-- baseZIndex keeps toasts above the Add / Edit Equipment dialog -->
+<p-toast position="top-right" [baseZIndex]="5000"></p-toast>
+
+<div class="view-all-container">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="title-section">
+      <span class="back-arrow" (click)="goBack()">❮</span>
+      <h2>Inventory List</h2>
+    </div>
+    <!-- Download Excel Button -->
+    <button class="new-btn" (click)="openAddEquipmentForm()">
+      <i class="pi pi-plus"></i>
+      Add Equipment
+    </button>
+  </div>
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="left-section">
+      <input
+        type="text"
+        placeholder="🔍 Search Inventory"
+        class="search-box"
+        [(ngModel)]="searchText"
+        (input)="onSearch()"
+        />
+      </div>
+
+      <div class="actions">
+        <p-select appendTo="body"
+          [options]="categoryOptions"
+          [(ngModel)]="selectedCategory"
+          placeholder="Select Category"
+          (onChange)="onFilterChange()"
+          styleClass="filter-dropdown"
+        ></p-select>
+
+        <p-select appendTo="body"
+          [options]="ownershipOptions"
+          [(ngModel)]="selectedOwnership"
+          placeholder="Select Ownership"
+          (onChange)="onFilterChange()"
+          styleClass="filter-dropdown"
+        ></p-select>
+
+        <!-- REFRESH BUTTON -->
+        <button
+          class="new-btn refresh-btn"
+          (click)="resetFilters()"
+          pTooltip="Refresh Data"
+          tooltipPosition="top"
+          >
+          <i class="pi pi-refresh" style="color: white"></i>
+        </button>
+
+        <!-- DOWNLOAD EXCEL BUTTON -->
+        <button
+          class="new-btn refresh-btn"
+          (click)="downloadExcel()"
+          pTooltip="Download Excel"
+          tooltipPosition="top"
+          >
+          <i class="pi pi-file-excel"></i>
+        </button>
+      </div>
+    </div>
+    <app-common-table
+      [data]="allEvents"
+      [columns]="equipmentColumns"
+      [loading]="loadingTable"
+      [statusField]="'status'"
+      [statusClasses]="eventStatusClasses"
+      [showEdit]="true"
+      [showView]="true"
+      [showDownloadQr]="true"
+      [totalRecords]="totalRecords"
+      [rows]="pageSize"
+      [first]="first"
+      [lazy]="true"
+      (pageChange)="onPageChange($event)"
+      (view)="viewEquipmentHistory($event)"
+      (edit)="editEquipment($event)"
+      (downloadQr)="downloadQrCode($event)"
+      >
+    </app-common-table>
+  </div>
+
+  <p-dialog
+    [(visible)]="showHistoryModal"
+    [modal]="true"
+    [style]="{ width: '750px' }"
+    header="Equipment Lifecycle"
+    styleClass="history-dialog"
+    >
+    <div class="dialog-content-wrapper">
+      <!-- Loader -->
+      @if (loadingHistory) {
+        <div class="loader-center">
+          <i class="pi pi-spin pi-spinner"></i> Loading...
+        </div>
+      }
+
+      <!-- Empty State -->
+      @if (!loadingHistory && equipmentHistory?.length === 0) {
+        <div
+          class="empty-state"
+          >
+          No lifecycle data found
+        </div>
+      }
+
+      <!-- GROUP BY EVENT -->
+      @if (!loadingHistory && equipmentHistory?.length) {
+        <div>
+          @for (group of groupedHistory; track group) {
+            <div class="event-group">
+              <!-- Event Header -->
+              <div class="event-header">
+                <i class="pi pi-calendar"></i>
+                <div>
+                  <h3>{{ group.event_name }}</h3>
+                  <span>Client: {{ group.client_name }}</span>
+                </div>
+              </div>
+              <!-- Timeline -->
+              <div class="timeline">
+                @for (item of group.items; track item) {
+                  <div
+                    class="timeline-card fade-slide"
+                    >
+                    <!-- TITLE & STATUS -->
+                    <div class="card-header">
+                      <!-- Displays Equipment Name from equipment details or item -->
+                      <h4>
+                        {{
+                        equipmentDetails?.equipment_name ||
+                        "Equipment #" + item.equipment_id
+                        }}
+                      </h4>
+                      <span
+                        class="status"
+                        [ngClass]="(item.action_type || 'default').toLowerCase()"
+                        >
+                        {{ item.action_type || "Log Entry" }}
+                      </span>
+                    </div>
+                    <!-- STEP TRACKER -->
+                    <div class="stepper">
+                      <!-- Log Created / Added -->
+                      <div class="step active">
+                        <i class="pi pi-plus-circle"></i>
+                        <span>Added</span>
+                      </div>
+                      <div class="line" [ngClass]="{ active: item.event_id }"></div>
+                      <!-- Assigned -->
+                      <div class="step" [ngClass]="{ active: item.event_id }">
+                        <i class="pi pi-send"></i>
+                        <span>Assigned</span>
+                      </div>
+                      <div class="line" [ngClass]="{ active: item.returned_at }"></div>
+                      <!-- Returned -->
+                      <div class="step" [ngClass]="{ active: item.returned_at }">
+                        <i class="pi pi-check-circle"></i>
+                        <span>Returned</span>
+                      </div>
+                    </div>
+                    <!-- DETAILS -->
+                    <div class="details">
+                      <div class="detail-box">
+                        <label>Action / Quantity</label>
+                        <p>{{ item.action_type }} (Qty: {{ item.qty }})</p>
+                      </div>
+                      <div class="detail-box">
+                        <label>Remarks</label>
+                        <p>{{ item.remarks || "N/A" }}</p>
+                      </div>
+                      <div class="detail-box">
+                        <label>Logged Date</label>
+                        <p>{{ item.created_at | date: "medium" }}</p>
+                      </div>
+                    </div>
+                    <!-- FOOTER -->
+                    <div
+                      class="lifecycle-footer"
+                      [ngClass]="{ returned: item.action_type === 'Returned' }"
+                      >
+                      <i
+                        class="pi"
+                [ngClass]="
+                  item.action_type === 'Returned'
+                    ? 'pi-check-circle'
+                    : 'pi-clock'
+                "
+                      ></i>
+                      <span>
+                        {{
+                        item.created_by_name
+                        ? "Logged by: " + item.created_by_name
+                        : "System Activity Log"
+                        }}
+                      </span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </p-dialog>
+
+  <p-dialog
+    [(visible)]="showAddEquipmentModal"
+    [modal]="true"
+    [closable]="true"
+    [draggable]="false"
+    [resizable]="false"
+    styleClass="client-dialog"
+    appendTo="body"
+    (onHide)="resetForm()"
+    >
+    <ng-template pTemplate="header">
+      <div class="dialog-header">
+        {{ isEditMode ? "Update Equipment" : "Add Equipment" }}
+      </div>
+    </ng-template>
+
+    <form [formGroup]="equipmentForm" class="form-container">
+      <!-- PROGRESS LINE / STEPPER HEADER -->
+      <div class="form-progress-stepper">
+        <!-- Step 1 Indicator -->
+        <div
+          class="stepper-step"
+        [ngClass]="{
+          active: activeTabIndex >= 0,
+          completed: equipmentForm.valid,
+        }"
+          (click)="activeTabIndex = 0"
+          >
+          <div class="step-circle">
+            <i
+              class="pi"
+              [ngClass]="equipmentForm.valid ? 'pi-check' : 'pi-cog'"
+            ></i>
+          </div>
+          <span class="step-label">1. Equipment Details</span>
+        </div>
+
+        <!-- Connecting Progress Bar -->
+        <div class="stepper-line">
+          <div
+            class="stepper-line-fill"
+            [style.width]="activeTabIndex === 1 ? '100%' : '0%'"
+          ></div>
+        </div>
+
+        <!-- Step 2 Indicator -->
+        <div
+          class="stepper-step"
+        [ngClass]="{
+          active: activeTabIndex >= 1,
+          completed: uploadedFiles.length > 0,
+        }"
+          (click)="activeTabIndex = 1"
+          >
+          <div class="step-circle">
+            <i class="pi pi-paperclip"></i>
+          </div>
+          <span class="step-label">2. Attachments</span>
+        </div>
+      </div>
+
+      <!-- TAB VIEW WITH ACTIVE INDEX BINDING -->
+      <p-tabs
+        [scrollable]="true"
+        class="enquiry-tabs"
+        [value]="activeTabIndex"
+        (valueChange)="onTabChange({ index: $any($event) })"
+      >
+        <p-tablist>
+          <p-tab [value]="0">Equipment Details</p-tab>
+          <p-tab [value]="1">Attachments</p-tab>
+        </p-tablist>
+        <p-tabpanels>
+        <!-- TAB 1: Equipment Details -->
+        <p-tabpanel [value]="0">
+          <!-- Row 1 -->
+          <div class="form-grid">
+            <div class="field">
+              <label>Equipment Name <span class="required">*</span></label>
+              <input
+                pInputText
+                formControlName="name"
+                placeholder="Enter equipment name"
+                />
+                @if (isInvalid('name')) {
+                  <small class="error"
+                    >Equipment name is required.</small
+                    >
+                }
+              </div>
+
+              <div class="field">
+                <label>Category</label>
+                <input
+                  pInputText
+                  formControlName="category"
+                  placeholder="Enter category"
+                  />
+                </div>
+
+                <div class="field">
+                  <label>Brand</label>
+                  <input
+                    pInputText
+                    formControlName="brand"
+                    placeholder="Enter brand name"
+                    />
+                  </div>
+                </div>
+
+                <!-- Row 2 -->
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Model</label>
+                    <input
+                      pInputText
+                      formControlName="model"
+                      placeholder="Enter model"
+                      />
+                    </div>
+
+                    <div class="field">
+                      <label>Serial No</label>
+                      <input
+                        pInputText
+                        formControlName="serial_no"
+                        placeholder="Enter serial number"
+                        />
+                      </div>
+
+                      <div class="field">
+                        <label>Ownership Type <span class="required">*</span></label>
+                        <p-select
+                          [options]="ownershipTypes"
+                          formControlName="ownership_type"
+                          placeholder="Select ownership"
+                          appendTo="body"
+                        ></p-select>
+                        @if (isInvalid('ownership_type')) {
+                          <small class="error"
+                            >Ownership type is required.</small
+                            >
+                        }
+                      </div>
+                    </div>
+
+                    <!-- Vendor Details -->
+                    <div class="form-grid">
+                      <div class="field">
+                        <label
+                          >Vendor Name
+                          @if (equipmentForm.get('ownership_type')?.value === 'Rental') {
+                            <span
+                              class="required"
+                              >*</span
+                              >
+                              }</label
+                              >
+                              <input
+                                pInputText
+                                formControlName="vendor_name"
+                                placeholder="Enter vendor name"
+                                />
+                                @if (isInvalid('vendor_name')) {
+                                  <small class="error"
+                                    >Vendor name is required.</small
+                                    >
+                                }
+                              </div>
+
+                              <div class="field">
+                                <label>Vendor Email</label>
+                                <input
+                                  pInputText
+                                  type="email"
+                                  formControlName="vendor_email"
+                                  placeholder="Enter vendor email"
+                                  autocomplete="off"
+                                  />
+                                  @if (
+                                    equipmentForm.get('vendor_email')?.touched &&
+                                    (equipmentForm.get('vendor_email')?.hasError('email') ||
+                                    equipmentForm.get('vendor_email')?.hasError('pattern'))
+                                    ) {
+                                    <small
+                                      class="error"
+                                      >
+                                      Please enter a valid email address.
+                                    </small>
+                                  }
+                                </div>
+
+                                <div class="field">
+                                  <label>Vendor Contact</label>
+                                  <input
+                                    pInputText
+                                    formControlName="vendor_contact"
+                                    maxlength="16"
+                                    inputmode="tel"
+                                    (input)="onContactInput()"
+                                    placeholder="Enter number with country code"
+                                    />
+                                    @if (
+                                      equipmentForm.get('vendor_contact')?.touched &&
+                                      equipmentForm.get('vendor_contact')?.errors?.['pattern']
+                                      ) {
+                                      <small
+                                        class="error"
+                                        >
+                                        Phone number must include the country code in international format, e.g. +919876543210.
+                                      </small>
+                                    }
+                                  </div>
+                                </div>
+
+                                <!-- Price & Quantity -->
+                                <div class="form-grid">
+                                  <div class="field">
+                                    <label>Price Per Day</label>
+                                    <input
+                                      pInputText
+                                      type="number"
+                                      min="0"
+                                      formControlName="price_per_day"
+                                      placeholder="Enter price"
+                                      />
+                                    </div>
+
+                                    <div class="field">
+                                      <label>Total Quantity</label>
+                                      <input
+                                        pInputText
+                                        type="number"
+                                        min="1"
+                                        formControlName="total_quantity"
+                                        placeholder="Enter quantity"
+                                        />
+                                        @if (isInvalid('total_quantity')) {
+                                          <small class="error"
+                                            >Quantity must be at least 1.</small
+                                            >
+                                        }
+                                      </div>
+
+                                      <div class="field full-width">
+                                        <label>Description</label>
+                                        <textarea
+                                          pTextarea
+                                          rows="3"
+                                          formControlName="description"
+                                          placeholder="Enter description"
+                                        ></textarea>
+                                      </div>
+                                    </div>
+                                  </p-tabpanel>
+
+                                  <!-- TAB 2: Attachments -->
+                                  <!-- TAB 2: Attachments -->
+                                  <p-tabpanel [value]="1">
+                                    <div class="attachment-tab-container">
+                                      <div class="attachment-upload-grid">
+                                        <!-- 1. WARRANTY CARD -->
+                                        <div class="attachment-section">
+                                          <label class="attachment-label">Warranty Card</label>
+
+                                          <!-- Upload Input (Shown when neither local file nor existing file is present) -->
+                                          @if (!warrantyFile && !existingWarrantyFile) {
+                                            <div
+                                              class="file-upload-box compact"
+                                              >
+                                              <input
+                                                type="file"
+                                                id="warrantyUpload"
+                                                (change)="onSingleFileSelect($event, 'warranty')"
+                                                accept="image/*,.pdf,.doc,.docx"
+                                                class="file-input"
+                                                />
+                                                <label for="warrantyUpload" class="upload-label">
+                                                  <i class="pi pi-cloud-upload upload-icon"></i>
+                                                  <p class="upload-text">Upload Warranty Card</p>
+                                                  <span class="upload-sub">PDF, Images or Doc (Max 5MB)</span>
+                                                </label>
+                                              </div>
+                                            }
+
+                                            <!-- Card for Existing Backend Attachment -->
+                                            @if (existingWarrantyFile && !warrantyFile) {
+                                              <div
+                                                class="file-card detailed"
+                                                >
+                                                <div class="file-info">
+                                                  <i class="pi pi-file-pdf file-icon"></i>
+                                                  <div class="file-details">
+                                                    <span
+                                                      class="file-name"
+                                                      [title]="existingWarrantyFile.file_name"
+                                                      >
+                                                      {{ existingWarrantyFile.file_name }}
+                                                    </span>
+                                                    <div class="file-meta">
+                                                      <span class="file-type">Uploaded Document</span>
+                                                      <span class="meta-separator">•</span>
+                                                      <span class="file-date">{{
+                                                        existingWarrantyFile.created_at | date: "mediumDate"
+                                                      }}</span>
+                                                    </div>
+                                                  </div>
+                                                </div>
+                                                <div class="file-actions">
+                                                  <button
+                                                    type="button"
+                                                    class="action-btn preview-btn"
+                                                    (click)="previewFile(existingWarrantyFile.file_path)"
+                                                    pTooltip="Preview Existing File"
+                                                    tooltipPosition="top"
+                                                    >
+                                                    <i class="pi pi-eye"></i>
+                                                  </button>
+                                                  <button
+                                                    type="button"
+                                                    class="action-btn remove-btn"
+                                                    (click)="removeSingleFile('warranty')"
+                                                    pTooltip="Remove file"
+                                                    tooltipPosition="top"
+                                                    >
+                                                    <i class="pi pi-trash"></i>
+                                                  </button>
+                                                </div>
+                                              </div>
+                                            }
+
+                                            <!-- Card for Newly Selected File -->
+                                            @if (warrantyFile) {
+                                              <div class="file-card detailed">
+                                                <div class="file-info">
+                                                  <i
+                                                    class="pi file-icon"
+                                                    [ngClass]="getFileIcon(warrantyFile.type)"
+                                                  ></i>
+                                                  <div class="file-details">
+                                                    <span class="file-name" [title]="warrantyFile.name">{{
+                                                      warrantyFile.name
+                                                    }}</span>
+                                                    <div class="file-meta">
+                                                      <span class="file-size"
+                                                        >{{
+                                                        warrantyFile.size / 1024 / 1024 | number: "1.1-2"
+                                                        }}
+                                                        MB</span
+                                                        >
+                                                        <span class="meta-separator">•</span>
+                                                        <span class="file-type">{{
+                                                          getReadableFileType(warrantyFile.type)
+                                                        }}</span>
+                                                      </div>
+                                                    </div>
+                                                  </div>
+                                                  <div class="file-actions">
+                                                    <button
+                                                      type="button"
+                                                      class="action-btn preview-btn"
+                                                      (click)="previewFile(warrantyFile)"
+                                                      pTooltip="Preview File"
+                                                      tooltipPosition="top"
+                                                      >
+                                                      <i class="pi pi-eye"></i>
+                                                    </button>
+                                                    <button
+                                                      type="button"
+                                                      class="action-btn remove-btn"
+                                                      (click)="removeSingleFile('warranty')"
+                                                      pTooltip="Remove file"
+                                                      tooltipPosition="top"
+                                                      >
+                                                      <i class="pi pi-trash"></i>
+                                                    </button>
+                                                  </div>
+                                                </div>
+                                              }
+                                            </div>
+
+                                            <!-- 2. INVOICE -->
+                                            <div class="attachment-section">
+                                              <label class="attachment-label">Invoice</label>
+
+                                              <!-- Upload Input -->
+                                              @if (!invoiceFile && !existingInvoiceFile) {
+                                                <div
+                                                  class="file-upload-box compact"
+                                                  >
+                                                  <input
+                                                    type="file"
+                                                    id="invoiceUpload"
+                                                    (change)="onSingleFileSelect($event, 'invoice')"
+                                                    accept="image/*,.pdf,.doc,.docx"
+                                                    class="file-input"
+                                                    />
+                                                    <label for="invoiceUpload" class="upload-label">
+                                                      <i class="pi pi-cloud-upload upload-icon"></i>
+                                                      <p class="upload-text">Upload Invoice</p>
+                                                      <span class="upload-sub">PDF, Images or Doc (Max 5MB)</span>
+                                                    </label>
+                                                  </div>
+                                                }
+
+                                                <!-- Card for Existing Backend Attachment -->
+                                                @if (existingInvoiceFile && !invoiceFile) {
+                                                  <div
+                                                    class="file-card detailed"
+                                                    >
+                                                    <div class="file-info">
+                                                      <i class="pi pi-file-pdf file-icon"></i>
+                                                      <div class="file-details">
+                                                        <span
+                                                          class="file-name"
+                                                          [title]="existingInvoiceFile.file_name"
+                                                          >
+                                                          {{ existingInvoiceFile.file_name }}
+                                                        </span>
+                                                        <div class="file-meta">
+                                                          <span class="file-type">Uploaded Document</span>
+                                                          <span class="meta-separator">•</span>
+                                                          <span class="file-date">{{
+                                                            existingInvoiceFile.created_at | date: "mediumDate"
+                                                          }}</span>
+                                                        </div>
+                                                      </div>
+                                                    </div>
+                                                    <div class="file-actions">
+                                                      <button
+                                                        type="button"
+                                                        class="action-btn preview-btn"
+                                                        (click)="previewFile(existingInvoiceFile.file_path)"
+                                                        pTooltip="Preview Existing File"
+                                                        tooltipPosition="top"
+                                                        >
+                                                        <i class="pi pi-eye"></i>
+                                                      </button>
+                                                      <button
+                                                        type="button"
+                                                        class="action-btn remove-btn"
+                                                        (click)="removeSingleFile('invoice')"
+                                                        pTooltip="Remove file"
+                                                        tooltipPosition="top"
+                                                        >
+                                                        <i class="pi pi-trash"></i>
+                                                      </button>
+                                                    </div>
+                                                  </div>
+                                                }
+
+                                                <!-- Card for Newly Selected File -->
+                                                @if (invoiceFile) {
+                                                  <div class="file-card detailed">
+                                                    <div class="file-info">
+                                                      <i
+                                                        class="pi file-icon"
+                                                        [ngClass]="getFileIcon(invoiceFile.type)"
+                                                      ></i>
+                                                      <div class="file-details">
+                                                        <span class="file-name" [title]="invoiceFile.name">{{
+                                                          invoiceFile.name
+                                                        }}</span>
+                                                        <div class="file-meta">
+                                                          <span class="file-size"
+                                                            >{{
+                                                            invoiceFile.size / 1024 / 1024 | number: "1.1-2"
+                                                            }}
+                                                            MB</span
+                                                            >
+                                                            <span class="meta-separator">•</span>
+                                                            <span class="file-type">{{
+                                                              getReadableFileType(invoiceFile.type)
+                                                            }}</span>
+                                                          </div>
+                                                        </div>
+                                                      </div>
+                                                      <div class="file-actions">
+                                                        <button
+                                                          type="button"
+                                                          class="action-btn preview-btn"
+                                                          (click)="previewFile(invoiceFile)"
+                                                          pTooltip="Preview File"
+                                                          tooltipPosition="top"
+                                                          >
+                                                          <i class="pi pi-eye"></i>
+                                                        </button>
+                                                        <button
+                                                          type="button"
+                                                          class="action-btn remove-btn"
+                                                          (click)="removeSingleFile('invoice')"
+                                                          pTooltip="Remove file"
+                                                          tooltipPosition="top"
+                                                          >
+                                                          <i class="pi pi-trash"></i>
+                                                        </button>
+                                                      </div>
+                                                    </div>
+                                                  }
+                                                </div>
+
+                                                <!-- 3. EXTENDED WARRANTY CARD -->
+                                                <div class="attachment-section">
+                                                  <label class="attachment-label">Extended Warranty Card</label>
+
+                                                  <!-- Upload Input -->
+                                                  @if (!extendedWarrantyFile && !existingExtendedWarrantyFile) {
+                                                    <div
+                                                      class="file-upload-box compact"
+                                                      >
+                                                      <input
+                                                        type="file"
+                                                        id="extWarrantyUpload"
+                                                        (change)="onSingleFileSelect($event, 'extendedWarranty')"
+                                                        accept="image/*,.pdf,.doc,.docx"
+                                                        class="file-input"
+                                                        />
+                                                        <label for="extWarrantyUpload" class="upload-label">
+                                                          <i class="pi pi-cloud-upload upload-icon"></i>
+                                                          <p class="upload-text">Upload Extended Warranty</p>
+                                                          <span class="upload-sub">PDF, Images or Doc (Max 5MB)</span>
+                                                        </label>
+                                                      </div>
+                                                    }
+
+                                                    <!-- Card for Existing Backend Attachment -->
+                                                    @if (existingExtendedWarrantyFile && !extendedWarrantyFile) {
+                                                      <div
+                                                        class="file-card detailed"
+                                                        >
+                                                        <div class="file-info">
+                                                          <i class="pi pi-file-pdf file-icon"></i>
+                                                          <div class="file-details">
+                                                            <span
+                                                              class="file-name"
+                                                              [title]="existingExtendedWarrantyFile.file_name"
+                                                              >
+                                                              {{ existingExtendedWarrantyFile.file_name }}
+                                                            </span>
+                                                            <div class="file-meta">
+                                                              <span class="file-type">Uploaded Document</span>
+                                                              <span class="meta-separator">•</span>
+                                                              <span class="file-date">{{
+                                                                existingExtendedWarrantyFile.created_at
+                                                                | date: "mediumDate"
+                                                              }}</span>
+                                                            </div>
+                                                          </div>
+                                                        </div>
+                                                        <div class="file-actions">
+                                                          <button
+                                                            type="button"
+                                                            class="action-btn preview-btn"
+                    (click)="
+                      previewFile(existingExtendedWarrantyFile.file_path)
+                    "
+                                                            pTooltip="Preview Existing File"
+                                                            tooltipPosition="top"
+                                                            >
+                                                            <i class="pi pi-eye"></i>
+                                                          </button>
+                                                          <button
+                                                            type="button"
+                                                            class="action-btn remove-btn"
+                                                            (click)="removeSingleFile('extendedWarranty')"
+                                                            pTooltip="Remove file"
+                                                            tooltipPosition="top"
+                                                            >
+                                                            <i class="pi pi-trash"></i>
+                                                          </button>
+                                                        </div>
+                                                      </div>
+                                                    }
+
+                                                    <!-- Card for Newly Selected File -->
+                                                    @if (extendedWarrantyFile) {
+                                                      <div class="file-card detailed">
+                                                        <div class="file-info">
+                                                          <i
+                                                            class="pi file-icon"
+                                                            [ngClass]="getFileIcon(extendedWarrantyFile.type)"
+                                                          ></i>
+                                                          <div class="file-details">
+                                                            <span
+                                                              class="file-name"
+                                                              [title]="extendedWarrantyFile.name"
+                                                              >{{ extendedWarrantyFile.name }}</span
+                                                              >
+                                                              <div class="file-meta">
+                                                                <span class="file-size"
+                                                                  >{{
+                                                                  extendedWarrantyFile.size / 1024 / 1024
+                                                                  | number: "1.1-2"
+                                                                  }}
+                                                                  MB</span
+                                                                  >
+                                                                  <span class="meta-separator">•</span>
+                                                                  <span class="file-type">{{
+                                                                    getReadableFileType(extendedWarrantyFile.type)
+                                                                  }}</span>
+                                                                </div>
+                                                              </div>
+                                                            </div>
+                                                            <div class="file-actions">
+                                                              <button
+                                                                type="button"
+                                                                class="action-btn preview-btn"
+                                                                (click)="previewFile(extendedWarrantyFile)"
+                                                                pTooltip="Preview File"
+                                                                tooltipPosition="top"
+                                                                >
+                                                                <i class="pi pi-eye"></i>
+                                                              </button>
+                                                              <button
+                                                                type="button"
+                                                                class="action-btn remove-btn"
+                                                                (click)="removeSingleFile('extendedWarranty')"
+                                                                pTooltip="Remove file"
+                                                                tooltipPosition="top"
+                                                                >
+                                                                <i class="pi pi-trash"></i>
+                                                              </button>
+                                                            </div>
+                                                          </div>
+                                                        }
+                                                      </div>
+                                                    </div>
+                                                  </div>
+                                                </p-tabpanel>
+                                              </p-tabpanels>
+      </p-tabs>
+                                            </form>
+
+                                            <!-- Footer -->
+                                            <div class="dialog-footer">
+                                              <button
+                                                type="button"
+                                                class="create-btn"
+                                                (click)="isEditMode ? updateEquipment() : createEquipment()"
+                                                [disabled]="equipmentForm.invalid || isCreatingEquipment"
+                                                >
+                                                @if (!isCreatingEquipment) {
+                                                  <span>
+                                                    {{ isEditMode ? "Update" : "Add" }}
+                                                  </span>
+                                                }
+
+                                                @if (isCreatingEquipment) {
+                                                  <span class="btn-loader">
+                                                    <i class="pi pi-spin pi-spinner"></i>
+                                                    {{ isEditMode ? "Updating..." : "Adding..." }}
+                                                  </span>
+                                                }
+                                              </button>
+                                            </div>
+                                          </p-dialog>
