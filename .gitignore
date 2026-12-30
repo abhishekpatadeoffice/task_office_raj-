@@ -40,3 +40,33 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Dependencies
+node_modules/
+
+# Build files
+dist/
+.angular/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# SSL private keys
+ssl/privkey.pem
+*.key
+
+# Database backups
+*.dump
+*.sql
+
+# Logs
+logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+
